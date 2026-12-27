@@ -18,17 +18,19 @@ type Session struct {
 	UserAgent  string
 	DataJSON   string
 	CSRF       string
+	Remember   bool
 }
 
 const sessionColumns = `id, user_id, nick, auth, created_at, last_seen_at,
-	expires_at, ip, user_agent, data_json, csrf`
+	expires_at, ip, user_agent, data_json, csrf, remember`
 
 func scanSession(row interface{ Scan(...any) error }) (*Session, error) {
 	var s Session
 	var uid sql.NullInt64
 	var authFlag int
+	var remember int
 	err := row.Scan(&s.ID, &uid, &s.Nick, &authFlag, &s.CreatedAt,
-		&s.LastSeenAt, &s.ExpiresAt, &s.IP, &s.UserAgent, &s.DataJSON, &s.CSRF)
+		&s.LastSeenAt, &s.ExpiresAt, &s.IP, &s.UserAgent, &s.DataJSON, &s.CSRF, &remember)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -40,6 +42,7 @@ func scanSession(row interface{ Scan(...any) error }) (*Session, error) {
 		s.UserID = &id
 	}
 	s.Auth = authFlag != 0
+	s.Remember = remember != 0
 	return &s, nil
 }
 
@@ -49,10 +52,11 @@ func (s *Store) CreateSession(ctx context.Context, sess *Session) error {
 	}
 	_, err := s.DB.ExecContext(ctx,
 		`INSERT INTO sessions (id, user_id, nick, auth, created_at, last_seen_at,
-			expires_at, ip, user_agent, data_json, csrf)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			expires_at, ip, user_agent, data_json, csrf, remember)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		sess.ID, sess.UserID, sess.Nick, boolInt(sess.Auth), sess.CreatedAt,
-		sess.LastSeenAt, sess.ExpiresAt, sess.IP, sess.UserAgent, sess.DataJSON, sess.CSRF)
+		sess.LastSeenAt, sess.ExpiresAt, sess.IP, sess.UserAgent, sess.DataJSON, sess.CSRF,
+		boolInt(sess.Remember))
 	return err
 }
 
@@ -64,9 +68,9 @@ func (s *Store) GetSession(ctx context.Context, id string) (*Session, error) {
 func (s *Store) UpdateSession(ctx context.Context, sess *Session) error {
 	_, err := s.DB.ExecContext(ctx,
 		`UPDATE sessions SET user_id = ?, nick = ?, auth = ?, last_seen_at = ?,
-			expires_at = ?, data_json = ?, csrf = ? WHERE id = ?`,
+			expires_at = ?, data_json = ?, csrf = ?, remember = ? WHERE id = ?`,
 		sess.UserID, sess.Nick, boolInt(sess.Auth), sess.LastSeenAt,
-		sess.ExpiresAt, sess.DataJSON, sess.CSRF, sess.ID)
+		sess.ExpiresAt, sess.DataJSON, sess.CSRF, boolInt(sess.Remember), sess.ID)
 	return err
 }
 
