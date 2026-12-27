@@ -19,7 +19,7 @@ Verdana/Arial 10pt, таблицы и ссылки старого чата. Со
 функциональность (WebSocket, сессии, CSRF, argon2id) при этом сохранена.
 
 По всем вопросам и пожеланиям пишите в Telegram:
-[@FederikoFellinni](https://t.me/FederikoFellinni).
+[@zavulonn18](https://t.me/zavulonn18).
 
 Исходники и обновления:
 [github.com/zavul0nn/chat.php.spb.ru](https://github.com/zavul0nn/chat.php.spb.ru).
