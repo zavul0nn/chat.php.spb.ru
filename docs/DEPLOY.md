@@ -1,14 +1,43 @@
 # Развёртывание chat.php.spb на Linux VPS
 
-Схема: **nginx** (TLS, статика, WebSocket-прокси) → **chat.php.spb** на
-`127.0.0.1:8080` → файл SQLite. Всё работает под отдельным пользователем.
+Схема ручного варианта: **nginx** (TLS, WebSocket-прокси) → systemd-сервис
+**chat.php.spb** на `127.0.0.1:8080` → файл SQLite.
+
+## Быстрая автоматическая установка
+
+Если нужен чат в Docker и автоматическая настройка nginx/HTTPS, используйте
+`install.sh` (Debian 12 / Ubuntu 22.04+, root, домен уже указывает на сервер):
+
+```bash
+git clone https://github.com/zavul0nn/chat.php.spb.ru.git chat.php.spb
+cd chat.php.spb
+sudo ./install.sh --domain chat.example.com --owner ВашНик --email you@example.com
+```
+
+Или без клонирования:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zavul0nn/chat.php.spb.ru/main/install.sh | sudo bash
+```
+
+Скрипт ставит только отсутствующие пакеты, собирает образ
+`chat.php.spb:installer`, запускает контейнер `chat.php.spb`, пишет конфиг в
+`/etc/chat.php.spb/config.toml`, данные — в `/var/lib/chat.php.spb`, настраивает
+nginx и получает сертификат Let's Encrypt через `certbot/certbot` в Docker
+(автопродление — systemd-таймер). Если Docker уже установлен, он не
+переустанавливается; чужие контейнеры/образы/сети/тома не удаляются. Чужой
+nginx-конфиг `chat.php.spb` и активный/включённый systemd-сервис
+`chat.php.spb.service` не перезаписываются — установщик остановится с
+объяснением. Параметры и ограничения — в [README](../README.md).
+
+Ниже описан ручной вариант (systemd, без Docker).
 
 ## 1. Требования
 
 - Linux VPS (Debian 12 / Ubuntu 22.04+ или аналогичный).
 - Домен и доступ к портам 80/443.
 - Go 1.25.3+ для сборки (или готовый бинарник).
-- nginx, systemd, при желании certbot.
+- nginx, systemd; для HTTPS — актуальный Certbot с nginx-плагином.
 - Пакет `sqlite3` для резервных копий.
 
 Сборка **не требует CGO**:
@@ -92,26 +121,30 @@ curl -fsS http://127.0.0.1:8080/healthz
 
 ## 5. nginx и TLS
 
-Установите nginx и certbot, затем:
+Установите nginx и **актуальный** Certbot с nginx-плагином (например,
+snap-версию). Пакет `certbot` 2.x из Debian 12 / Ubuntu 22.04 может быть уже
+несовместим с текущим API Let's Encrypt; для автоматической установки
+используйте [install.sh](../install.sh), который запускает свежий Certbot в
+Docker. Затем:
 
 ```bash
-sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/chat.php.spb
+sudo cp deploy/nginx.bootstrap.conf.example /etc/nginx/sites-available/chat.php.spb
 sudo sed -i 's/chat.example.com/ваш.домен/g' /etc/nginx/sites-available/chat.php.spb
 sudo ln -s /etc/nginx/sites-available/chat.php.spb /etc/nginx/sites-enabled/chat.php.spb
 sudo nginx -t
 ```
 
-Для сертификата Let's Encrypt:
+Для сертификата Let's Encrypt (команда предполагает, что `certbot` с
+nginx-плагином уже установлен в актуальной версии):
 
 ```bash
-sudo apt install certbot python3-certbot-nginx
 sudo certbot --nginx -d ваш.домен
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Пример конфига уже содержит WebSocket-заголовки (`Upgrade`, `Connection`) и
-увеличенные таймауты чтения/записи. Если сертификат ещё не выпущен, временно
-отключите блок `listen 443` или используйте самоподписанный сертификат.
+Заготовка уже содержит WebSocket-заголовки (`Upgrade`, `Connection`) и
+увеличенные таймауты чтения/записи. Certbot с nginx-плагином добавит
+TLS-блок. Готовый TLS-пример для справки — `deploy/nginx.conf.example`.
 
 Не публикуйте порт 8080 напрямую; в firewall оставьте только 22/80/443:
 

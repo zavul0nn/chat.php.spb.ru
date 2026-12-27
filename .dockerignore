@@ -5,5 +5,7 @@ data
 *.db-wal
 chat.php.spb
 chat.php.spb.exe
+config.toml
+config.docker.toml
 .env
 web/static/sounds/README*

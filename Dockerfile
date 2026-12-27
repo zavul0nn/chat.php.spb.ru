@@ -6,10 +6,13 @@ COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/chat.php.spb ./cmd/chat.php.spb
 
 FROM alpine:3.21
+LABEL com.chatphpspb.managed="true" \
+      com.chatphpspb.installer="true"
 RUN apk add --no-cache ca-certificates tzdata \
-    && addgroup -S chatphpspb \
-    && adduser -S -D -H -G chatphpspb chatphpspb \
-    && mkdir -p /etc/chat.php.spb
+    && addgroup -g 10001 -S chatphpspb \
+    && adduser -S -D -H -u 10001 -G chatphpspb chatphpspb \
+    && mkdir -p /etc/chat.php.spb /data \
+    && chown chatphpspb:chatphpspb /data
 WORKDIR /data
 COPY --from=build /out/chat.php.spb /usr/local/bin/chat.php.spb
 VOLUME /data

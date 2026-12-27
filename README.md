@@ -68,6 +68,7 @@ Verdana/Arial 10pt, таблицы и ссылки старого чата. Со
 - Статистика: общие и личные счётчики, дни/месяцы, онлайн, пик онлайна,
   история входов и банов.
 - Готовность к VPS: Dockerfile, systemd-юнит, пример nginx с WebSocket.
+- Автоустановщик `install.sh`: Docker-контейнер, конфиг, nginx и HTTPS-сертификат.
 - Ретро-интерфейс без фреймов и ActiveX; WebSocket вместо опроса файлов.
 
 ## Установка
@@ -83,6 +84,58 @@ Verdana/Arial 10pt, таблицы и ссылки старого чата. Со
   инструкция: [docs/DEPLOY.md](docs/DEPLOY.md).
 - Для Docker — установленный Docker (образ собирается из приложенного
   `Dockerfile`).
+
+### Автоматическая установка на VPS
+
+Для Debian 12 / Ubuntu 22.04+ с доменом, который уже указывает A/AAAA-записью
+на сервер, и открытыми портами 80/443. Go на VPS не нужен: образ собирается в
+Docker. Запускать от root.
+
+Для клонирования нужен `git`, для установки одной командой — `curl`. На
+минимальном VPS: `sudo apt-get update && sudo apt-get install -y git curl`.
+
+Из клона репозитория:
+
+```bash
+git clone https://github.com/zavul0nn/chat.php.spb.ru.git chat.php.spb
+cd chat.php.spb
+sudo ./install.sh --domain chat.example.com --owner ВашНик --email you@example.com
+```
+
+Или одной командой (скрипт сам спросит домен, ник владельца и e-mail и
+склонирует проект в `/opt/chat.php.spb/src`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zavul0nn/chat.php.spb.ru/main/install.sh | sudo bash
+```
+
+Дополнительные параметры: `--port 8090` (если 8080 занят), `--no-firewall`
+(не добавлять правила UFW).
+
+Что делает установщик:
+
+- ставит только отсутствующие пакеты (`docker.io`, `nginx`, `git`);
+  если Docker уже установлен, не переустанавливает и не перенастраивает его;
+  если его демон не запущен — останавливается и просит запустить вручную;
+- собирает образ `chat.php.spb:installer` и запускает собственный контейнер
+  `chat.php.spb` с метками `com.chatphpspb.installer=true`. Чужие контейнеры не
+  останавливаются и не удаляются; очистка образов, сетей и томов не
+  выполняется;
+- пишет `/etc/chat.php.spb/config.toml` (владелец, `public_url`,
+  `listen = 127.0.0.1:<порт>`, путь к БД) и хранит базу в
+  `/var/lib/chat.php.spb`;
+- настраивает nginx, получает сертификат Let's Encrypt через актуальный
+  Docker-образ `certbot/certbot` (webroot) и включает ежедневное автопродление
+  systemd-таймером; при активном UFW открывает 80/tcp и 443/tcp;
+- не перезаписывает чужой nginx-конфиг с именем `chat.php.spb` и не трогает
+  активный/включённый systemd-сервис `chat.php.spb.service`; при конфликте
+  останавливается с объяснением.
+
+Чат работает в Docker; nginx — системный пакет хоста, Certbot запускается в
+Docker. После установки зарегистрируйте ник владельца на
+`https://ваш.домен/register` — он автоматически получит уровень 1000.
+Повторный запуск установщика обновляет образ и контейнер, сохраняя базу и
+остальные контейнеры.
 
 ### Сборка из исходников
 
@@ -220,8 +273,13 @@ curl -fsS http://127.0.0.1:8080/healthz
 
 5. Настройте nginx и TLS:
 
+   > Для HTTPS проще использовать `install.sh`: он получает сертификат
+   > актуальным Certbot в Docker. В ручном варианте ниже нужен уже
+   > установленный актуальный Certbot; пакет `certbot` 2.x из Debian 12 /
+   > Ubuntu 22.04 может быть несовместим с текущим API Let's Encrypt.
+
    ```bash
-   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/chat.php.spb
+   sudo cp deploy/nginx.bootstrap.conf.example /etc/nginx/sites-available/chat.php.spb
    sudo sed -i 's/chat.example.com/ваш.домен/g' /etc/nginx/sites-available/chat.php.spb
    sudo ln -s /etc/nginx/sites-available/chat.php.spb /etc/nginx/sites-enabled/chat.php.spb
    sudo nginx -t
@@ -229,8 +287,10 @@ curl -fsS http://127.0.0.1:8080/healthz
    sudo certbot --nginx -d ваш.домен
    ```
 
-   Пример уже содержит WebSocket-заголовки `Upgrade` и `Connection`. После
-   выпуска сертификата убедитесь, что `public_url` начинается с `https://`.
+   HTTP-заготовка уже содержит WebSocket-заголовки; Certbot с nginx-плагином
+   добавит TLS. После выпуска сертификата убедитесь, что `public_url`
+   начинается с `https://`. Готовый TLS-пример для справки —
+   `deploy/nginx.conf.example`.
    Подробности по firewall, TLS и резервным копиям — в
    [docs/DEPLOY.md](docs/DEPLOY.md).
 
@@ -319,6 +379,7 @@ GOTOOLCHAIN=local go build ./...
 - `internal/settings` — настройки чата в БД.
 - `internal/domain` — ники, профили, права, пользовательские настройки.
 - `web/` — встроенные шаблоны и статика.
+- `install.sh` — автоустановщик Docker/nginx/HTTPS для Debian/Ubuntu.
 
 Аудит исходного чата и демона: `docs/analysis/`. План: `docs/PLAN.md`.
 
