@@ -1,13 +1,25 @@
 # spchat
 
-Современная переработка старого чата **chat.php.spb.ru** (PHP 4 + отдельный
-демон): Go + WebSocket + SQLite, один процесс, один бинарник.
+**chat.php.spb.ru** — тот самый чат Дмитрия Бородина, переписанный на современный
+стек: Go + WebSocket + SQLite. Один процесс, один бинарник, без CGO и без
+внешних сервисов; все данные — в локальном SQLite.
 
-Дизайн намеренно повторяет оригинальный скин `def`: фиолетовая шапка `#9999cc`
-с PHP-логотипом и `CHAT.PHP.SPB.RU`, белая панель входа с градиентной рамкой,
-бежевые поля `#ffeecc`, классические кнопки `#666699`, Verdana/Arial 10pt,
-таблицы и ссылки старого чата. Современная функциональность (WebSocket, сессии,
-CSRF, argon2id) при этом сохранена.
+## История
+
+Это тот самый чат **chat.php.spb.ru**, созданный Дмитрием Бородиным в 2001–2003
+годах. Эпоха прошла, но многие питают тёплые чувства к тому времени. Поэтому
+чат был переписан на современный язык и современные технологии — с сохранением
+духа, команд, атмосферы и аутентичного оформления. Проект живёт и со временем
+будет дополняться.
+
+Оформление намеренно повторяет оригинальный скин `def`: фиолетовая шапка
+`#9999cc` с PHP-логотипом и `CHAT.PHP.SPB.RU`, белая панель входа с
+градиентной рамкой, бежевые поля `#ffeecc`, классические кнопки `#666699`,
+Verdana/Arial 10pt, таблицы и ссылки старого чата. Современная
+функциональность (WebSocket, сессии, CSRF, argon2id) при этом сохранена.
+
+По всем вопросам и пожеланиям пишите в Telegram:
+[@FederikoFellinni](https://t.me/FederikoFellinni).
 
 ## Скриншоты
 
@@ -47,35 +59,209 @@ CSRF, argon2id) при этом сохранена.
   статистика, журнал действий, комнаты.
 - Админское редактирование персональных настроек пользователя: оформление,
   статусы, события и игнор-лист.
-- Staff-уведомления в чат о ручных банах, обходах и действиях с администраторами.
+- Staff-уведомления в чат о ручных банах, обходах и действиях с
+  администраторами.
 - Совместимый текстовый публичный API `/pub.php` (`c=list`, `c=last`).
 - Статистика: общие и личные счётчики, дни/месяцы, онлайн, пик онлайна,
   история входов и банов.
+- Готовность к VPS: Dockerfile, systemd-юнит, пример nginx с WebSocket.
 - Ретро-интерфейс без фреймов и ActiveX; WebSocket вместо опроса файлов.
 
-## Быстрый старт
+## Установка
 
-Требуется Go **1.25.3+**, Node.js для разработки не обязателен (фронтенд — plain
-JS без сборки). Сборка без CGO.
+### Что понадобится
+
+- **Go 1.25.3+** для сборки из исходников. C-компилятор не нужен:
+  SQLite-драйвер чистый Go, сборка идёт с `CGO_ENABLED=0`.
+- **Node.js не обязателен** — фронтенд на plain JS, без сборщика.
+- **SQLite-клиент** не нужен для работы; он пригодится только для резервных
+  копий (`sqlite3`).
+- Для публикации в интернете — Linux VPS, домен, nginx и systemd. Подробная
+  инструкция: [docs/DEPLOY.md](docs/DEPLOY.md).
+- Для Docker — установленный Docker (образ собирается из приложенного
+  `Dockerfile`).
+
+### Сборка из исходников
+
+Linux / macOS:
 
 ```bash
-git clone <repo> spchat
+git clone <URL-репозитория> spchat
 cd spchat
 cp config.example.toml config.toml
-# Укажите owner_nick = "ВашНик" и при необходимости public_url
-
-GOTOOLCHAIN=local go build -o spchat ./cmd/spchat
+# откройте config.toml и задайте owner_nick, listen и public_url
+GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o spchat ./cmd/spchat
 ./spchat -config config.toml
 ```
 
-Откройте <http://127.0.0.1:8080>:
+Windows (PowerShell):
 
-1. Зарегистрируйте ник, указанный в `owner_nick`.
-2. Войдите — владелец получает уровень 1000.
-3. Откройте «Админка» → «Настройки» и задайте название, топик, правила.
+```powershell
+git clone <URL-репозитория> spchat
+cd spchat
+Copy-Item config.example.toml config.toml
+# откройте config.toml и задайте owner_nick, listen и public_url
+$env:GOTOOLCHAIN = "local"
+go build -o spchat.exe ./cmd/spchat
+.\spchat.exe -config config.toml
+```
 
-По умолчанию сервер слушает `127.0.0.1:8080`, база — `data/spchat.db`.
-Без файла конфигурации используются значения по умолчанию.
+Замените `<URL-репозитория>` на адрес вашего репозитория. Если сервер запущен
+без `-config`, используются значения по умолчанию: `listen = "127.0.0.1:8080"`,
+база — `data/spchat.db`, но владелец не будет назначен.
+
+После запуска откройте <http://127.0.0.1:8080>. Проверка сервиса:
+
+```bash
+curl -fsS http://127.0.0.1:8080/healthz
+# ok
+```
+
+Каталог базы и сама база создаются автоматически при первом запуске. Для
+локальной сети можно указать `listen = "0.0.0.0:8080"`, но не публикуйте этот
+порт напрямую в интернет — для продакшена используйте nginx.
+
+### Docker
+
+Соберите образ:
+
+```bash
+docker build -t spchat .
+```
+
+Для контейнера нужен отдельный конфиг: внутри контейнера сервер должен слушать
+`0.0.0.0`, а база должна лежать на volume `/data`. Создайте, например,
+`config.docker.toml`:
+
+```toml
+listen = "0.0.0.0:8080"
+database = "/data/spchat.db"
+public_url = "https://chat.example.com"
+owner_nick = "ВашНик"
+```
+
+Запуск (порт опубликован только на loopback — снаружи его закрывает nginx):
+
+```bash
+docker run -d --name spchat --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -v "$PWD/config.docker.toml:/etc/spchat/config.toml:ro" \
+  -v spchat-data:/data \
+  spchat
+```
+
+Проверьте логи и healthcheck:
+
+```bash
+docker logs -f spchat
+curl -fsS http://127.0.0.1:8080/healthz
+```
+
+Без `listen = "0.0.0.0:8080"` сервер в контейнере слушает только loopback и
+будет недоступен через проброшенный порт. При работе за обратным прокси
+убедитесь, что адрес прокси входит в `trusted_proxies`.
+
+### Linux VPS
+
+Полная пошаговая инструкция — [docs/DEPLOY.md](docs/DEPLOY.md). Кратко:
+
+1. Соберите статический бинарник (можно на своей машине и скопировать на VPS):
+
+   ```bash
+   GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o spchat ./cmd/spchat
+   ```
+
+2. На сервере создайте пользователя и каталоги:
+
+   ```bash
+   sudo useradd --system --home-dir /var/lib/spchat --shell /usr/sbin/nologin spchat
+   sudo mkdir -p /opt/spchat /etc/spchat /var/lib/spchat
+   sudo chown -R spchat:spchat /var/lib/spchat
+   sudo chmod 750 /var/lib/spchat
+   ```
+
+3. Скопируйте бинарник и конфиг:
+
+   ```bash
+   sudo cp spchat /opt/spchat/spchat
+   sudo chown root:root /opt/spchat/spchat
+   sudo chmod 755 /opt/spchat/spchat
+   sudo cp config.example.toml /etc/spchat/config.toml
+   sudo chown root:spchat /etc/spchat/config.toml
+   sudo chmod 640 /etc/spchat/config.toml
+   sudo editor /etc/spchat/config.toml
+   ```
+
+   В `/etc/spchat/config.toml` обязательно задайте:
+
+   ```toml
+   listen = "127.0.0.1:8080"
+   database = "/var/lib/spchat/spchat.db"
+   public_url = "https://chat.example.com"
+   owner_nick = "ВашНик"
+   trusted_proxies = ["127.0.0.1/8", "::1/128"]
+   ```
+
+4. Установите systemd-юнит:
+
+   ```bash
+   sudo cp deploy/spchat.service /etc/systemd/system/spchat.service
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now spchat
+   sudo systemctl status spchat
+   ```
+
+5. Настройте nginx и TLS:
+
+   ```bash
+   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/spchat
+   sudo sed -i 's/chat.example.com/ваш.домен/g' /etc/nginx/sites-available/spchat
+   sudo ln -s /etc/nginx/sites-available/spchat /etc/nginx/sites-enabled/spchat
+   sudo nginx -t
+   sudo systemctl reload nginx
+   sudo certbot --nginx -d ваш.домен
+   ```
+
+   Пример уже содержит WebSocket-заголовки `Upgrade` и `Connection`. После
+   выпуска сертификата убедитесь, что `public_url` начинается с `https://`.
+   Подробности по firewall, TLS и резервным копиям — в
+   [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Как назначить себя владельцем и администратором
+
+Владелец — это не отдельная учётная запись и не пользователь с паролем по
+умолчанию. Владельцем становится **зарегистрированный ник**, указанный в
+конфиге:
+
+```toml
+owner_nick = "ВашНик"
+```
+
+Порядок действий:
+
+1. Укажите свой ник в `owner_nick` в `config.toml` (в Docker — в
+   примонтированном `config.docker.toml`).
+2. Перезапустите сервер: `systemctl restart spchat`, `docker restart spchat` или
+   снова запустите `./spchat -config config.toml`.
+3. Зарегистрируйте этот ник на сайте или войдите в уже существующий аккаунт.
+   Ник сравнивается без учёта регистра.
+4. После входа этот аккаунт автоматически получает уровень **1000** и видит
+   раздел «Админка». Пароль/почта администратора не создаются — используется
+   обычный аккаунт.
+
+Что важно знать:
+
+- Без `owner_nick` владелец не назначается, и управлять чатом через веб-интерфейс
+  будет некому. Изменение `owner_nick` применяется после перезапуска сервера.
+- Владелец неуязвим: его нельзя забанить, удалить или отредактировать через
+  админку. Этот ник всегда определяется конфигом.
+- Другие администраторы назначаются только из **зарегистрированных**
+  пользователей: «Админка» → «Администраторы» → выбрать пользователя → задать
+  уровень доступа. Уровень нового администратора должен быть ниже уровня
+  владельца.
+- Уровни и пороги прав (кто что может) настраиваются в «Админка» → «Права».
+  Остальные настройки чата — название, правила, детекторы, комнаты — хранятся
+  в базе и меняются через админку.
 
 ## Конфигурация
 
@@ -88,41 +274,26 @@ GOTOOLCHAIN=local go build -o spchat ./cmd/spchat
 | `public_url` | Внешний адрес чата; при `https://` cookie получают `Secure`. |
 | `cookie_name` | Имя сессионной cookie. |
 | `trusted_proxies` | CIDR доверенных прокси для `X-Forwarded-For` / `X-Real-IP`. |
-| `owner_nick` | Ник владельца (всегда уровень 1000, его нельзя забанить/удалить). |
+| `owner_nick` | Ник владельца (уровень 1000, его нельзя забанить/удалить). Требует перезапуска после изменения. |
 | `smtp_addr`, `smtp_user`, `smtp_password`, `smtp_from` | SMTP для восстановления пароля и служебных писем. Без SMTP ссылка «Забыл пароль» сообщает, что восстановление не настроено. |
 
 Остальные настройки чата (название, правила, доступы, детекторы, статистика)
 хранятся в базе и меняются через админку.
 
-## Развёртывание на Linux VPS
-
-Пошаговая инструкция: [docs/DEPLOY.md](docs/DEPLOY.md). Кратко: бинарник в
-`/opt/spchat`, конфиг в `/etc/spchat/config.toml`, база в `/var/lib/spchat`,
-systemd-юнит из `deploy/spchat.service`, nginx с WebSocket-проксированием из
-`deploy/nginx.conf.example`. Есть `Dockerfile`.
-
-Пример systemd:
-
-```bash
-sudo useradd --system --home /var/lib/spchat --shell /usr/sbin/nologin spchat
-sudo mkdir -p /opt/spchat /etc/spchat /var/lib/spchat
-sudo cp spchat /opt/spchat/spchat
-sudo cp config.example.toml /etc/spchat/config.toml
-sudo chown -R spchat:spchat /var/lib/spchat
-sudo cp deploy/spchat.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now spchat
-```
-
 ## Данные и резервные копии
 
 - Вся база — в одном файле SQLite (`database` в конфиге).
 - Для резервной копии удобно использовать `sqlite3`:
+
   ```bash
   sqlite3 /var/lib/spchat/spchat.db ".backup '/var/backups/spchat-$(date +%F).db'"
   ```
+
   либо остановить сервис и скопировать файл.
 - Старые данные из PHP-чата **не переносятся** — база создаётся с нуля.
+- При обновлении замените бинарник и перезапустите сервис; миграции SQLite
+  применяются автоматически при запуске. Перед обновлением сделайте резервную
+  копию.
 
 ## Разработка
 
@@ -144,10 +315,15 @@ GOTOOLCHAIN=local go build ./...
 
 Аудит исходного чата и демона: `docs/analysis/`. План: `docs/PLAN.md`.
 
+## Обратная связь
+
+По всем вопросам, ошибкам и пожеланиям — в Telegram:
+**[@FederikoFellinni](https://t.me/FederikoFellinni)**.
+
 ## Лицензия и атрибуция
 
 Идея, дизайн и исходный чат **chat.php.spb.ru** — Дмитрий Бородин
-(Санкт-Петербург), 2001–2003. Современная реализация — независимая переработка;
-оригинальные графика и логотип используются как элементы аутентичного
-оформления. Перед публичным распространением проверьте условия лицензии
-исходного чата.
+(Санкт-Петербург), 2001–2003. Современная версия — переписанный чат, развивающий
+идеи оригинала на Go, WebSocket и SQLite; оригинальные графика и логотип
+используются как элементы аутентичного оформления. Перед публичным
+распространением проверьте условия лицензии исходного чата.
