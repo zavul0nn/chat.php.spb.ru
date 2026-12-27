@@ -1,0 +1,42 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: gaim-themes
+Comment:
+ This package was debianized by Martin Braure de Calignon <braurede@free.fr> on
+ Tue,  1 Mar 2005 13:39:36 +0100.
+ .
+ It was downloaded from http://gaim.sourceforge.net and http://www.gnome-look.org
+
+Files: *
+Copyright:
+ 2005 SeanEgan <saen.egan@binghamton.edu>
+ 2005 LX_Xero <dontspam@xeron.cc>
+ 2005 GnomePro <erick@gnomepro.com>
+ 2005 Chromakode <chromakode@yahoo.com>
+ 2005 Damog <damog@damog.net>
+ 2005 Jer <lasloholifeld@hotmail.com>
+ 2005 xOvni <xovni@invox.org>
+License: GPL-2.0+
+
+Files: debian/*
+Copyright: 2005 Martin Braure de Calignon <braurede@free.fr> 
+License: GPL-2.0+
+
+License: GPL-2.0+
+ This package is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this package; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  
+ 02110-1301 USA
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 2 can be found in
+ `/usr/share/common-licenses/GPL-2'.

@@ -8,6 +8,7 @@
   <title>{{.Title}}</title>
   <link rel="icon" href="/static/orig/favicon.ico">
   <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/smiles.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body class="app" data-room="{{.Room}}" data-nick="{{.Nick}}" data-access="{{.Access}}">
@@ -117,6 +118,12 @@
               <button type="button" id="notify-toggle" class="retro-link">Уведомления: выкл</button>
               <button type="button" id="open-events" class="retro-link">События</button>
             </div>
+            <div class="more-line smile-more-line">
+              <span>Смайлы:</span>
+              <button type="button" class="retro-link" data-smile-panel-toggle="more" aria-controls="smile-bar" aria-expanded="true" title="Скрыть панель смайлов">скрыть</button>
+              <button type="button" class="retro-link" data-open-smile-gallery="1" title="Основной набор смайлов">Набор</button>
+              <button type="button" class="retro-link" data-open-smile-gallery="qip" title="Смайлы QIP">QIP</button>
+            </div>
             <div class="more-line">
               <label for="status-select">Статус:</label>
               <select id="status-select" class="isel status-select" aria-label="Статус" disabled>
@@ -140,21 +147,11 @@
     <footer class="kbd-panel" aria-label="Поле ввода сообщения">
       <div class="smile-bar" id="smile-bar" aria-label="Смайлы">
         <span class="smile-label">Смайлы:</span>
-        <button type="button" class="smile-btn" data-smile=":1/1:" title="Смайл :1/1:" aria-label="Смайл 1"><img src="/static/smiles/1/1.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/2:" title="Смайл :1/2:" aria-label="Смайл 2"><img src="/static/smiles/1/2.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/3:" title="Смайл :1/3:" aria-label="Смайл 3"><img src="/static/smiles/1/3.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/4:" title="Смайл :1/4:" aria-label="Смайл 4"><img src="/static/smiles/1/4.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/5:" title="Смайл :1/5:" aria-label="Смайл 5"><img src="/static/smiles/1/5.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/6:" title="Смайл :1/6:" aria-label="Смайл 6"><img src="/static/smiles/1/6.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/7:" title="Смайл :1/7:" aria-label="Смайл 7"><img src="/static/smiles/1/7.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/8:" title="Смайл :1/8:" aria-label="Смайл 8"><img src="/static/smiles/1/8.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/9:" title="Смайл :1/9:" aria-label="Смайл 9"><img src="/static/smiles/1/9.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/10:" title="Смайл :1/10:" aria-label="Смайл 10"><img src="/static/smiles/1/10.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/11:" title="Смайл :1/11:" aria-label="Смайл 11"><img src="/static/smiles/1/11.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/12:" title="Смайл :1/12:" aria-label="Смайл 12"><img src="/static/smiles/1/12.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/13:" title="Смайл :1/13:" aria-label="Смайл 13"><img src="/static/smiles/1/13.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/14:" title="Смайл :1/14:" aria-label="Смайл 14"><img src="/static/smiles/1/14.gif" alt="" width="18" height="18"></button>
-        <button type="button" class="smile-btn" data-smile=":1/15:" title="Смайл :1/15:" aria-label="Смайл 15"><img src="/static/smiles/1/15.gif" alt="" width="18" height="18"></button>
+        <div id="smile-quick" class="smile-quick" aria-label="Последние и часто используемые смайлы" title="Последние и часто используемые смайлы"></div>
+        <span class="smile-actions">
+          <button type="button" class="retro-link smile-action" data-open-smile-gallery="1" title="Открыть основной набор смайлов">Набор</button>
+          <button type="button" class="retro-link smile-action" data-smile-panel-toggle="bar" aria-controls="smile-bar" aria-expanded="true" title="Скрыть панель смайлов">Скрыть</button>
+        </span>
       </div>
 
       <div class="kbd-hint" id="composer-hint">Enter — отправить, Shift+Enter — новая строка, ↑/↓ — история ввода. Клик по нику подставит «ник: ».</div>
@@ -250,6 +247,27 @@
       </div>
       <div class="modal-foot">
         <button type="button" id="error-dialog-reload" class="retro-button">Обновить страницу</button>
+        <button type="button" class="retro-button" data-close-dialog>Закрыть</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="smile-dialog" class="retro-window smile-window" aria-labelledby="smile-dialog-title">
+    <div class="window-inner">
+      <div class="modal-titlebar">
+        <h2 id="smile-dialog-title">Смайлы</h2>
+        <button type="button" class="win-close" aria-label="Закрыть смайлы" data-close-dialog>×</button>
+      </div>
+      <div class="modal-body smile-modal-body">
+        <div class="smile-tabs" role="tablist" aria-label="Наборы смайлов">
+          <button type="button" id="smile-tab-1" class="smile-tab" role="tab" aria-selected="true" aria-controls="smile-gallery-1" data-smile-tab="1">Набор</button>
+          <button type="button" id="smile-tab-qip" class="smile-tab" role="tab" aria-selected="false" aria-controls="smile-gallery-qip" data-smile-tab="qip">QIP</button>
+        </div>
+        <section id="smile-gallery-1" class="smile-gallery" role="tabpanel" aria-labelledby="smile-tab-1"></section>
+        <section id="smile-gallery-qip" class="smile-gallery" role="tabpanel" aria-labelledby="smile-tab-qip" hidden></section>
+      </div>
+      <div class="modal-foot">
+        <a class="smile-source" href="/static/smiles/qip/SOURCE.md" target="_blank" rel="noopener">QIP-смайлы: тема QIP-pidgin, GPL-2.0+</a>
         <button type="button" class="retro-button" data-close-dialog>Закрыть</button>
       </div>
     </div>

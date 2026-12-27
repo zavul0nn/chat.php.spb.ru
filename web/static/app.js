@@ -24,7 +24,11 @@
 
   const INPUT_HISTORY_KEY = 'chat.php.spb.input-history.v1';
   const SOUND_PREF_KEY = 'chat.php.spb.sound.v1';
+  const SMILE_USAGE_KEY = 'chat.php.spb.smiles.v1';
+  const SMILE_PANEL_KEY = 'chat.php.spb.smiles-panel.v1';
   const MAX_INPUT_HISTORY = 100;
+  const SMILE_QUICK_RECENT_LIMIT = 8;
+  const SMILE_QUICK_FREQUENT_LIMIT = 8;
   const RECONNECT_BASE_MS = 1000;
   const RECONNECT_MAX_MS = 30000;
   const BOOT_LOADING_MIN_MS = 5000;
@@ -118,6 +122,74 @@
     return safeGetStorage(SOUND_PREF_KEY) !== '0';
   }
 
+  const SMILE_GALLERIES = [];
+  const SMILE_BY_CODE = new Map();
+
+  (function initSmileData() {
+    const raw = Array.isArray(window.CHAT_SMILE_GALLERIES) ? window.CHAT_SMILE_GALLERIES : [];
+    raw.forEach((gallery) => {
+      if (!gallery || typeof gallery !== 'object') return;
+      const id = String(gallery.id || '').trim();
+      if (!/^[a-z0-9_-]{1,32}$/.test(id)) return;
+      const label = String(gallery.label || id);
+      const items = [];
+      (Array.isArray(gallery.items) ? gallery.items : []).forEach((item) => {
+        if (!item || typeof item !== 'object') return;
+        const file = String(item.file || '').trim();
+        if (!/^[a-z0-9_-]{1,64}$/.test(file)) return;
+        const code = ':' + id + '/' + file + ':';
+        if (SMILE_BY_CODE.has(code)) return;
+        const entry = {
+          code,
+          file,
+          galleryId: id,
+          title: String(item.title || ('Смайл ' + file)),
+          src: '/static/smiles/' + id + '/' + file + '.gif',
+        };
+        items.push(entry);
+        SMILE_BY_CODE.set(code, entry);
+      });
+      SMILE_GALLERIES.push({ id, label, items });
+    });
+  })();
+
+  function loadSmileUsage() {
+    const usage = Object.create(null);
+    try {
+      const raw = safeGetStorage(SMILE_USAGE_KEY);
+      if (!raw) return usage;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return usage;
+      Object.keys(parsed).forEach((code) => {
+        if (!SMILE_BY_CODE.has(code)) return;
+        const record = parsed[code];
+        if (!record || typeof record !== 'object') return;
+        const count = Number(record.count);
+        if (!Number.isFinite(count) || count <= 0) return;
+        const last = Number(record.last);
+        usage[code] = {
+          count: Math.min(100000, Math.floor(count)),
+          last: Number.isFinite(last) && last > 0 ? Math.floor(last) : 0,
+        };
+      });
+    } catch (err) {
+      // ignore broken local smile history
+    }
+    return usage;
+  }
+
+  function saveSmileUsage(usage) {
+    try {
+      safeSetStorage(SMILE_USAGE_KEY, JSON.stringify(usage));
+    } catch (err) {
+      // localStorage may be disabled
+    }
+  }
+
+  function loadSmilePanelVisible() {
+    return safeGetStorage(SMILE_PANEL_KEY) !== '0';
+  }
+
   function pad2(value) {
     return String(value).padStart(2, '0');
   }
@@ -158,6 +230,8 @@
     statusSelect: byId('status-select'),
     drawerBackdrop: byId('drawer-backdrop'),
     smileBar: byId('smile-bar'),
+    smileQuick: byId('smile-quick'),
+    smileDialog: byId('smile-dialog'),
     privateChip: byId('private-chip'),
     privateNick: byId('private-nick'),
     privateCancel: byId('private-cancel'),
@@ -223,6 +297,8 @@
     historyIndex: initialInputHistory.length,
     inputDraft: '',
     soundEnabled: loadSoundPreference(),
+    smileUsage: loadSmileUsage(),
+    smilePanelVisible: loadSmilePanelVisible(),
     audioCtx: null,
     lastBeepAt: 0,
     kickedTarget: '/',
@@ -775,11 +851,12 @@
     updateSendButton();
   }
 
-  function insertTextIntoInput(text) {
+  function insertTextIntoInput(text, options) {
     if (els.input.disabled) {
       addToast('Нет соединения с чатом.', 'warn', 3000);
       return;
     }
+    const shouldFocus = !options || options.focus !== false;
     const input = els.input;
     const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
     const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
@@ -789,7 +866,7 @@
     if (countChars(next) > state.maxText) next = Array.from(next).slice(0, state.maxText).join('');
     input.value = next;
     const pos = Math.min(before.length + text.length, next.length);
-    input.focus();
+    if (shouldFocus) input.focus();
     try {
       input.setSelectionRange(pos, pos);
     } catch (err) {
@@ -2322,6 +2399,21 @@
       const dialog = closer.closest('dialog');
       if (dialog && dialog.open) dialog.close();
     }
+    const openGallery = target.closest('[data-open-smile-gallery]');
+    if (openGallery) {
+      openSmileGallery(openGallery.dataset.openSmileGallery || '1');
+      return;
+    }
+    const smileTab = target.closest('[data-smile-tab]');
+    if (smileTab) {
+      selectSmileTab(smileTab.dataset.smileTab);
+      return;
+    }
+    const panelToggle = target.closest('[data-smile-panel-toggle]');
+    if (panelToggle) {
+      toggleSmilePanel();
+      return;
+    }
   }
 
   function handleDocumentKeyDown(event) {
@@ -2344,12 +2436,176 @@
     if (nick) setPrivateRecipient(nick);
   }
 
+  function createSmileButton(entry, compact) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'smile-btn';
+    button.dataset.smile = entry.code;
+    button.title = entry.title;
+    button.setAttribute('aria-label', entry.title);
+    const img = document.createElement('img');
+    img.src = entry.src;
+    img.alt = '';
+    img.width = compact ? 18 : 24;
+    img.height = compact ? 18 : 24;
+    img.draggable = false;
+    if (!compact) img.loading = 'lazy';
+    button.append(img);
+    return button;
+  }
+
+  function addSmileQuickGroup(groupName, label, entries) {
+    if (!els.smileQuick || !entries.length) return;
+    const group = makeEl('span', 'smile-quick-group');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', label);
+    group.dataset.quickGroup = groupName;
+    entries.forEach((entry) => group.append(createSmileButton(entry, true)));
+    els.smileQuick.append(group);
+  }
+
+  function renderSmileQuick() {
+    if (!els.smileQuick) return;
+    const entries = [];
+    Object.keys(state.smileUsage).forEach((code) => {
+      const entry = SMILE_BY_CODE.get(code);
+      const record = state.smileUsage[code];
+      if (!entry || !record) return;
+      entries.push({
+        code: entry.code,
+        file: entry.file,
+        galleryId: entry.galleryId,
+        title: entry.title,
+        src: entry.src,
+        count: record.count,
+        last: record.last,
+      });
+    });
+    const recent = entries
+      .slice()
+      .sort((a, b) => (b.last - a.last) || (b.count - a.count))
+      .slice(0, SMILE_QUICK_RECENT_LIMIT);
+    const recentCodes = new Set(recent.map((entry) => entry.code));
+    const frequent = entries
+      .filter((entry) => !recentCodes.has(entry.code))
+      .sort((a, b) => (b.count - a.count) || (b.last - a.last))
+      .slice(0, SMILE_QUICK_FREQUENT_LIMIT);
+    els.smileQuick.replaceChildren();
+    if (!recent.length && !frequent.length) {
+      els.smileQuick.append(makeEl('span', 'smile-quick-empty', 'Пока нет использованных смайлов.'));
+      return;
+    }
+    addSmileQuickGroup('recent', 'Последние использованные', recent);
+    addSmileQuickGroup('frequent', 'Часто используемые', frequent);
+  }
+
+  function renderSmileGalleries() {
+    SMILE_GALLERIES.forEach((gallery) => {
+      const container = document.getElementById('smile-gallery-' + gallery.id);
+      if (!container) return;
+      container.replaceChildren();
+      gallery.items.forEach((entry) => container.append(createSmileButton(entry, false)));
+    });
+  }
+
+  function recordSmileUse(code) {
+    if (!SMILE_BY_CODE.has(code)) return;
+    const previous = state.smileUsage[code] || { count: 0, last: 0 };
+    state.smileUsage[code] = {
+      count: Math.min(100000, previous.count + 1),
+      last: Date.now(),
+    };
+    saveSmileUsage(state.smileUsage);
+    renderSmileQuick();
+  }
+
+  function updateSmilePanelUi() {
+    if (els.smileBar) els.smileBar.hidden = !state.smilePanelVisible;
+    document.querySelectorAll('[data-smile-panel-toggle]').forEach((button) => {
+      const mode = button.dataset.smilePanelToggle || '';
+      button.setAttribute('aria-expanded', state.smilePanelVisible ? 'true' : 'false');
+      button.title = state.smilePanelVisible ? 'Скрыть панель смайлов' : 'Показать панель смайлов';
+      if (mode === 'more') {
+        button.textContent = state.smilePanelVisible ? 'скрыть' : 'показать';
+      } else {
+        button.textContent = 'Скрыть';
+      }
+    });
+  }
+
+  function toggleSmilePanel() {
+    state.smilePanelVisible = !state.smilePanelVisible;
+    safeSetStorage(SMILE_PANEL_KEY, state.smilePanelVisible ? '1' : '0');
+    updateSmilePanelUi();
+    if (!state.smilePanelVisible) {
+      const moreToggle = document.querySelector('[data-smile-panel-toggle="more"]');
+      if (moreToggle && typeof moreToggle.focus === 'function') moreToggle.focus();
+    }
+  }
+
+  function selectSmileTab(galleryId) {
+    if (!els.smileDialog) return;
+    const tabs = Array.from(els.smileDialog.querySelectorAll('[data-smile-tab]'));
+    if (!tabs.length) return;
+    let active = String(galleryId || '');
+    if (!tabs.some((tab) => tab.dataset.smileTab === active)) {
+      active = tabs[0].dataset.smileTab || '';
+    }
+    tabs.forEach((tab) => {
+      const selected = tab.dataset.smileTab === active;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.tabIndex = selected ? 0 : -1;
+      const panelId = tab.getAttribute('aria-controls') || '';
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (panel) panel.hidden = !selected;
+    });
+  }
+
+  function openSmileGallery(galleryId) {
+    if (!els.smileDialog) return;
+    selectSmileTab(galleryId);
+    openDialog(els.smileDialog);
+    const activeTab = els.smileDialog.querySelector('[data-smile-tab][aria-selected="true"]');
+    if (activeTab && typeof activeTab.focus === 'function') {
+      try {
+        activeTab.focus({ preventScroll: true });
+      } catch (err) {
+        activeTab.focus();
+      }
+    }
+  }
+
+  function initSmiles() {
+    renderSmileGalleries();
+    renderSmileQuick();
+    selectSmileTab('1');
+    updateSmilePanelUi();
+  }
+
+  function handleSmileTabsKeyDown(event) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const tab = event.target instanceof Element ? event.target.closest('[data-smile-tab]') : null;
+    if (!tab || !els.smileDialog || !els.smileDialog.contains(tab)) return;
+    const tabs = Array.from(els.smileDialog.querySelectorAll('[data-smile-tab]'));
+    const index = tabs.indexOf(tab);
+    if (index < 0) return;
+    const nextIndex = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    const next = tabs[nextIndex];
+    if (!next) return;
+    selectSmileTab(next.dataset.smileTab);
+    next.focus();
+    event.preventDefault();
+  }
+
   function handleSmileClick(event) {
     const target = event.target instanceof Element ? event.target.closest('button[data-smile]') : null;
     if (!target) return;
     const code = target.dataset.smile || '';
-    if (!code) return;
-    insertTextIntoInput(' ' + code + ' ');
+    if (!code || !SMILE_BY_CODE.has(code)) return;
+    const fromDialog = !!(els.smileDialog && els.smileDialog.contains(target));
+    const disabled = els.input.disabled;
+    insertTextIntoInput(' ' + code + ' ', { focus: !fromDialog });
+    if (!disabled) recordSmileUse(code);
   }
 
   function handleClearButton() {
@@ -2368,6 +2624,10 @@
     els.privateCancel.addEventListener('click', () => clearPrivateRecipient());
     els.clearButton.addEventListener('click', handleClearButton);
     els.smileBar.addEventListener('click', handleSmileClick);
+    if (els.smileDialog) {
+      els.smileDialog.addEventListener('click', handleSmileClick);
+      els.smileDialog.addEventListener('keydown', handleSmileTabsKeyDown);
+    }
     els.messages.addEventListener('scroll', handleFeedScroll, { passive: true });
     els.messages.addEventListener('click', handleFeedClick);
     els.messages.addEventListener('click', handlePrivateLabelClick);
@@ -2417,6 +2677,11 @@
     els.errorDialog.addEventListener('click', (event) => {
       if (event.target === els.errorDialog) els.errorDialog.close();
     });
+    if (els.smileDialog) {
+      els.smileDialog.addEventListener('click', (event) => {
+        if (event.target === els.smileDialog) els.smileDialog.close();
+      });
+    }
     els.kickedDialog.addEventListener('click', (event) => {
       if (event.target === els.kickedDialog) els.kickedDialog.close();
     });
@@ -2447,6 +2712,7 @@
 
   function initApp() {
     startBootLoading();
+    initSmiles();
     wireEvents();
     applyTitle(initialTitle);
     updateSelfUi();

@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// Gallery describes a legacy smile gallery. Only the bundled gallery "1" is
-// available by default; additional galleries can be added to this map later.
+// Gallery describes a legacy smile gallery. The bundled galleries are the
+// original set ("1") and the QIP-pidgin set ("qip").
 type Gallery struct {
 	Files  map[string]string // file name -> extension (gif/jpg/png)
 	Access int
@@ -18,6 +18,7 @@ var SmileGalleries = map[string]Gallery{
 		"6": "gif", "7": "gif", "8": "gif", "9": "gif", "10": "gif",
 		"11": "gif", "12": "gif", "13": "gif", "14": "gif", "15": "gif",
 	}},
+	"qip": {Access: 0, Files: qipSmileFiles()},
 }
 
 var my2SymbolsRaw = []string{

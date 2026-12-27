@@ -987,18 +987,74 @@ h2.win-title {
 
 .smile-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 2px 3px;
+  gap: 4px;
   margin-bottom: 2px;
+  min-width: 0;
 }
 
 .smile-label {
+  flex: 0 0 auto;
   margin-right: 2px;
   font: 8pt Verdana;
 }
 
+.smile-quick {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.smile-quick::-webkit-scrollbar {
+  display: none;
+}
+
+.smile-quick-group {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.smile-quick-group + .smile-quick-group {
+  margin-left: 2px;
+  padding-left: 3px;
+  border-left: 1px solid #999999;
+}
+
+.smile-quick-empty {
+  flex: 0 0 auto;
+  color: #666699;
+  font: italic 8pt Verdana;
+  white-space: nowrap;
+}
+
+.smile-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 4px;
+  border-left: 1px solid #999999;
+  white-space: nowrap;
+}
+
+.smile-action {
+  font: 8pt Verdana;
+  white-space: nowrap;
+}
+
 .smile-btn {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1319,6 +1375,65 @@ h2.win-title {
 }
 
 .modal-foot .text-link {
+  margin-right: auto;
+  font: 8pt Verdana;
+}
+
+.smile-window {
+  width: min(94vw, 700px);
+  max-width: 700px;
+}
+
+.smile-modal-body {
+  padding: 7px 8px;
+}
+
+.smile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: -1px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #808080;
+}
+
+.smile-tab {
+  margin: 0;
+  padding: 1px 8px;
+  color: #000000;
+  background: var(--window-bg);
+  border: 2px outset #f0f0f0;
+  font: bold 9pt Verdana;
+}
+
+.smile-tab[aria-selected="true"] {
+  background: #ffffff;
+  border-style: inset;
+}
+
+.smile-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 3px;
+  min-height: 52px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #808080;
+}
+
+.smile-gallery .smile-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.smile-gallery .smile-btn img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.smile-source {
   margin-right: auto;
   font: 8pt Verdana;
 }

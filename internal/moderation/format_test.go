@@ -43,6 +43,19 @@ func TestFormatSmileShortcutAndLimit(t *testing.T) {
 	}
 }
 
+func TestFormatQIPSmile(t *testing.T) {
+	f, err := FormatMessage(":qip/bj:", testConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(f.HTML, "/smiles/qip/bj.gif") {
+		t.Fatalf("QIP smile image missing: %s", f.HTML)
+	}
+	if f.Smiles != 1 {
+		t.Fatalf("smiles count = %d", f.Smiles)
+	}
+}
+
 func TestFormatURL(t *testing.T) {
 	f, err := FormatMessage("сайт https://example.com/path?a=1&b=2", testConfig())
 	if err != nil {
