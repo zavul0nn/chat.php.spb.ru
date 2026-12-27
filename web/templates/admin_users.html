@@ -1,0 +1,44 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Пользователи</h1>
+  <form method="get" action="/admin/users" class="actions">
+    <input class="itext" type="text" name="q" value="{{.Query}}" placeholder="Поиск по нику" aria-label="Поиск по нику">
+    <button class="btn" type="submit">Найти</button>
+    {{if .Query}}<a class="btn btn-ghost" href="/admin/users">Сбросить</a>{{end}}
+  </form>
+  <p class="muted small">Найдено: {{.Total}}. Страница {{.Pager.Page}} из {{.Pager.Pages}}.</p>
+</section>
+
+<section class="card">
+  <h2>Список пользователей</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Ник</th><th>Уровень</th><th>good</th><th>Онлайн</th>
+          {{if .ShowEmail}}<th>E-mail</th>{{end}}
+          <th>Создан</th><th>Последний вход</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Users}}
+        <tr>
+          <td><a href="/admin/users/{{.ID}}">{{.Nick}}</a>{{if .IsOwner}} <span class="muted">(владелец)</span>{{end}}</td>
+          <td>{{.Level}}{{if .AdminBlocked}} <span class="muted">(заблокирован)</span>{{end}}</td>
+          <td>{{.Good}}</td>
+          <td>{{if .Online}}да{{else}}<span class="muted">нет</span>{{end}}</td>
+          {{if $.ShowEmail}}<td>{{if .Email}}{{.Email}}{{else}}<span class="muted">—</span>{{end}}</td>{{end}}
+          <td>{{fmtdate .CreatedAt}}</td>
+          <td>{{fmtdate .LastLoginAt}}</td>
+          <td><a href="/admin/users/{{.ID}}">Карточка</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="{{$.Cols}}" class="muted">Пользователи не найдены.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{template "admin_pager" .Pager}}
+</section>
+{{end}}

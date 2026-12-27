@@ -80,6 +80,22 @@ var AllowedFonts = []string{
 	"Verdana", "System", "Fixedsys", "Courier New",
 }
 
+// AllowedThemes are the CSS themes implemented by the frontend.
+var AllowedThemes = []string{"def"}
+
+func NormalizeTheme(theme, fallback string) string {
+	if theme == "" {
+		theme = fallback
+	}
+	if contains(AllowedThemes, theme) {
+		return theme
+	}
+	if contains(AllowedThemes, fallback) {
+		return fallback
+	}
+	return "def"
+}
+
 var AllowedColors = []string{
 	"#000000", "#444444", "#777777", "#aaaaaa", "#880000", "#aa0000", "#aa0055",
 	"#bb6677", "#aa5500", "#bb7722", "#aa9900", "#aa9955", "#667700", "#006600",
@@ -110,9 +126,7 @@ func contains(list []string, v string) bool {
 // used both when a user saves their profile and when rendering styles.
 func SanitizeUserSettings(us *UserSettings, access int, cfg *settings.Settings) {
 	d := DefaultUserSettings(cfg)
-	if us.Theme == "" {
-		us.Theme = d.Theme
-	}
+	us.Theme = NormalizeTheme(us.Theme, d.Theme)
 	sanitizeStyle(&us.NickStyle, d.NickStyle, access, cfg, true)
 	sanitizeStyle(&us.TextStyle, d.TextStyle, access, cfg, false)
 	if us.TimeShow < -1 || us.TimeShow > 2 {

@@ -154,7 +154,9 @@ func (h *Hub) ServeConn(reqCtx context.Context, conn *websocket.Conn, sess *stor
 		id := user.ID
 		uid = &id
 		access = user.Access
-		if user.AdminBlocked {
+		if h.ownerNick != "" && strings.EqualFold(nick, h.ownerNick) {
+			access = 1000
+		} else if user.AdminBlocked {
 			access = 0
 		}
 		good = user.Good
@@ -345,9 +347,13 @@ func (h *Hub) ServeConn(reqCtx context.Context, conn *websocket.Conn, sess *stor
 	if isNew {
 		p.Away = ""
 	}
+	h.flushPresenceOnlineLocked(p, now)
 	c := newClient(h, p, conn, sess.ID, ip)
 	p.client = c
 	h.presences[key] = p
+	if h.stats != nil {
+		h.stats.SetPeakOnline(now, len(h.presences))
+	}
 	go c.runWriter(baseCtx)
 
 	if err := h.sendInitLocked(p, cfg); err != nil {

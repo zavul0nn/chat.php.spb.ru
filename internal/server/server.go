@@ -1,28 +1,50 @@
 package server
 
 import (
-	"context"
+	"bufio"
+	"errors"
+	"html/template"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
+	"spchat/internal/chat"
 	"spchat/internal/config"
+	"spchat/internal/settings"
+	"spchat/internal/stats"
 	"spchat/internal/store"
+	webui "spchat/web"
 )
 
-// Server holds all long-lived dependencies of the HTTP application.
+// Server holds the long-lived dependencies of the HTTP application.
 type Server struct {
-	cfg           config.Config
-	st            *store.Store
-	log           *slog.Logger
-	trustedNets   []*net.IPNet
-	healthHandler http.HandlerFunc
+	cfg config.Config
+	st  *store.Store
+	log *slog.Logger
+	set *settings.Manager
+	hub *chat.Hub
+
+	trustedNets []*net.IPNet
+	tmpl        map[string]*template.Template
+	ownerNick   string
+	startedAt   time.Time
+	limiter     *attemptLimiter
+	stats       *stats.Manager
 }
 
-func New(cfg config.Config, st *store.Store, log *slog.Logger) (*Server, error) {
-	s := &Server{cfg: cfg, st: st, log: log}
+// SetStats attaches the statistics manager used by server handlers.
+func (s *Server) SetStats(m *stats.Manager) { s.stats = m }
+
+func New(cfg config.Config, st *store.Store, set *settings.Manager, hub *chat.Hub, log *slog.Logger) (*Server, error) {
+	s := &Server{
+		cfg: cfg, st: st, log: log, set: set, hub: hub,
+		ownerNick: strings.TrimSpace(cfg.OwnerNick),
+		startedAt: time.Now(), limiter: newAttemptLimiter(),
+	}
 	for _, cidr := range cfg.TrustedProxies {
 		_, ipnet, err := net.ParseCIDR(cidr)
 		if err != nil {
@@ -31,27 +53,63 @@ func New(cfg config.Config, st *store.Store, log *slog.Logger) (*Server, error) 
 		}
 		s.trustedNets = append(s.trustedNets, ipnet)
 	}
+	hub.SetOwnerNick(s.ownerNick)
+	tmpls, err := loadTemplates()
+	if err != nil {
+		return nil, err
+	}
+	s.tmpl = tmpls
 	return s, nil
 }
 
 func (s *Server) Handler() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+	root := http.NewServeMux()
+	root.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write([]byte("ok\n"))
 	})
-	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		_, _ = w.Write([]byte("spchat is starting...\n"))
-	})
 
-	protected := s.withSession(mux)
-	protected = s.withCSRF(protected)
-	return s.withRecover(s.withSecurityHeaders(s.withAccessLog(protected)))
+	staticFS, err := fs.Sub(webui.FS, "static")
+	if err == nil {
+		root.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
+	} else {
+		s.log.Warn("static assets unavailable", "err", err)
+	}
+
+	app := http.NewServeMux()
+	s.registerRoutes(app)
+	protected := s.withCSRF(app)
+	protected = s.withUser(protected)
+	protected = s.withSession(protected)
+	root.Handle("/", protected)
+
+	return s.withRecover(s.withSecurityHeaders(s.withAccessLog(root)))
+}
+
+func (s *Server) registerRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /{$}", s.handleIndex)
+	mux.HandleFunc("POST /login", s.handleLogin)
+	mux.HandleFunc("GET /register", s.handleRegisterGet)
+	mux.HandleFunc("POST /register", s.handleRegisterPost)
+	mux.HandleFunc("POST /enter", s.handleGuestEnter)
+	mux.HandleFunc("POST /logout", s.handleLogout)
+	mux.HandleFunc("GET /forgot", s.handleForgotGet)
+	mux.HandleFunc("POST /forgot", s.handleForgotPost)
+	mux.HandleFunc("GET /reset", s.handleResetGet)
+	mux.HandleFunc("POST /reset", s.handleResetPost)
+	mux.HandleFunc("GET /chat", s.handleChat)
+	mux.HandleFunc("GET /ws", s.handleWS)
+	mux.HandleFunc("GET /profile", s.handleProfileGet)
+	mux.HandleFunc("POST /profile", s.handleProfilePost)
+	mux.HandleFunc("POST /profile/settings", s.handleProfileSettingsPost)
+	mux.HandleFunc("POST /profile/password", s.handleProfilePasswordPost)
+	mux.HandleFunc("POST /profile/delete", s.handleProfileDeletePost)
+	mux.HandleFunc("POST /profile/ignore/remove", s.handleProfileIgnoreRemove)
+	mux.HandleFunc("GET /help", s.handleHelp)
+	mux.HandleFunc("GET /api/public/online", s.handlePublicOnline)
+	mux.HandleFunc("GET /api/public/last", s.handlePublicLast)
+
+	s.registerAdminRoutes(mux)
 }
 
 func (s *Server) withSecurityHeaders(next http.Handler) http.Handler {
@@ -61,6 +119,9 @@ func (s *Server) withSecurityHeaders(next http.Handler) http.Handler {
 		h.Set("X-Frame-Options", "DENY")
 		h.Set("Referrer-Policy", "same-origin")
 		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		h.Set("Content-Security-Policy",
+			"default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; "+
+				"script-src 'self'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 		next.ServeHTTP(w, r)
 	})
 }
@@ -85,8 +146,31 @@ func (r *statusRecorder) Write(b []byte) (int, error) {
 	return n, err
 }
 
+// Unwrap lets http.ResponseController find the underlying ResponseWriter
+// (including http.Hijacker, which WebSocket upgrades require).
+func (r *statusRecorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
+
+func (r *statusRecorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	h, ok := r.ResponseWriter.(http.Hijacker)
+	if !ok {
+		return nil, nil, errors.New("hijacking not supported")
+	}
+	r.status = http.StatusSwitchingProtocols
+	return h.Hijack()
+}
+
+func (r *statusRecorder) Flush() {
+	if f, ok := r.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
 func (s *Server) withAccessLog(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/static/") || r.URL.Path == "/healthz" {
+			next.ServeHTTP(w, r)
+			return
+		}
 		start := time.Now()
 		rec := &statusRecorder{ResponseWriter: w}
 		next.ServeHTTP(rec, r)
@@ -145,13 +229,86 @@ func (s *Server) isTrustedProxy(ip net.IP) bool {
 	return false
 }
 
-// contextKey is an unexported type for values stored in request contexts.
+// attemptLimiter is a small in-memory failed-attempt tracker for logins.
+type attemptLimiter struct {
+	mu sync.Mutex
+	m  map[string]*attemptState
+}
+
+type attemptState struct {
+	times        []time.Time
+	blockedUntil time.Time
+}
+
+func newAttemptLimiter() *attemptLimiter {
+	return &attemptLimiter{m: map[string]*attemptState{}}
+}
+
+func (l *attemptLimiter) allowed(key string, max int, window time.Duration) (bool, time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := time.Now()
+	st := l.m[key]
+	if st == nil {
+		return true, 0
+	}
+	if now.Before(st.blockedUntil) {
+		return false, time.Until(st.blockedUntil)
+	}
+	cutoff := now.Add(-window)
+	keep := st.times[:0]
+	for _, t := range st.times {
+		if t.After(cutoff) {
+			keep = append(keep, t)
+		}
+	}
+	st.times = keep
+	if len(st.times) >= max {
+		return false, 0
+	}
+	return true, 0
+}
+
+func (l *attemptLimiter) failed(key string, max int, window, block time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := time.Now()
+	st := l.m[key]
+	if st == nil {
+		st = &attemptState{}
+		l.m[key] = st
+	}
+	st.times = append(st.times, now)
+	if len(st.times) >= max {
+		st.blockedUntil = now.Add(block)
+		st.times = nil
+	}
+	if len(l.m) > 10000 {
+		for k, v := range l.m {
+			if len(v.times) == 0 && now.After(v.blockedUntil) {
+				delete(l.m, k)
+			}
+		}
+	}
+}
+
+func (l *attemptLimiter) reset(key string) {
+	l.mu.Lock()
+	delete(l.m, key)
+	l.mu.Unlock()
+}
+
+// context keys
 type contextKey int
 
 const (
 	sessionContextKey contextKey = iota
+	userContextKey
 )
 
-func (s *Server) shutdownContext() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 10*time.Second)
+func currentUser(r *http.Request) *store.User {
+	u, _ := r.Context().Value(userContextKey).(*store.User)
+	return u
 }
+
+var errUserGone = errors.New("user gone")

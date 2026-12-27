@@ -1,0 +1,139 @@
+{{define "admin_setting_field"}}
+{{$field := .}}
+{{if eq .Kind "bool"}}
+<label class="check">
+  <input type="checkbox" name="{{.Name}}" value="1"{{if .Bool}} checked{{end}}>
+  <span>{{.Label}}{{if .Hint}} <small class="muted">{{.Hint}}</small>{{end}}</span>
+</label>
+{{else if eq .Kind "select"}}
+<label class="field">
+  <span>{{.Label}}</span>
+  <select name="{{.Name}}">
+    {{range .Options}}<option value="{{.Value}}"{{if eq .Value $field.Text}} selected{{end}}>{{.Label}}</option>{{end}}
+  </select>
+  {{if .Hint}}<small>{{.Hint}}</small>{{end}}
+</label>
+{{else if eq .Kind "lines"}}
+<label class="field">
+  <span>{{.Label}}</span>
+  <textarea name="{{.Name}}" rows="{{.Rows}}">{{.Text}}</textarea>
+  {{if .Hint}}<small>{{.Hint}}</small>{{end}}
+</label>
+{{else if eq .Kind "int"}}
+<label class="field">
+  <span>{{.Label}}</span>
+  <input type="number" name="{{.Name}}" value="{{.Int}}" min="{{.Min}}" max="{{.Max}}">
+  {{if .Hint}}<small>{{.Hint}}</small>{{end}}
+</label>
+{{else}}
+<label class="field">
+  <span>{{.Label}}</span>
+  <input type="text" name="{{.Name}}" value="{{.Text}}"{{if .MaxLen}} maxlength="{{.MaxLen}}"{{end}}>
+  {{if .Hint}}<small>{{.Hint}}</small>{{end}}
+</label>
+{{end}}
+{{end}}
+
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Настройки чата</h1>
+  <p class="muted small">Изменения применяются после сохранения. Пустые или некорректные числовые поля не сохраняются: форма покажет название проблемного поля.</p>
+  <form method="post" action="/admin/settings" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    {{range .Sections}}
+    <fieldset class="style-group">
+      <legend>{{.Title}}</legend>
+      <div class="form-grid">
+        {{range .Fields}}{{template "admin_setting_field" .}}{{end}}
+      </div>
+    </fieldset>
+    {{end}}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+      <a class="btn btn-ghost" href="/admin/settings">Сбросить изменения</a>
+    </div>
+  </form>
+</section>
+
+{{if .IsOwner}}
+<section class="card" id="detectors">
+  <h2>Детекторы</h2>
+  <p class="muted small">Детекторы автоматически банят нарушителей. Режим 0 показывает сообщение и банит, 1 скрывает сообщение и банит, 2 не показывает и не банит. Уровень «Не проверять с уровня»: 0 — отключить проверку, 1001 — не проверять никого.</p>
+  <form method="post" action="/admin/settings/detectors" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="rule_count" value="{{.Detectors.RuleCount}}">
+    {{range .Detectors.Sections}}
+    <fieldset class="style-group">
+      <legend>{{.Title}}</legend>
+      <div class="form-grid">
+        {{range .Fields}}{{template "admin_setting_field" .}}{{end}}
+      </div>
+    </fieldset>
+    {{end}}
+    <fieldset class="style-group">
+      <legend>Флуд</legend>
+      <div class="form-grid">
+        {{range .Detectors.Flood}}{{template "admin_setting_field" .}}{{end}}
+      </div>
+      {{range .Detectors.Rules}}
+      <fieldset class="style-group">
+        <legend>Правило #{{inc .Index}}</legend>
+        <div class="form-grid">
+          {{template "admin_setting_field" .Window}}
+          <fieldset class="style-group">
+            <legend>Текст</legend>
+            <div class="form-grid">{{range .Bytes}}{{template "admin_setting_field" .}}{{end}}</div>
+          </fieldset>
+          <fieldset class="style-group">
+            <legend>Сообщения</legend>
+            <div class="form-grid">{{range .Messages}}{{template "admin_setting_field" .}}{{end}}</div>
+          </fieldset>
+          <fieldset class="style-group">
+            <legend>Смайлики</legend>
+            <div class="form-grid">{{range .Smiles}}{{template "admin_setting_field" .}}{{end}}</div>
+          </fieldset>
+          <fieldset class="style-group">
+            <legend>Мат</legend>
+            <div class="form-grid">{{range .Mat}}{{template "admin_setting_field" .}}{{end}}</div>
+          </fieldset>
+        </div>
+      </fieldset>
+      {{end}}
+    </fieldset>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Сохранить детекторы</button>
+    </div>
+  </form>
+</section>
+
+<section class="card" id="events">
+  <h2>События</h2>
+  <p class="muted small">Настройки по умолчанию для уведомлений: звук, всплывающее уведомление и запись в историю событий. Задержка ограничивает частоту повторных уведомлений.</p>
+  <form method="post" action="/admin/settings/events" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <fieldset class="style-group">
+      <legend>Общие</legend>
+      <div class="form-grid">
+        {{range .Events.General}}{{template "admin_setting_field" .}}{{end}}
+      </div>
+    </fieldset>
+    {{range .Events.Prefs}}
+    <fieldset class="style-group">
+      <legend>{{.Title}}</legend>
+      <div class="form-grid">
+        {{range .Fields}}{{template "admin_setting_field" .}}{{end}}
+      </div>
+    </fieldset>
+    {{end}}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Сохранить события</button>
+    </div>
+  </form>
+</section>
+{{else}}
+<section class="card">
+  <p class="muted">Детекторы флуда и события доступны только владельцу чата.</p>
+</section>
+{{end}}
+{{end}}

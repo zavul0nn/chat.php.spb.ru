@@ -1,0 +1,21 @@
+{{define "content"}}
+<div class="win-frame login-frame">
+  <div class="win-panel">
+    <div class="win-welcome">Восстановление пароля</div>
+    {{if .SMTPConfigured}}
+      <p class="login-note">Укажите e-mail, который был указан при регистрации. Если восстановление разрешено в профиле, мы отправим ссылку.</p>
+      <form method="post" action="/forgot" class="login-form" autocomplete="on">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <div class="login-line">
+          <label class="login-label" for="forgot-email">E-mail:</label>
+          <input class="itext login-input" id="forgot-email" type="email" name="email" maxlength="254" required autocomplete="email">
+          <button class="btn" type="submit">Отправить ссылку</button>
+        </div>
+      </form>
+    {{else}}
+      <p class="login-note">Восстановление пароля по e-mail не настроено. Обратитесь к администратору чата.</p>
+    {{end}}
+    <div class="index-links">[ <a href="/">На главную</a> | <a href="/help">Справка</a> ]</div>
+  </div>
+</div>
+{{end}}

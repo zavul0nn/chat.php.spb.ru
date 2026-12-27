@@ -1,0 +1,91 @@
+{{define "content"}}
+<div class="win-frame win-frame-wide">
+  <div class="win-panel">
+  <h1 class="win-welcome">Регистрация</h1>
+  <p class="reg-note">Поля со звёздочкой обязательны. Ник нельзя изменить после регистрации.</p>
+  <form method="post" action="/register" class="stack-form" autocomplete="on">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="form-grid">
+      <label class="field">
+        <span>Ник *</span>
+        <input type="text" name="nick" value="{{index .Form "nick"}}" maxlength="16" required autocomplete="username">
+        <small class="muted">2–16 символов: буквы одного алфавита, цифры, _ ~ ! @ ^ ( ) . -</small>
+      </label>
+      <label class="field">
+        <span>Имя *</span>
+        <input type="text" name="name" value="{{index .Form "name"}}" maxlength="100" required>
+      </label>
+      <label class="field">
+        <span>Пароль *</span>
+        <input type="password" name="password" maxlength="128" required autocomplete="new-password">
+        <small class="muted">Не короче {{.PasswordMin}} символов</small>
+      </label>
+      <label class="field">
+        <span>Повторите пароль *</span>
+        <input type="password" name="password2" maxlength="128" required autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span>E-mail *</span>
+        <input type="email" name="email" value="{{index .Form "email"}}" maxlength="254" required autocomplete="email">
+        <small class="muted">Скрыт от других пользователей, используется для восстановления доступа</small>
+      </label>
+      <label class="field">
+        <span>Публичный e-mail</span>
+        <input type="email" name="public_email" value="{{index .Form "public_email"}}" maxlength="254">
+        <small class="muted">Виден в анкете, если указан</small>
+      </label>
+      <label class="field">
+        <span>Год рождения</span>
+        <input type="number" name="birth_year" value="{{index .Form "birth_year"}}" min="1930" max="{{.Year}}" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Пол</span>
+        <select name="sex">
+          <option value="0" {{if eq (index .Form "sex") "0"}}selected{{end}}>не показывать</option>
+          <option value="1" {{if eq (index .Form "sex") "1"}}selected{{end}}>мужской</option>
+          <option value="2" {{if eq (index .Form "sex") "2"}}selected{{end}}>женский</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Город / страна</span>
+        <input type="text" name="location" value="{{index .Form "location"}}" maxlength="100">
+      </label>
+      <label class="field">
+        <span>ICQ</span>
+        <input type="text" name="icq" value="{{index .Form "icq"}}" maxlength="20" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Сайт</span>
+        <input type="url" name="url" value="{{index .Form "url"}}" maxlength="500" placeholder="https://...">
+      </label>
+      <label class="field">
+        <span>Глаза</span>
+        <input type="text" name="eye" value="{{index .Form "eye"}}" maxlength="20">
+      </label>
+      <label class="field">
+        <span>Волосы</span>
+        <input type="text" name="hair" value="{{index .Form "hair"}}" maxlength="20">
+      </label>
+      <label class="field">
+        <span>Рост</span>
+        <input type="text" name="height" value="{{index .Form "height"}}" maxlength="20">
+      </label>
+    </div>
+    <label class="field">
+      <span>О себе</span>
+      <textarea name="about" rows="4" maxlength="4096">{{index .Form "about"}}</textarea>
+    </label>
+    <label class="check">
+      <input type="checkbox" name="allow_recovery" value="1" {{if index .Form "allow_recovery"}}checked{{end}}>
+      <span>Разрешить восстановление пароля по e-mail</span>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+      <a class="btn btn-ghost" href="/">Назад</a>
+    </div>
+    <p class="muted small">Регистрируясь, вы соглашаетесь соблюдать правила чата и не использовать его для спама, оскорблений и противоправных действий.</p>
+  </form>
+  <div class="index-links">[ <a href="/">На главную</a> | <a href="/help">Справка</a> ]</div>
+  </div>
+</div>
+{{end}}

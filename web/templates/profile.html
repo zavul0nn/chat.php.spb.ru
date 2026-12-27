@@ -1,0 +1,215 @@
+{{define "content"}}
+<section class="card profile-head">
+  <h1>Профиль: {{.Nick}}</h1>
+  <div class="actions">
+    <a class="btn" href="/chat">Вернуться в чат</a>
+    {{if ge .Access (index .Rights "admin")}}<a class="btn" href="/admin">Админка</a>{{end}}
+  </div>
+</section>
+
+<div class="profile-grid">
+  <section class="card">
+    <h2>Анкета</h2>
+    <form method="post" action="/profile" class="stack-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="form-grid">
+        <label class="field">
+          <span>Имя *</span>
+          <input type="text" name="name" value="{{.Profile.Name}}" maxlength="100" required>
+        </label>
+        <label class="field">
+          <span>E-mail *</span>
+          <input type="email" name="email" value="{{.User.Email}}" maxlength="254" required>
+        </label>
+        <label class="field">
+          <span>Публичный e-mail</span>
+          <input type="email" name="public_email" value="{{.Profile.PublicEmail}}" maxlength="254">
+        </label>
+        <label class="field">
+          <span>Год рождения</span>
+          <input type="number" name="birth_year" value="{{if .Profile.BirthYear}}{{.Profile.BirthYear}}{{end}}" min="1930" max="{{.Year}}" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>Пол</span>
+          <select name="sex">
+            <option value="0" {{if eq .Profile.Sex 0}}selected{{end}}>не показывать</option>
+            <option value="1" {{if eq .Profile.Sex 1}}selected{{end}}>мужской</option>
+            <option value="2" {{if eq .Profile.Sex 2}}selected{{end}}>женский</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Город / страна</span>
+          <input type="text" name="location" value="{{.Profile.Location}}" maxlength="100">
+        </label>
+        <label class="field">
+          <span>ICQ</span>
+          <input type="text" name="icq" value="{{.Profile.ICQ}}" maxlength="20" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>Сайт</span>
+          <input type="url" name="url" value="{{.Profile.URL}}" maxlength="500">
+        </label>
+        <label class="field">
+          <span>Глаза</span>
+          <input type="text" name="eye" value="{{.Profile.Eye}}" maxlength="20">
+        </label>
+        <label class="field">
+          <span>Волосы</span>
+          <input type="text" name="hair" value="{{.Profile.Hair}}" maxlength="20">
+        </label>
+        <label class="field">
+          <span>Рост</span>
+          <input type="text" name="height" value="{{.Profile.Height}}" maxlength="20">
+        </label>
+      </div>
+      <label class="field">
+        <span>О себе</span>
+        <textarea name="about" rows="4" maxlength="4096">{{.Profile.About}}</textarea>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="allow_recovery" value="1" {{if .Profile.AllowPasswordRecovery}}checked{{end}}>
+        <span>Разрешить восстановление пароля по e-mail</span>
+      </label>
+      <button class="btn btn-primary" type="submit">Сохранить анкету</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Оформление и настройки</h2>
+    <form method="post" action="/profile/settings" class="stack-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label class="field">
+        <span>Тема</span>
+        <select name="theme">
+          {{range .Themes}}<option value="{{.}}" {{if eq . $.Settings.Theme}}selected{{end}}>{{.}}</option>{{end}}
+        </select>
+      </label>
+      <fieldset class="style-group">
+        <legend>Стиль ника</legend>
+        <div class="form-grid">
+          <label class="field"><span>Шрифт</span>
+            <select name="nick_font">{{range .Fonts}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Font}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
+          <label class="field"><span>Размер, px</span>
+            <input type="number" name="nick_size" min="8" max="60" value="{{.Settings.NickStyle.Size}}">
+          </label>
+          <label class="check"><input type="checkbox" name="nick_bold" {{if .Settings.NickStyle.Bold}}checked{{end}}><span>Жирный</span></label>
+          <label class="field"><span>Цвет</span>
+            <select name="nick_color"><option value="">по умолчанию</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Color}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
+          <label class="field"><span>Фон</span>
+            <select name="nick_bg"><option value="">по умолчанию</option>{{range .NickBGs}}{{if .}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Background}}selected{{end}}>{{.}}</option>{{end}}{{end}}</select>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset class="style-group">
+        <legend>Стиль текста сообщений</legend>
+        <div class="form-grid">
+          <label class="field"><span>Шрифт</span>
+            <select name="text_font">{{range .Fonts}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Font}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
+          <label class="field"><span>Размер, px</span>
+            <input type="number" name="text_size" min="8" max="60" value="{{.Settings.TextStyle.Size}}">
+          </label>
+          <label class="check"><input type="checkbox" name="text_bold" {{if .Settings.TextStyle.Bold}}checked{{end}}><span>Жирный</span></label>
+          <label class="field"><span>Цвет</span>
+            <select name="text_color"><option value="">по умолчанию</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Color}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
+          <label class="field"><span>Фон</span>
+            <select name="text_bg"><option value="">по умолчанию</option>{{range .TextBGs}}{{if .}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Background}}selected{{end}}>{{.}}</option>{{end}}{{end}}</select>
+          </label>
+        </div>
+      </fieldset>
+      <div class="form-grid">
+        <label class="check"><input type="checkbox" name="highlight_own" {{if .Settings.HighlightOwn}}checked{{end}}><span>Выделять свои сообщения</span></label>
+        <label class="check"><input type="checkbox" name="highlight_mention" {{if .Settings.HighlightMention}}checked{{end}}><span>Выделять обращения ко мне</span></label>
+        <label class="check"><input type="checkbox" name="ignore_nicks" {{if .Settings.IgnoreNicks}}checked{{end}}><span>Не показывать чужие цвета ников</span></label>
+        <label class="check"><input type="checkbox" name="ignore_texts" {{if .Settings.IgnoreTexts}}checked{{end}}><span>Не показывать чужие цвета текста</span></label>
+        <label class="check"><input type="checkbox" name="ignore_fonts" {{if .Settings.IgnoreFonts}}checked{{end}}><span>Не показывать чужие шрифты</span></label>
+        <label class="check"><input type="checkbox" name="events_enabled" {{if .Settings.EventsEnabled}}checked{{end}}><span>Уведомления и звуковые события</span></label>
+      </div>
+      <div class="form-grid">
+        <label class="field"><span>Транслит</span>
+          <select name="transliterate_mode">
+            <option value="0" {{if eq .Settings.TransliterateMode 0}}selected{{end}}>как настроено в чате</option>
+            <option value="1" {{if eq .Settings.TransliterateMode 1}}selected{{end}}>включён</option>
+            <option value="2" {{if eq .Settings.TransliterateMode 2}}selected{{end}}>выключен</option>
+          </select>
+        </label>
+        <label class="field"><span>Показывать время</span>
+          <select name="time_show">
+            <option value="-1" {{if lt .Settings.TimeShow 0}}selected{{end}}>как настроено в чате</option>
+            <option value="0" {{if eq .Settings.TimeShow 0}}selected{{end}}>не показывать</option>
+            <option value="1" {{if eq .Settings.TimeShow 1}}selected{{end}}>часы:минуты</option>
+            <option value="2" {{if eq .Settings.TimeShow 2}}selected{{end}}>часы:минуты:секунды</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Приветствие при входе</span>
+        <input type="text" name="info_message" value="{{.Settings.InfoMessage}}" maxlength="200">
+        <small class="muted">Автоматически отправляется в чат при входе не чаще раза в 3 часа</small>
+      </label>
+      <label class="field">
+        <span>Личный статус</span>
+        <input type="text" name="my_status" value="{{.Settings.MyStatus}}" maxlength="200" {{if lt .Access (index .Rights "my_status")}}disabled{{end}}>
+        <small class="muted">{{if lt .Access (index .Rights "my_status")}}Недоступно на вашем уровне прав.{{else}}Перекрывает стандартный статус в списке.{{end}}</small>
+      </label>
+      <p class="muted small">Поля оформления, недоступные на вашем уровне прав, автоматически сбрасываются к значениям по умолчанию.</p>
+      <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Игнор-лист</h2>
+    {{if .Ignores}}
+      <ul class="ignore-list">
+        {{range .Ignores}}
+        <li>{{.}}
+          <form method="post" action="/profile/ignore/remove" class="inline-form">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="nick" value="{{.}}">
+            <button class="btn btn-small" type="submit">снять</button>
+          </form>
+        </li>
+        {{end}}
+      </ul>
+    {{else}}
+      <p class="muted">Список пуст. Игнорировать пользователей можно в чате из списка онлайн.</p>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Смена пароля</h2>
+    <form method="post" action="/profile/password" class="stack-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label class="field"><span>Текущий пароль</span>
+        <input type="password" name="current_password" maxlength="128" required autocomplete="current-password">
+      </label>
+      <label class="field"><span>Новый пароль</span>
+        <input type="password" name="new_password" maxlength="128" minlength="{{.PasswordMin}}" required autocomplete="new-password">
+      </label>
+      <label class="field"><span>Повторите новый пароль</span>
+        <input type="password" name="new_password2" maxlength="128" minlength="{{.PasswordMin}}" required autocomplete="new-password">
+      </label>
+      <button class="btn" type="submit">Сменить пароль</button>
+    </form>
+  </section>
+
+  <section class="card danger-zone">
+    <h2>Удаление аккаунта</h2>
+    <p class="muted">Аккаунт и все его данные будут удалены без возможности восстановления.</p>
+    <form method="post" action="/profile/delete" class="stack-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label class="field"><span>Текущий пароль</span>
+        <input type="password" name="password" maxlength="128" required autocomplete="current-password">
+      </label>
+      <label class="check">
+        <input type="checkbox" name="confirm" value="1" required>
+        <span>Я понимаю, что удаление необратимо</span>
+      </label>
+      <button class="btn btn-danger" type="submit">Удалить аккаунт</button>
+    </form>
+  </section>
+</div>
+{{end}}

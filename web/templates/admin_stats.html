@@ -1,0 +1,149 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Статистика чата</h1>
+  {{if not .StatEnabled}}
+    <p class="flash flash-error">Сбор статистики сейчас отключён в настройках.</p>
+  {{end}}
+  <table class="table">
+    <tbody>
+      <tr><td>Успешных входов</td><td>{{.Total.Joins}}</td></tr>
+      <tr><td>Из них зарегистрированных</td><td>{{.Total.RegisteredJoins}}</td></tr>
+      <tr><td>Сообщений в общий чат</td><td>{{.Total.Messages}}</td></tr>
+      <tr><td>Личных сообщений</td><td>{{.Total.PrivateMessages}}</td></tr>
+      <tr><td>Трафик</td><td>{{.Total.BytesText}} <span class="muted small">({{.Total.Bytes}} байт)</span></td></tr>
+      <tr><td>Время онлайн</td><td>{{.Total.OnlineText}} <span class="muted small">({{.Total.OnlineSeconds}} с)</span></td></tr>
+      <tr><td>Пик онлайн</td><td>{{.Total.PeakOnline}}{{if .PeakAtText}} <span class="muted small">({{.PeakAtText}})</span>{{end}}</td></tr>
+      <tr><td>Банов</td><td>{{.Total.Bans}}</td></tr>
+      <tr><td>Регистраций</td><td>{{.Total.Registrations}}</td></tr>
+    </tbody>
+  </table>
+  {{if .CanReset}}
+  <form method="post" action="/admin/stats/reset" class="actions">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <button class="btn btn-danger" type="submit">Обнулить статистику</button>
+  </form>
+  {{end}}
+</section>
+
+<section class="card">
+  <h2>По дням</h2>
+  {{if .Daily}}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>День</th><th>Входов</th><th>Рег.</th><th>Сообщ.</th><th>Личных</th><th>Трафик</th><th>Онлайн</th><th>Пик</th><th>Банов</th><th>Регистраций</th></tr>
+      </thead>
+      <tbody>
+        {{range .Daily}}
+        <tr>
+          <td>{{.Period}}</td><td>{{.Joins}}</td><td>{{.RegisteredJoins}}</td>
+          <td>{{.Messages}}</td><td>{{.PrivateMessages}}</td><td>{{.BytesText}}</td>
+          <td>{{.OnlineText}}</td><td>{{.PeakOnline}}</td><td>{{.Bans}}</td><td>{{.Registrations}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+    <p class="muted">Нет данных по дням.</p>
+  {{end}}
+</section>
+
+<section class="card">
+  <h2>По месяцам</h2>
+  {{if .Monthly}}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Месяц</th><th>Входов</th><th>Рег.</th><th>Сообщ.</th><th>Личных</th><th>Трафик</th><th>Онлайн</th><th>Пик</th><th>Банов</th><th>Регистраций</th></tr>
+      </thead>
+      <tbody>
+        {{range .Monthly}}
+        <tr>
+          <td>{{.Period}}</td><td>{{.Joins}}</td><td>{{.RegisteredJoins}}</td>
+          <td>{{.Messages}}</td><td>{{.PrivateMessages}}</td><td>{{.BytesText}}</td>
+          <td>{{.OnlineText}}</td><td>{{.PeakOnline}}</td><td>{{.Bans}}</td><td>{{.Registrations}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+    <p class="muted">Нет данных по месяцам.</p>
+  {{end}}
+</section>
+
+<section class="card">
+  <h2>Персональная статистика</h2>
+  <form method="get" action="/admin/stats" class="actions">
+    <label class="field"><span>Ник пользователя</span>
+      <input type="text" name="user" value="{{.UserQuery}}" maxlength="16">
+    </label>
+    <button class="btn" type="submit">Показать</button>
+  </form>
+  {{if .UserNotFound}}
+    <p class="flash flash-error">Пользователь не найден.</p>
+  {{end}}
+  {{if .StatsUser}}
+    <p>Пользователь: <a href="/admin/users/{{.StatsUser.ID}}">{{.StatsUser.Nick}}</a></p>
+    <table class="table">
+      <tbody>
+        <tr><td>Входов</td><td>{{.UserTotal.Joins}}</td></tr>
+        <tr><td>Сообщений</td><td>{{.UserTotal.Messages}}</td></tr>
+        <tr><td>Личных</td><td>{{.UserTotal.PrivateMessages}}</td></tr>
+        <tr><td>Трафик</td><td>{{.UserTotal.BytesText}}</td></tr>
+        <tr><td>Онлайн</td><td>{{.UserTotal.OnlineText}}</td></tr>
+      </tbody>
+    </table>
+    {{if .UserDaily}}
+    <h3>Личные дни</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>День</th><th>Входов</th><th>Сообщ.</th><th>Личных</th><th>Трафик</th><th>Онлайн</th></tr></thead>
+        <tbody>
+          {{range .UserDaily}}<tr><td>{{.Period}}</td><td>{{.Joins}}</td><td>{{.Messages}}</td><td>{{.PrivateMessages}}</td><td>{{.BytesText}}</td><td>{{.OnlineText}}</td></tr>{{end}}
+        </tbody>
+      </table>
+    </div>
+    {{end}}
+    {{if .UserMonthly}}
+    <h3>Личные месяцы</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Месяц</th><th>Входов</th><th>Сообщ.</th><th>Личных</th><th>Трафик</th><th>Онлайн</th></tr></thead>
+        <tbody>
+          {{range .UserMonthly}}<tr><td>{{.Period}}</td><td>{{.Joins}}</td><td>{{.Messages}}</td><td>{{.PrivateMessages}}</td><td>{{.BytesText}}</td><td>{{.OnlineText}}</td></tr>{{end}}
+        </tbody>
+      </table>
+    </div>
+    {{end}}
+  {{end}}
+</section>
+
+<section class="card">
+  <h2>Последние входы</h2>
+  <p class="muted small">Всего записей: {{.RecentJoinTotal}}</p>
+  {{if .RecentJoins}}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Время</th><th>Ник</th><th>Уровень</th><th>Комната</th><th>Результат</th>{{if .ShowIP}}<th>IP</th><th>Хост</th>{{end}}</tr>
+      </thead>
+      <tbody>
+        {{range .RecentJoins}}
+        <tr>
+          <td>{{.TimeText}}</td><td>{{.Nick}}{{if .Registered}} <span class="muted small">(зарег.)</span>{{end}}</td>
+          <td>{{.Access}}</td><td>{{.Room}}</td>
+          <td>{{if eq .Result "ok"}}вход{{else}}{{.Result}}{{if .Reason}} ({{.Reason}}){{end}}{{end}}</td>
+          {{if $.ShowIP}}<td>{{.IP}}</td><td>{{.Host}}</td>{{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+    <p class="muted">Записей нет.</p>
+  {{end}}
+</section>
+{{end}}

@@ -1,0 +1,26 @@
+{{define "admin_nav"}}
+<nav class="admin-nav" aria-label="Разделы админки">
+  <span class="nav-bracket">[</span>
+  {{if ge .Access (index .Rights "admin")}}<a href="/admin"{{if eq .AdminTab "dashboard"}} class="active" aria-current="page"{{end}}>Главная</a>{{end}}
+  {{if ge .Access (index .Rights "adminview")}}<a href="/admin/users"{{if eq .AdminTab "users"}} class="active" aria-current="page"{{end}}>Пользователи</a>{{end}}
+  {{if ge .Access (index .Rights "banlist")}}<a href="/admin/bans"{{if eq .AdminTab "bans"}} class="active" aria-current="page"{{end}}>Баны</a>{{end}}
+  {{if or (ge .Access (index .Rights "adminview")) (ge .Access (index .Rights "admin"))}}<a href="/admin/admins"{{if eq .AdminTab "admins"}} class="active" aria-current="page"{{end}}>Админы</a>{{end}}
+  {{if .IsOwner}}<a href="/admin/rights"{{if eq .AdminTab "rights"}} class="active" aria-current="page"{{end}}>Права</a>{{end}}
+  {{if ge .Access (index .Rights "adminview")}}<a href="/admin/log"{{if eq .AdminTab "log"}} class="active" aria-current="page"{{end}}>Журнал</a>{{end}}
+  {{if ge .Access (index .Rights "adminview")}}<a href="/admin/stats"{{if eq .AdminTab "stats"}} class="active" aria-current="page"{{end}}>Статистика</a>{{end}}
+  {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/settings"{{if eq .AdminTab "settings"}} class="active" aria-current="page"{{end}}>Настройки</a>{{end}}
+  {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/rooms"{{if eq .AdminTab "rooms"}} class="active" aria-current="page"{{end}}>Комнаты</a>{{end}}
+  <span class="nav-bracket">]</span>
+</nav>
+{{end}}
+
+{{define "admin_pager"}}
+{{if gt .Pages 1}}
+<div class="pager">
+  {{if .PrevURL}}<a href="{{.PrevURL}}">← Назад</a>{{end}}
+  {{range .Links}}{{if .Gap}}<span class="pager-gap">…</span>{{else if .Current}}<strong>{{.Num}}</strong>{{else}}<a href="{{.URL}}">{{.Num}}</a>{{end}}{{end}}
+  {{if .NextURL}}<a href="{{.NextURL}}">Вперёд →</a>{{end}}
+  <span class="muted small">Всего: {{.Total}}</span>
+</div>
+{{end}}
+{{end}}

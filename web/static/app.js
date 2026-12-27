@@ -1,0 +1,2201 @@
+/*
+ * spchat browser client.
+ * Plain ES2020, no dependencies. Works with the WebSocket protocol described in
+ * internal/chat/types.go, ws.go and messages.go.
+ */
+(function () {
+  'use strict';
+
+  // -------------------------------------------------------------------------
+  // Constants
+  // -------------------------------------------------------------------------
+
+  const CONTENT_KINDS = new Set(['public', 'action', 'private', 'big']);
+  const HTML_KINDS = new Set(['public', 'action', 'private', 'big', 'notice', 'mode']);
+  const JOIN_PART_KINDS = new Set(['join', 'part']);
+
+  const INPUT_HISTORY_KEY = 'spchat.input-history.v1';
+  const SOUND_PREF_KEY = 'spchat.sound.v1';
+  const MAX_INPUT_HISTORY = 100;
+  const RECONNECT_BASE_MS = 1000;
+  const RECONNECT_MAX_MS = 30000;
+
+  const CONNECTION_LABELS = {
+    connecting: 'Подключение…',
+    syncing: 'Синхронизация…',
+    online: 'В сети',
+    reconnecting: 'Переподключение…',
+    offline: 'Отключено',
+  };
+
+  const FONT_FAMILIES = {
+    'arial': 'Arial, Helvetica, sans-serif',
+    'times new roman': '"Times New Roman", Times, serif',
+    'ms sans serif': '"Microsoft Sans Serif", Arial, sans-serif',
+    'ms serif': '"MS Serif", "Times New Roman", serif',
+    'tahoma': 'Tahoma, Verdana, sans-serif',
+    'verdana': 'Verdana, Tahoma, sans-serif',
+    'system': 'system-ui, Tahoma, sans-serif',
+    'fixedsys': 'Fixedsys, "Courier New", monospace',
+    'courier new': '"Courier New", Courier, monospace',
+  };
+
+  const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+  const MENTION_BOUNDARY_RE = /[\s.,!?;:()[\]{}"'«»„“”‘’<>—–]/;
+  const LOCAL_PING_RE = /^\/ping(?:\s|$)/i;
+  const MOBILE_QUERY = window.matchMedia('(max-width: 860px)');
+
+  // -------------------------------------------------------------------------
+  // Small helpers
+  // -------------------------------------------------------------------------
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function makeEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+
+  function countChars(text) {
+    return Array.from(String(text || '')).length;
+  }
+
+  function truncateText(text, max) {
+    const chars = Array.from(String(text || ''));
+    if (chars.length <= max) return chars.join('');
+    return chars.slice(0, Math.max(0, max - 1)).join('') + '…';
+  }
+
+  function sameName(a, b) {
+    return String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  }
+
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (err) {
+      // localStorage may be disabled — the chat still works without it.
+    }
+  }
+
+  function loadInputHistory() {
+    try {
+      const raw = safeGetStorage(INPUT_HISTORY_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((item) => typeof item === 'string' && item.length > 0)
+        .slice(-MAX_INPUT_HISTORY);
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function loadSoundPreference() {
+    return safeGetStorage(SOUND_PREF_KEY) !== '0';
+  }
+
+  function pad2(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  // -------------------------------------------------------------------------
+  // DOM
+  // -------------------------------------------------------------------------
+
+  const els = {
+    chatTitle: byId('chat-title'),
+    selfNick: byId('self-nick'),
+    roomSelect: byId('room-select'),
+    connIndicator: byId('conn-indicator'),
+    connText: byId('conn-text'),
+    latency: byId('latency'),
+    onlineToggle: byId('online-toggle'),
+    onlineToggleCount: byId('online-toggle-count'),
+    topicBanner: byId('topic-banner'),
+    topicBody: byId('topic-body'),
+    topicMeta: byId('topic-meta'),
+    messages: byId('messages'),
+    newMessages: byId('new-messages'),
+    onlinePanel: byId('online-panel'),
+    onlineCount: byId('online-count'),
+    onlineClose: byId('online-close'),
+    onlineList: byId('online-list'),
+    openHelp: byId('open-help'),
+    soundToggle: byId('sound-toggle'),
+    notifyToggle: byId('notify-toggle'),
+    statusSelect: byId('status-select'),
+    drawerBackdrop: byId('drawer-backdrop'),
+    smileBar: byId('smile-bar'),
+    privateChip: byId('private-chip'),
+    privateNick: byId('private-nick'),
+    privateCancel: byId('private-cancel'),
+    composerForm: byId('composer-form'),
+    input: byId('message-input'),
+    sendButton: byId('send-button'),
+    clearButton: byId('clear-button'),
+    helpDialog: byId('help-dialog'),
+    errorDialog: byId('error-dialog'),
+    errorMessage: byId('error-dialog-message'),
+    errorHint: byId('error-dialog-hint'),
+    errorReload: byId('error-dialog-reload'),
+    kickedDialog: byId('kicked-dialog'),
+    kickedMessage: byId('kicked-dialog-message'),
+    kickedCountdown: byId('kicked-dialog-countdown'),
+    kickedContinue: byId('kicked-continue'),
+    toasts: byId('toasts'),
+    notificationRegion: byId('notification-region'),
+  };
+
+  const initialTitle = (els.chatTitle && els.chatTitle.textContent)
+    ? els.chatTitle.textContent.trim() || 'Чат'
+    : 'Чат';
+
+  const initialInputHistory = loadInputHistory();
+
+  const state = {
+    ws: null,
+    stopped: false,
+    ready: false,
+    everReady: false,
+    reconnectAttempt: 0,
+    reconnectTimer: null,
+    reconnectCountdown: null,
+    reconnectAt: 0,
+    pendingRoom: '',
+    room: String(document.body.dataset.room || '').trim(),
+    self: null,
+    selfNick: String(document.body.dataset.nick || '').trim(),
+    access: Number(document.body.dataset.access) || 0,
+    ignore: new Set(),
+    users: [],
+    rooms: [],
+    roomInfo: null,
+    config: null,
+    maxText: 1000,
+    title: initialTitle,
+    unread: 0,
+    privateTo: '',
+    atBottom: true,
+    unseen: 0,
+    pings: new Map(),
+    pingTimer: null,
+    pingIntervalMs: 15000,
+    lastPongAt: 0,
+    inputHistory: initialInputHistory,
+    historyIndex: initialInputHistory.length,
+    inputDraft: '',
+    soundEnabled: loadSoundPreference(),
+    audioCtx: null,
+    lastBeepAt: 0,
+    kickedTarget: '/',
+    kickedTimer: 0,
+    kickedCountdownTimer: 0,
+  };
+
+  // -------------------------------------------------------------------------
+  // Self / settings helpers
+  // -------------------------------------------------------------------------
+
+  function selfSettings() {
+    return (state.self && state.self.settings) || {};
+  }
+
+  function selfSet(name) {
+    return selfSettings()[name] === true;
+  }
+
+  function isSelfNick(nick) {
+    return !!nick && !!state.selfNick && String(nick).toLowerCase() === state.selfNick.toLowerCase();
+  }
+
+  function applySelf(self) {
+    state.self = self && typeof self === 'object' ? self : null;
+    state.selfNick = state.self && state.self.nick
+      ? String(state.self.nick)
+      : String(document.body.dataset.nick || '').trim();
+    state.access = state.self ? (Number(state.self.access) || 0) : 0;
+    const list = state.self && Array.isArray(state.self.ignore) ? state.self.ignore : [];
+    state.ignore = new Set(list.map((n) => String(n).toLowerCase()));
+  }
+
+  function updateSelfUi() {
+    if (els.selfNick) els.selfNick.textContent = state.selfNick || 'гость';
+  }
+
+  function hasRight(name) {
+    if (!state.config || !state.config.rights) return false;
+    const needed = Number(state.config.rights[name]);
+    if (!Number.isFinite(needed)) return false;
+    return (Number(state.self && state.self.access) || 0) >= needed;
+  }
+
+  // -------------------------------------------------------------------------
+  // Time formatting (legacy timeshow + timetype)
+  // -------------------------------------------------------------------------
+
+  function resolveShowTime() {
+    const userValue = selfSettings().time_show;
+    if (typeof userValue === 'number' && userValue >= 0) return userValue === 1 || userValue === 2 ? userValue : 0;
+    const globalValue = state.config && typeof state.config.show_time === 'number' ? state.config.show_time : 1;
+    return globalValue === 1 || globalValue === 2 ? globalValue : 0;
+  }
+
+  function clockParts(ts) {
+    const config = state.config || {};
+    const type = Number(config.time_type);
+    const useLocal = type === 2;
+    const offsetSeconds = Number(config.timezone_offset_seconds) || 0;
+    const date = new Date((Number(ts) + (useLocal ? 0 : offsetSeconds)) * 1000);
+    const get = (name) => (useLocal ? date['get' + name]() : date['getUTC' + name]());
+    return {
+      hour: get('Hours'),
+      minute: get('Minutes'),
+      second: get('Seconds'),
+      day: get('Date'),
+      month: get('Month') + 1,
+      year: get('FullYear'),
+    };
+  }
+
+  function formatClock(ts, withSeconds) {
+    const parts = clockParts(ts);
+    return pad2(parts.hour) + ':' + pad2(parts.minute) + (withSeconds ? ':' + pad2(parts.second) : '');
+  }
+
+  function formatDateTime(ts) {
+    const parts = clockParts(ts);
+    return pad2(parts.day) + '.' + pad2(parts.month) + '.' + parts.year + ', ' +
+      pad2(parts.hour) + ':' + pad2(parts.minute) + ':' + pad2(parts.second);
+  }
+
+  function createTimeElement(ts) {
+    const mode = resolveShowTime();
+    if (!mode || !ts) return null;
+    const el = document.createElement('time');
+    el.className = 'time';
+    const date = new Date(Number(ts) * 1000);
+    if (!Number.isNaN(date.getTime())) el.dateTime = date.toISOString();
+    el.textContent = '[' + formatClock(ts, mode === 2) + ']';
+    el.title = formatDateTime(ts);
+    return el;
+  }
+
+  function appendTime(row, ts) {
+    const time = createTimeElement(ts);
+    if (!time) return;
+    row.append(time, document.createTextNode(' '));
+  }
+
+  // -------------------------------------------------------------------------
+  // User styles (nick / text)
+  // -------------------------------------------------------------------------
+
+  function safeColor(value) {
+    if (typeof value !== 'string') return '';
+    const color = value.trim();
+    return COLOR_RE.test(color) ? color : '';
+  }
+
+  function fontFamilyFor(value) {
+    if (typeof value !== 'string') return '';
+    return FONT_FAMILIES[value.trim().toLowerCase()] || '';
+  }
+
+  function applyUserStyle(el, style, kind, own) {
+    if (!el || !style || typeof style !== 'object') return;
+    const settings = selfSettings();
+    if (!own) {
+      if (kind === 'nick' && settings.ignore_nicks) return;
+      if (kind === 'text' && settings.ignore_texts) return;
+    }
+    const ignoreFonts = !own && settings.ignore_fonts;
+    if (!ignoreFonts) {
+      const family = fontFamilyFor(style.font);
+      if (family) el.style.fontFamily = family;
+      const rawSize = Number(style.size);
+      if (Number.isFinite(rawSize) && rawSize >= 8) {
+        el.style.fontSize = Math.min(60, Math.round(rawSize)) + 'px';
+      }
+      if (typeof style.bold === 'boolean') {
+        el.style.fontWeight = style.bold ? 'bold' : 'normal';
+      }
+    }
+    const color = safeColor(style.color);
+    if (color) el.style.color = color;
+    const background = safeColor(style.background);
+    if (background) el.style.backgroundColor = background;
+  }
+
+  // -------------------------------------------------------------------------
+  // Mention detection (legacy rules: "ник:", " ник", "ник ", "ник,", exact)
+  // -------------------------------------------------------------------------
+
+  function mentionsSelf(text) {
+    if (typeof text !== 'string' || !text || !state.selfNick) return false;
+    const haystack = text.toLowerCase();
+    const needle = state.selfNick.toLowerCase();
+    let pos = haystack.indexOf(needle);
+    while (pos !== -1) {
+      const before = pos > 0 ? haystack[pos - 1] : '';
+      const after = pos + needle.length < haystack.length ? haystack[pos + needle.length] : '';
+      if ((!before || MENTION_BOUNDARY_RE.test(before)) && (!after || MENTION_BOUNDARY_RE.test(after))) {
+        return true;
+      }
+      pos = haystack.indexOf(needle, pos + 1);
+    }
+    return false;
+  }
+
+  // -------------------------------------------------------------------------
+  // Message rendering
+  // -------------------------------------------------------------------------
+
+  function starSpan() {
+    return makeEl('span', 'msg-star', '*');
+  }
+
+  function createNickButton(nick, style, own, options) {
+    const opts = options || {};
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'nick-link' + (opts.className ? ' ' + opts.className : '');
+    button.dataset.action = 'nick';
+    button.dataset.nick = String(nick);
+    button.title = 'Вставить ник <' + nick + '> в поле ввода';
+    button.setAttribute('aria-label', 'Вставить ник ' + nick + ' в поле ввода');
+
+    const name = makeEl('span', 'nick-name', String(nick));
+    if (style) applyUserStyle(name, style, 'nick', own);
+
+    if (opts.brackets !== false) {
+      button.append(makeEl('span', 'nick-br', '<'), name, makeEl('span', 'nick-br', '>'));
+    } else {
+      button.append(name);
+    }
+    return button;
+  }
+
+  function createPrivateLabel(view, from, to) {
+    const fromNick = from && from.nick ? String(from.nick) : '';
+    const toNick = to && to.nick ? String(to.nick) : '';
+    const ownFrom = fromNick && isSelfNick(fromNick);
+    const labelText = ownFrom ? 'Лично для' : 'Лично от';
+    const targetNick = ownFrom ? toNick : fromNick;
+    const label = document.createElement('button');
+    label.type = 'button';
+    label.className = 'priv-label' + (ownFrom ? '' : ' priv-get');
+    label.dataset.action = 'private';
+    if (targetNick) label.dataset.nick = targetNick;
+    label.title = targetNick ? 'Написать лично ' + targetNick : 'Личное сообщение';
+
+    if (!targetNick) {
+      label.textContent = labelText;
+      return label;
+    }
+    label.append(
+      makeEl('span', 'priv-text', labelText + ' <'),
+      makeEl('span', 'priv-nick', targetNick),
+      makeEl('span', 'priv-text', '>')
+    );
+    return label;
+  }
+
+  function appendJoinPartContent(body, view, from, kind) {
+    const phrase = typeof view.phrase === 'string' && view.phrase ? view.phrase : '';
+    const nick = from && from.nick ? String(from.nick) : '';
+    const nickClass = kind === 'join' ? 'join-nick' : 'part-nick';
+
+    if (phrase) {
+      const pieces = phrase.split('{@nick}');
+      pieces.forEach((piece, index) => {
+        if (piece) body.append(document.createTextNode(piece));
+        if (index < pieces.length - 1) {
+          if (nick) {
+            body.append(createNickButton(nick, null, false, { brackets: true, className: nickClass }));
+          } else {
+            body.append(document.createTextNode('{@nick}'));
+          }
+        }
+      });
+    } else if (typeof view.text === 'string' && view.text) {
+      body.append(document.createTextNode(view.text));
+    } else if (nick) {
+      body.append(createNickButton(nick, null, false, { brackets: true, className: nickClass }));
+    }
+
+    if (kind === 'part' && view.reason) {
+      body.append(document.createTextNode(' (' + String(view.reason) + ')'));
+    }
+    if (view.host) {
+      body.append(document.createTextNode('  '));
+      const host = document.createElement('tt');
+      host.className = 'msg-host';
+      host.textContent = String(view.host);
+      body.append(host);
+    }
+  }
+
+  function createMessageRow(view) {
+    const kind = typeof view.kind === 'string' && view.kind ? view.kind : 'public';
+    const from = view.from && typeof view.from === 'object' ? view.from : null;
+    const to = view.to && typeof view.to === 'object' ? view.to : null;
+    const own = !!(from && from.nick && isSelfNick(from.nick));
+    const row = makeEl('div', 'msg');
+    row.dataset.kind = kind;
+    if (view.id !== undefined && view.id !== null) row.dataset.id = String(view.id);
+    appendTime(row, view.ts);
+
+    const body = makeEl('span', 'msg-body');
+
+    if (JOIN_PART_KINDS.has(kind)) {
+      row.classList.add(kind === 'join' ? 'msg-join' : 'msg-part');
+      body.append(starSpan(), document.createTextNode(' '));
+      appendJoinPartContent(body, view, from, kind);
+      row.append(body);
+      return row;
+    }
+
+    if (!HTML_KINDS.has(kind)) {
+      // Unknown kinds are rendered as plain safe text, never as HTML.
+      row.classList.add('msg-notice');
+      body.append(starSpan(), document.createTextNode(' '));
+      const text = makeEl('span', 'msg-text', typeof view.text === 'string' ? view.text : '');
+      body.append(text);
+      row.append(body);
+      return row;
+    }
+
+    if (kind === 'notice' || kind === 'mode') {
+      row.classList.add(kind === 'mode' ? 'msg-mode' : 'msg-notice');
+      if (kind === 'notice') body.append(starSpan(), document.createTextNode(' '));
+      const content = makeEl('span', 'msg-text');
+      if (typeof view.html === 'string' && view.html) content.innerHTML = view.html;
+      else content.textContent = typeof view.text === 'string' ? view.text : '';
+      body.append(content);
+      row.append(body);
+      return row;
+    }
+
+    // public / action / private / big
+    if (kind === 'private') {
+      row.classList.add('msg-private');
+      body.append(createPrivateLabel(view, from, to), document.createTextNode(' '));
+    } else {
+      if (kind === 'action') {
+        row.classList.add('msg-action');
+        body.append(starSpan(), document.createTextNode(' '));
+      }
+      if (kind === 'big') row.classList.add('msg-big');
+      if (from && from.nick) {
+        body.append(createNickButton(String(from.nick), from.nick_style, own, {
+          brackets: kind !== 'action',
+          className: kind === 'action' ? 'nickme' : '',
+        }));
+        body.append(document.createTextNode(' '));
+      }
+    }
+
+    const content = makeEl('span', 'msg-text');
+    if (typeof view.html === 'string' && view.html) content.innerHTML = view.html;
+    else content.textContent = typeof view.text === 'string' ? view.text : '';
+    applyUserStyle(content, from ? from.text_style : null, 'text', own);
+    body.append(content);
+    row.append(body);
+
+    if (own && selfSet('highlight_own')) row.classList.add('own');
+    if (!own && kind !== 'private' && selfSet('highlight_mention') && view.text && mentionsSelf(view.text)) {
+      row.classList.add('mention');
+    }
+    return row;
+  }
+
+  function createNoticeRow(payload, mode) {
+    const row = makeEl('div', 'msg ' + (mode ? 'msg-mode' : 'msg-notice'));
+    row.dataset.kind = mode ? 'mode' : 'notice';
+    if (payload && payload.admin) row.classList.add('admin-notice');
+    appendTime(row, (payload && payload.ts) || Math.floor(Date.now() / 1000));
+
+    const body = makeEl('span', 'msg-body');
+    if (!mode) body.append(starSpan(), document.createTextNode(' '));
+    const content = makeEl('span', 'msg-text');
+    if (payload && typeof payload.html === 'string' && payload.html) content.innerHTML = payload.html;
+    else content.textContent = payload && typeof payload.text === 'string' ? payload.text : '';
+    body.append(content);
+    row.append(body);
+    return row;
+  }
+
+  function appendLocalNotice(text) {
+    if (!text) return;
+    addFeedRow(createNoticeRow({ text: String(text), ts: Math.floor(Date.now() / 1000) }, false));
+  }
+
+  // -------------------------------------------------------------------------
+  // Feed / scrolling
+  // -------------------------------------------------------------------------
+
+  function removeFeedPlaceholder() {
+    const placeholder = els.messages.querySelector('.feed-empty');
+    if (placeholder) placeholder.remove();
+  }
+
+  function makeFeedPlaceholder(text) {
+    return makeEl('div', 'feed-empty', text);
+  }
+
+  function isAtBottom() {
+    const el = els.messages;
+    return el.scrollHeight - el.scrollTop - el.clientHeight <= 80;
+  }
+
+  function scrollToBottom(behavior) {
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mode = (reduceMotion || document.hidden) ? 'auto' : (behavior || 'auto');
+    try {
+      els.messages.scrollTo({ top: els.messages.scrollHeight, behavior: mode });
+    } catch (err) {
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+    state.atBottom = true;
+  }
+
+  function hideNewMessagesButton() {
+    els.newMessages.hidden = true;
+  }
+
+  function showNewMessagesButton() {
+    if (state.unseen <= 0) {
+      hideNewMessagesButton();
+      return;
+    }
+    els.newMessages.hidden = false;
+    els.newMessages.textContent = 'Новые сообщения (' + state.unseen + ') ↓';
+    els.newMessages.setAttribute('aria-label', 'Новых сообщений: ' + state.unseen + '. Прокрутить вниз');
+  }
+
+  function clearFeed(placeholderText) {
+    els.messages.replaceChildren();
+    if (placeholderText) els.messages.append(makeFeedPlaceholder(placeholderText));
+    state.unseen = 0;
+    state.atBottom = true;
+    hideNewMessagesButton();
+    scrollToBottom('auto');
+  }
+
+  function renderHistory(history) {
+    els.messages.replaceChildren();
+    const fragment = document.createDocumentFragment();
+    let count = 0;
+    (Array.isArray(history) ? history : []).forEach((view) => {
+      if (!view || typeof view !== 'object') return;
+      if (view.room && state.room && !sameName(view.room, state.room)) return;
+      fragment.append(createMessageRow(view));
+      count += 1;
+    });
+    if (count === 0) els.messages.append(makeFeedPlaceholder('Сообщений пока нет.'));
+    else els.messages.append(fragment);
+    state.unseen = 0;
+    state.atBottom = true;
+    hideNewMessagesButton();
+    scrollToBottom('auto');
+  }
+
+  function addFeedRow(row, options) {
+    const opts = options || {};
+    removeFeedPlaceholder();
+    const wasAtBottom = isAtBottom();
+    els.messages.append(row);
+    if (wasAtBottom || opts.forceScroll) {
+      state.unseen = 0;
+      hideNewMessagesButton();
+      scrollToBottom('smooth');
+    } else {
+      state.unseen += 1;
+      showNewMessagesButton();
+    }
+  }
+
+  function handleFeedScroll() {
+    if (isAtBottom()) {
+      state.atBottom = true;
+      state.unseen = 0;
+      hideNewMessagesButton();
+    } else {
+      state.atBottom = false;
+    }
+  }
+
+  function handleFeedImageLoad(event) {
+    if (event.target instanceof HTMLImageElement && state.atBottom) {
+      scrollToBottom('auto');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Private recipient and composer
+  // -------------------------------------------------------------------------
+
+  function updatePrivateUi() {
+    const active = !!state.privateTo;
+    els.privateChip.hidden = !active;
+    els.privateNick.textContent = active ? state.privateTo : '';
+    updateInputPlaceholder();
+  }
+
+  function updateInputPlaceholder() {
+    let placeholder;
+    if (state.ready) {
+      placeholder = state.privateTo ? 'Лично для ' + state.privateTo + ':…' : 'Введите сообщение…';
+    } else {
+      placeholder = state.everReady ? 'Нет соединения…' : 'Подключение…';
+    }
+    els.input.placeholder = placeholder;
+    els.input.setAttribute('aria-label', state.privateTo ? 'Личное сообщение для ' + state.privateTo : 'Сообщение');
+  }
+
+  function focusInput() {
+    if (!els.input.disabled) {
+      try {
+        els.input.focus();
+      } catch (err) {
+        // ignore
+      }
+    }
+  }
+
+  function setPrivateRecipient(nick) {
+    const target = String(nick || '').trim();
+    if (!target) return;
+    if (isSelfNick(target)) {
+      addToast('Нельзя написать лично самому себе.', 'warn', 3500);
+      return;
+    }
+    if (state.privateTo && sameName(state.privateTo, target)) {
+      clearPrivateRecipient();
+      return;
+    }
+    state.privateTo = target;
+    updatePrivateUi();
+    focusInput();
+  }
+
+  function clearPrivateRecipient(options) {
+    const opts = options || {};
+    if (!state.privateTo) return;
+    state.privateTo = '';
+    updatePrivateUi();
+    if (!opts.silent) focusInput();
+  }
+
+  function maybeClearPrivateIfGone(announce) {
+    if (!state.privateTo) return;
+    const nick = state.privateTo;
+    const present = state.users.some((u) => u && u.nick && sameName(u.nick, nick));
+    if (!isSelfNick(nick) && present) return;
+    clearPrivateRecipient({ silent: true });
+    if (announce) {
+      addToast('Получатель ' + nick + ' больше не в сети — личный режим отменён.', 'warn', 5000);
+    }
+  }
+
+  function updateSendButton() {
+    const text = els.input.value;
+    els.sendButton.disabled = !state.ready || !text.trim() || countChars(text.trim()) > state.maxText;
+  }
+
+  function autoGrowInput() {
+    const input = els.input;
+    input.style.height = 'auto';
+    const maxHeight = 120;
+    input.style.height = Math.min(input.scrollHeight, maxHeight) + 'px';
+    input.style.overflowY = input.scrollHeight > maxHeight ? 'auto' : 'hidden';
+  }
+
+  function updateStatusSelectDisabled() {
+    const statuses = state.config && Array.isArray(state.config.statuses) ? state.config.statuses : [];
+    els.statusSelect.disabled = !state.ready || statuses.length === 0;
+  }
+
+  function setReadyUi(ready) {
+    if (ready) state.everReady = true;
+    els.input.disabled = !ready;
+    els.roomSelect.disabled = !ready || state.rooms.length === 0;
+    updateStatusSelectDisabled();
+    updateSendButton();
+    updateInputPlaceholder();
+  }
+
+  function applyComposerConfig() {
+    const max = Math.max(1, Number(state.config && state.config.msg_max_text) || 1000);
+    state.maxText = max;
+    els.input.maxLength = max;
+    updateSendButton();
+  }
+
+  function insertTextIntoInput(text) {
+    if (els.input.disabled) {
+      addToast('Нет соединения с чатом.', 'warn', 3000);
+      return;
+    }
+    const input = els.input;
+    const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+    const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+    const before = input.value.slice(0, start);
+    const after = input.value.slice(end);
+    let next = before + text + after;
+    if (countChars(next) > state.maxText) next = Array.from(next).slice(0, state.maxText).join('');
+    input.value = next;
+    const pos = Math.min(before.length + text.length, next.length);
+    input.focus();
+    try {
+      input.setSelectionRange(pos, pos);
+    } catch (err) {
+      // ignore
+    }
+    state.historyIndex = state.inputHistory.length;
+    state.inputDraft = '';
+    autoGrowInput();
+    updateSendButton();
+  }
+
+  function insertNickIntoInput(nick) {
+    if (!nick) return;
+    insertTextIntoInput(String(nick) + ': ');
+  }
+
+  function setCaret(input, position) {
+    try {
+      input.setSelectionRange(position, position);
+    } catch (err) {
+      // ignore
+    }
+  }
+
+  function rememberInput(text) {
+    if (!text) return;
+    const history = state.inputHistory;
+    if (history[history.length - 1] !== text) history.push(text);
+    while (history.length > MAX_INPUT_HISTORY) history.shift();
+    state.historyIndex = history.length;
+    state.inputDraft = '';
+    safeSetStorage(INPUT_HISTORY_KEY, JSON.stringify(history.slice(-MAX_INPUT_HISTORY)));
+  }
+
+  function clearComposerInput() {
+    els.input.value = '';
+    state.historyIndex = state.inputHistory.length;
+    state.inputDraft = '';
+    autoGrowInput();
+    updateSendButton();
+  }
+
+  function sendCurrentMessage() {
+    if (!state.ready || !isSocketOpen()) {
+      addToast('Нет соединения с чатом. Подождите переподключения.', 'warn', 4000);
+      return;
+    }
+    const text = els.input.value.trim();
+    if (!text) return;
+    if (countChars(text) > state.maxText) {
+      addToast('Слишком длинное сообщение (максимум ' + state.maxText + ' символов).', 'warn', 4000);
+      return;
+    }
+
+    if (LOCAL_PING_RE.test(text)) {
+      if (!sendPing(true)) {
+        addToast('Нет соединения с чатом.', 'warn', 3000);
+        return;
+      }
+      rememberInput(text);
+      clearComposerInput();
+      focusInput();
+      return;
+    }
+
+    const payload = { type: 'send', text };
+    if (state.privateTo) payload.to = state.privateTo;
+    if (!sendWS(payload)) {
+      addToast('Сообщение не отправлено: нет соединения.', 'warn', 4000);
+      return;
+    }
+    rememberInput(text);
+    clearComposerInput();
+    focusInput();
+  }
+
+  function handleInputChanged() {
+    state.historyIndex = state.inputHistory.length;
+    state.inputDraft = '';
+    autoGrowInput();
+    updateSendButton();
+  }
+
+  function handleHistoryKey(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const input = els.input;
+    const length = state.inputHistory.length;
+    if (!length) return;
+    if (input.selectionStart !== input.selectionEnd) return;
+
+    if (event.key === 'ArrowUp') {
+      if (input.selectionStart !== 0) return;
+      event.preventDefault();
+      if (state.historyIndex <= 0) return;
+      if (state.historyIndex >= length) state.inputDraft = input.value;
+      state.historyIndex -= 1;
+      input.value = state.inputHistory[state.historyIndex];
+      setCaret(input, input.value.length);
+      autoGrowInput();
+      updateSendButton();
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      if (input.selectionEnd !== input.value.length) return;
+      if (state.historyIndex >= length) return;
+      event.preventDefault();
+      state.historyIndex += 1;
+      input.value = state.historyIndex >= length
+        ? (state.inputDraft || '')
+        : state.inputHistory[state.historyIndex];
+      setCaret(input, input.value.length);
+      autoGrowInput();
+      updateSendButton();
+    }
+  }
+
+  function handleInputKeyDown(event) {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendCurrentMessage();
+      return;
+    }
+    if (event.key === 'Escape' && state.privateTo) {
+      event.preventDefault();
+      clearPrivateRecipient();
+      return;
+    }
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      handleHistoryKey(event);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Room and status controls
+  // -------------------------------------------------------------------------
+
+  function renderRoomSelect() {
+    const select = els.roomSelect;
+    select.replaceChildren();
+    const rooms = Array.isArray(state.rooms) ? state.rooms : [];
+    if (rooms.length === 0) {
+      const option = makeEl('option', '', state.room || 'Комната');
+      option.value = state.room || '';
+      select.append(option);
+      select.disabled = true;
+      return;
+    }
+    const seen = new Set();
+    rooms.forEach((room) => {
+      if (!room || !room.name) return;
+      const name = String(room.name);
+      if (seen.has(name)) return;
+      seen.add(name);
+      const title = room.title ? String(room.title) : '';
+      const label = title && title !== name ? title + ' (#' + name + ')' : '#' + name;
+      const option = makeEl('option', '', label);
+      option.value = name;
+      select.append(option);
+    });
+    if (state.room && !seen.has(state.room)) {
+      const option = makeEl('option', '', '#' + state.room);
+      option.value = state.room;
+      select.append(option);
+    }
+    select.value = state.room;
+    select.disabled = !state.ready;
+  }
+
+  function handleRoomSelectChange() {
+    const room = els.roomSelect.value;
+    if (!room || sameName(room, state.room)) return;
+    if (!state.ready) {
+      els.roomSelect.value = state.room;
+      addToast('Нет соединения с чатом.', 'warn', 3000);
+      return;
+    }
+    if (!sendWS({ type: 'room', room })) {
+      els.roomSelect.value = state.room;
+      addToast('Не удалось перейти в комнату.', 'warn', 3000);
+      return;
+    }
+    state.pendingRoom = room;
+  }
+
+  function renderStatusSelect() {
+    const select = els.statusSelect;
+    select.replaceChildren();
+    const statuses = state.config && Array.isArray(state.config.statuses) ? state.config.statuses : [];
+    if (statuses.length === 0) {
+      const option = makeEl('option', '', '—');
+      option.value = '';
+      select.append(option);
+      updateStatusSelectDisabled();
+      return;
+    }
+    statuses.forEach((label, index) => {
+      const option = makeEl('option', '', String(label));
+      option.value = String(index);
+      select.append(option);
+    });
+    let current = state.self && state.self.settings && typeof state.self.settings.status_index === 'number'
+      ? state.self.settings.status_index
+      : (state.self && typeof state.self.status_index === 'number' ? state.self.status_index : 0);
+    if (!Number.isInteger(current) || current < 0 || current >= statuses.length) current = 0;
+    select.value = String(current);
+    updateStatusSelectDisabled();
+  }
+
+  function handleStatusSelectChange() {
+    if (!state.ready) {
+      renderStatusSelect();
+      return;
+    }
+    const index = Number(els.statusSelect.value);
+    if (!Number.isInteger(index)) return;
+    if (!sendWS({ type: 'status', index })) {
+      addToast('Не удалось изменить статус: нет соединения.', 'warn', 3000);
+      renderStatusSelect();
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Topic
+  // -------------------------------------------------------------------------
+
+  function renderTopic(topic) {
+    const html = topic && typeof topic.topic_html === 'string' ? topic.topic_html : '';
+    const text = topic && typeof topic.topic_text === 'string' ? topic.topic_text : '';
+    if (!html && !text) {
+      els.topicBanner.hidden = true;
+      els.topicBody.replaceChildren();
+      els.topicMeta.replaceChildren();
+      return;
+    }
+    els.topicBody.replaceChildren();
+    if (html) els.topicBody.innerHTML = html;
+    else els.topicBody.textContent = text;
+
+    let meta = '';
+    if (topic && topic.topic_author) meta += 'Топик изменил ' + String(topic.topic_author);
+    if (topic && topic.topic_updated_at) {
+      meta += (meta ? ' в ' : 'Топик изменён в ') + formatDateTime(topic.topic_updated_at);
+    }
+    els.topicMeta.textContent = meta;
+    els.topicMeta.hidden = !meta;
+    els.topicBanner.hidden = false;
+  }
+
+  function handleTopicEvent(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    if (payload.room && state.room && !sameName(payload.room, state.room)) return;
+    if (!state.roomInfo) state.roomInfo = { name: state.room };
+    state.roomInfo.topic_html = typeof payload.topic_html === 'string' ? payload.topic_html : '';
+    state.roomInfo.topic_text = typeof payload.topic_text === 'string' ? payload.topic_text : '';
+    state.roomInfo.topic_author = typeof payload.topic_author === 'string' ? payload.topic_author : '';
+    state.roomInfo.topic_updated_at = Number(payload.topic_updated_at) || 0;
+    renderTopic(state.roomInfo);
+  }
+
+  // -------------------------------------------------------------------------
+  // Title / unread
+  // -------------------------------------------------------------------------
+
+  function updateTitle() {
+    const base = state.title || initialTitle || 'Чат';
+    document.title = (state.unread > 0 ? '(' + state.unread + ') ' : '') + base;
+  }
+
+  function applyTitle(title) {
+    const next = (typeof title === 'string' && title.trim()) ? title.trim() : (initialTitle || 'Чат');
+    state.title = next;
+    els.chatTitle.replaceChildren();
+    const dot = next.indexOf('.');
+    if (dot > 0 && dot < next.length - 1) {
+      els.chatTitle.append(
+        makeEl('span', 'titlelogo1', next.slice(0, dot + 1)),
+        makeEl('span', 'titlelogo2', next.slice(dot + 1))
+      );
+    } else {
+      els.chatTitle.append(makeEl('span', 'titlelogo1', next));
+    }
+    els.chatTitle.setAttribute('aria-label', next);
+    updateTitle();
+  }
+
+  function markRead() {
+    if (state.unread === 0) return;
+    state.unread = 0;
+    updateTitle();
+  }
+
+  function isUserAttending() {
+    return !document.hidden && document.hasFocus();
+  }
+
+  // -------------------------------------------------------------------------
+  // Toasts, browser notifications, sound
+  // -------------------------------------------------------------------------
+
+  function addToast(text, kind, timeout) {
+    const message = String(text || '').trim();
+    if (!message) return;
+    const toast = makeEl('div', 'toast toast-' + (kind || 'info'));
+    const textEl = makeEl('span', 'toast-text', message);
+    const close = makeEl('button', 'toast-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Закрыть уведомление');
+    close.addEventListener('click', () => toast.remove());
+    toast.append(textEl, close);
+    els.toasts.append(toast);
+    while (els.toasts.children.length > 4) {
+      els.toasts.firstElementChild.remove();
+    }
+    if (els.notificationRegion) els.notificationRegion.textContent = message;
+    window.setTimeout(() => toast.remove(), timeout || 6000);
+  }
+
+  function notificationsSupported() {
+    return 'Notification' in window;
+  }
+
+  function notificationPermission() {
+    return notificationsSupported() ? Notification.permission : 'unsupported';
+  }
+
+  function updateNotifyButton() {
+    if (!els.notifyToggle) return;
+    const permission = notificationPermission();
+    if (permission === 'unsupported') {
+      els.notifyToggle.textContent = 'Уведомления: н/д';
+      els.notifyToggle.disabled = true;
+      els.notifyToggle.title = 'Браузер не поддерживает уведомления';
+      return;
+    }
+    els.notifyToggle.disabled = false;
+    els.notifyToggle.setAttribute('aria-pressed', permission === 'granted' ? 'true' : 'false');
+    if (permission === 'granted') {
+      els.notifyToggle.textContent = 'Уведомления: вкл';
+      els.notifyToggle.title = 'Браузерные уведомления включены';
+    } else if (permission === 'denied') {
+      els.notifyToggle.textContent = 'Уведомления: выкл';
+      els.notifyToggle.title = 'Уведомления запрещены в настройках браузера';
+    } else {
+      els.notifyToggle.textContent = 'Уведомления: выкл';
+      els.notifyToggle.title = 'Нажмите, чтобы запросить разрешение на уведомления';
+    }
+  }
+
+  function handleNotifyToggle() {
+    if (!notificationsSupported()) {
+      addToast('Браузер не поддерживает уведомления.', 'warn', 4000);
+      return;
+    }
+    const permission = Notification.permission;
+    if (permission === 'granted') {
+      addToast('Браузерные уведомления уже включены.', 'info', 3000);
+      return;
+    }
+    if (permission === 'denied') {
+      addToast('Уведомления запрещены в настройках браузера для этого сайта.', 'warn', 6000);
+      return;
+    }
+    try {
+      const result = Notification.requestPermission();
+      Promise.resolve(result).then((value) => {
+        updateNotifyButton();
+        if (value === 'granted') addToast('Браузерные уведомления включены.', 'info', 3500);
+        else addToast('Браузерные уведомления не разрешены.', 'warn', 3500);
+      }).catch(() => {
+        updateNotifyButton();
+        addToast('Не удалось запросить разрешение на уведомления.', 'warn', 4000);
+      });
+    } catch (err) {
+      addToast('Не удалось запросить разрешение на уведомления.', 'warn', 4000);
+    }
+  }
+
+  function showBrowserNotification(title, body) {
+    if (!notificationsSupported() || Notification.permission !== 'granted' || !document.hidden) return;
+    try {
+      const notification = new Notification(title, { body, silent: true });
+      notification.onclick = () => {
+        window.focus();
+        try {
+          notification.close();
+        } catch (err) {
+          // ignore
+        }
+      };
+    } catch (err) {
+      // Some browsers do not allow constructing Notification directly.
+    }
+  }
+
+  function eventsSoundAllowed() {
+    const globalEvents = state.config && state.config.events;
+    return !!(globalEvents && globalEvents.enabled === true && selfSettings().events_enabled === true);
+  }
+
+  function ensureAudio() {
+    if (state.audioCtx) {
+      if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
+      return;
+    }
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    try {
+      state.audioCtx = new AudioCtor();
+    } catch (err) {
+      state.audioCtx = null;
+    }
+  }
+
+  function playNotificationSound() {
+    if (!state.soundEnabled) return;
+    if (!eventsSoundAllowed()) return;
+    const ctx = state.audioCtx;
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state !== 'running') return;
+    const now = Date.now();
+    if (now - state.lastBeepAt < 500) return;
+    state.lastBeepAt = now;
+    try {
+      const t0 = ctx.currentTime;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(880, t0);
+      oscillator.frequency.setValueAtTime(660, t0 + 0.14);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.09, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(t0);
+      oscillator.stop(t0 + 0.32);
+      oscillator.onended = () => {
+        try {
+          oscillator.disconnect();
+          gain.disconnect();
+        } catch (err) {
+          // ignore
+        }
+      };
+    } catch (err) {
+      // Sound must never break the chat.
+    }
+  }
+
+  function updateSoundButton() {
+    if (!els.soundToggle) return;
+    const on = state.soundEnabled;
+    els.soundToggle.textContent = on ? 'Звук: вкл' : 'Звук: выкл';
+    els.soundToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.soundToggle.title = on ? 'Звук уведомлений включён' : 'Звук уведомлений выключен';
+  }
+
+  function handleSoundToggle() {
+    state.soundEnabled = !state.soundEnabled;
+    safeSetStorage(SOUND_PREF_KEY, state.soundEnabled ? '1' : '0');
+    if (state.soundEnabled) ensureAudio();
+    updateSoundButton();
+    addToast(state.soundEnabled ? 'Звук уведомлений включён.' : 'Звук уведомлений выключен.', 'info', 2500);
+  }
+
+  function messagePreview(view) {
+    let text = '';
+    if (view && typeof view.text === 'string') text = view.text;
+    if (!text && view && typeof view.phrase === 'string') text = view.phrase;
+    return truncateText(text.replace(/\s+/g, ' ').trim(), 140);
+  }
+
+  function notifyForMessage(view) {
+    const from = view && view.from;
+    if (!from || !from.nick || isSelfNick(from.nick)) return;
+    const kind = typeof view.kind === 'string' ? view.kind : '';
+    let category = '';
+    if (kind === 'private') category = 'private';
+    else if (kind === 'public' || kind === 'action' || kind === 'big') {
+      if (mentionsSelf(view.text)) category = 'mention';
+    }
+    if (!category) return;
+
+    const nick = String(from.nick);
+    const preview = messagePreview(view);
+    const heading = category === 'private' ? 'Лично от ' + nick : nick + ' упоминает вас';
+    const message = preview ? heading + ': ' + preview : heading;
+
+    if (!isUserAttending()) {
+      state.unread += 1;
+      updateTitle();
+    }
+    addToast(message, category === 'private' ? 'private' : 'mention', 7000);
+    playNotificationSound();
+    if (document.hidden && notificationsSupported() && Notification.permission === 'granted') {
+      showBrowserNotification(state.title || 'Чат', message);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Ping / latency
+  // -------------------------------------------------------------------------
+
+  function updateLatency(rtt) {
+    if (!els.latency) return;
+    if (rtt === null || rtt === undefined) {
+      els.latency.textContent = 'Лаг: —';
+      els.latency.dataset.quality = 'none';
+      els.latency.setAttribute('aria-label', 'Задержка: нет данных');
+      els.latency.title = 'Задержка до сервера';
+      return;
+    }
+    const value = Math.max(0, Math.round(Number(rtt) || 0));
+    els.latency.textContent = 'Лаг: ' + value + ' мс';
+    els.latency.dataset.quality = value < 150 ? 'good' : (value < 400 ? 'ok' : 'bad');
+    els.latency.setAttribute('aria-label', 'Задержка: ' + value + ' миллисекунд');
+    els.latency.title = 'Задержка до сервера: ' + value + ' мс';
+  }
+
+  function clearPendingPings() {
+    state.pings.forEach((entry) => window.clearTimeout(entry.timer));
+    state.pings.clear();
+  }
+
+  function stopPingLoop() {
+    if (state.pingTimer !== null) {
+      window.clearInterval(state.pingTimer);
+      state.pingTimer = null;
+    }
+  }
+
+  function sendPing(showNotice) {
+    if (!isSocketOpen()) {
+      if (showNotice) appendLocalNotice('Ping: нет соединения.');
+      return false;
+    }
+    const t = Date.now();
+    const existing = state.pings.get(t);
+    if (existing) window.clearTimeout(existing.timer);
+    const expiration = showNotice ? 5000 : Math.max(10000, state.pingIntervalMs * 2);
+    const entry = { t, showNotice: !!showNotice, timer: 0 };
+    entry.timer = window.setTimeout(() => {
+      if (state.pings.get(t) !== entry) return;
+      state.pings.delete(t);
+      if (entry.showNotice) appendLocalNotice('Ping: нет ответа.');
+    }, expiration);
+    state.pings.set(t, entry);
+    if (!sendWS({ type: 'ping', t })) {
+      window.clearTimeout(entry.timer);
+      state.pings.delete(t);
+      if (showNotice) appendLocalNotice('Ping: нет соединения.');
+      return false;
+    }
+    return true;
+  }
+
+  function startPingLoop() {
+    stopPingLoop();
+    const seconds = Math.max(10, Number(state.config && state.config.ping_interval_seconds) || 15);
+    state.pingIntervalMs = seconds * 1000;
+    state.lastPongAt = Date.now();
+    state.pingTimer = window.setInterval(() => {
+      if (!state.ready || !isSocketOpen()) return;
+      const staleLimit = Math.max(45000, state.pingIntervalMs * 3);
+      if (!document.hidden && state.lastPongAt && Date.now() - state.lastPongAt > staleLimit) {
+        try {
+          state.ws.close(4000, 'ping timeout');
+        } catch (err) {
+          // ignore
+        }
+        return;
+      }
+      sendPing(false);
+    }, state.pingIntervalMs);
+    sendPing(false);
+  }
+
+  function handlePong(payload) {
+    const now = Date.now();
+    let sentAt = payload && payload.t !== undefined ? Number(payload.t) : NaN;
+    let entry = state.pings.get(sentAt);
+    if (!entry) {
+      const first = state.pings.keys().next();
+      if (!first.done) {
+        sentAt = first.value;
+        entry = state.pings.get(sentAt);
+      }
+    }
+    if (entry) {
+      window.clearTimeout(entry.timer);
+      state.pings.delete(sentAt);
+    }
+    const rtt = Number.isFinite(sentAt) ? Math.max(0, now - sentAt) : 0;
+    state.lastPongAt = now;
+    updateLatency(rtt);
+    if (entry && entry.showNotice) appendLocalNotice('Ping: ' + Math.round(rtt) + ' мс.');
+  }
+
+  function handlePingAll(payload) {
+    if (!payload || payload.id === undefined || payload.id === null) return;
+    sendWS({ type: 'pingall_result', id: String(payload.id) });
+  }
+
+  // -------------------------------------------------------------------------
+  // Connection / reconnect
+  // -------------------------------------------------------------------------
+
+  function isSocketOpen() {
+    return !!(state.ws && state.ws.readyState === WebSocket.OPEN);
+  }
+
+  function sendWS(payload) {
+    if (!isSocketOpen()) return false;
+    try {
+      state.ws.send(JSON.stringify(payload));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function setConnectionState(status, text) {
+    if (!els.connIndicator) return;
+    els.connIndicator.dataset.state = status;
+    els.connText.textContent = text || CONNECTION_LABELS[status] || status;
+  }
+
+  function clearReconnectTimer() {
+    if (state.reconnectTimer !== null) {
+      window.clearTimeout(state.reconnectTimer);
+      state.reconnectTimer = null;
+    }
+    if (state.reconnectCountdown !== null) {
+      window.clearInterval(state.reconnectCountdown);
+      state.reconnectCountdown = null;
+    }
+    state.reconnectAt = 0;
+  }
+
+  function updateReconnectCountdown() {
+    if (!state.reconnectAt) return;
+    const left = Math.max(0, Math.ceil((state.reconnectAt - Date.now()) / 1000));
+    els.connText.textContent = left > 0 ? 'Переподключение через ' + left + ' с…' : 'Подключение…';
+  }
+
+  function scheduleReconnect() {
+    if (state.stopped) return;
+    if (state.reconnectTimer !== null) return;
+    const socket = state.ws;
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+    const exponent = Math.min(state.reconnectAttempt, 8);
+    state.reconnectAttempt = Math.min(state.reconnectAttempt + 1, 30);
+    const base = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * Math.pow(2, exponent));
+    const delay = base + Math.floor(Math.random() * 400);
+    state.reconnectAt = Date.now() + delay;
+    setConnectionState('reconnecting');
+    updateReconnectCountdown();
+    const timer = window.setTimeout(() => {
+      if (state.reconnectTimer !== timer) return;
+      state.reconnectTimer = null;
+      if (state.reconnectCountdown !== null) {
+        window.clearInterval(state.reconnectCountdown);
+        state.reconnectCountdown = null;
+      }
+      connect();
+    }, delay);
+    state.reconnectTimer = timer;
+    state.reconnectCountdown = window.setInterval(updateReconnectCountdown, 500);
+  }
+
+  function connect() {
+    if (state.stopped) return;
+    clearReconnectTimer();
+    if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) return;
+    const room = state.pendingRoom || state.room || '';
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = protocol + '//' + window.location.host + '/ws?room=' + encodeURIComponent(room);
+    let socket;
+    try {
+      socket = new WebSocket(url);
+    } catch (err) {
+      setConnectionState('reconnecting');
+      scheduleReconnect();
+      return;
+    }
+    state.ws = socket;
+    setConnectionState('connecting');
+
+    socket.addEventListener('open', () => {
+      if (state.ws !== socket) return;
+      state.lastPongAt = Date.now();
+      setConnectionState('syncing');
+    });
+    socket.addEventListener('message', (event) => {
+      if (state.ws !== socket) return;
+      handleSocketMessage(event.data);
+    });
+    socket.addEventListener('close', () => {
+      if (state.ws !== socket) return;
+      state.ws = null;
+      handleSocketClosed();
+    });
+    socket.addEventListener('error', () => {
+      // The close event that follows schedules the reconnect.
+    });
+  }
+
+  function handleSocketClosed() {
+    state.ready = false;
+    stopPingLoop();
+    clearPendingPings();
+    updateLatency(null);
+    setReadyUi(false);
+    if (state.stopped) {
+      setConnectionState('offline');
+      return;
+    }
+    setConnectionState('reconnecting');
+    scheduleReconnect();
+  }
+
+  function stopConnection() {
+    state.stopped = true;
+    state.ready = false;
+    clearReconnectTimer();
+    stopPingLoop();
+    clearPendingPings();
+    updateLatency(null);
+    setReadyUi(false);
+    setConnectionState('offline');
+    const socket = state.ws;
+    state.ws = null;
+    if (socket) {
+      try {
+        socket.close(1000, 'client stop');
+      } catch (err) {
+        // ignore
+      }
+    }
+  }
+
+  function handleWindowOnline() {
+    if (state.stopped) return;
+    if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+      if (state.ready) sendPing(false);
+      return;
+    }
+    clearReconnectTimer();
+    connect();
+  }
+
+  function handleWindowOffline() {
+    addToast('Соединение с интернетом потеряно.', 'warn', 4000);
+  }
+
+  function handlePageHide() {
+    stopConnection();
+  }
+
+  function handlePageShow(event) {
+    if (!event.persisted) return;
+    state.stopped = false;
+    state.ready = false;
+    state.reconnectAttempt = 0;
+    connect();
+  }
+
+  // -------------------------------------------------------------------------
+  // Dialogs
+  // -------------------------------------------------------------------------
+
+  function openDialog(dialog) {
+    if (!dialog || dialog.open) return;
+    try {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    } catch (err) {
+      try {
+        dialog.setAttribute('open', '');
+      } catch (ignored) {
+        // ignore
+      }
+    }
+  }
+
+  function closeKickedTimers() {
+    if (state.kickedTimer) {
+      window.clearTimeout(state.kickedTimer);
+      state.kickedTimer = 0;
+    }
+    if (state.kickedCountdownTimer) {
+      window.clearInterval(state.kickedCountdownTimer);
+      state.kickedCountdownTimer = 0;
+    }
+  }
+
+  function safeRedirectTarget(target) {
+    if (typeof target !== 'string' || !target.trim()) return '/';
+    try {
+      const url = new URL(target, window.location.href);
+      if (url.origin === window.location.origin) return url.pathname + url.search + url.hash;
+    } catch (err) {
+      // ignore
+    }
+    return '/';
+  }
+
+  function navigateFromKick() {
+    closeKickedTimers();
+    window.location.assign(state.kickedTarget || '/');
+  }
+
+  function openKickedDialog(message, redirect) {
+    state.kickedTarget = safeRedirectTarget(redirect);
+    els.kickedMessage.textContent = message || 'Соединение с чатом закрыто.';
+    closeKickedTimers();
+    let secondsLeft = 3;
+    els.kickedCountdown.textContent = 'Переход через ' + secondsLeft + ' с…';
+    openDialog(els.kickedDialog);
+    state.kickedTimer = window.setTimeout(navigateFromKick, secondsLeft * 1000);
+    state.kickedCountdownTimer = window.setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft > 0) els.kickedCountdown.textContent = 'Переход через ' + secondsLeft + ' с…';
+      else els.kickedCountdown.textContent = 'Переход…';
+    }, 1000);
+  }
+
+  // -------------------------------------------------------------------------
+  // Mobile userlist drawer
+  // -------------------------------------------------------------------------
+
+  function isMobileLayout() {
+    return MOBILE_QUERY.matches;
+  }
+
+  function isDrawerOpen() {
+    return els.onlinePanel.classList.contains('is-open');
+  }
+
+  function openDrawer() {
+    if (!isMobileLayout() || isDrawerOpen()) return;
+    els.onlinePanel.classList.add('is-open');
+    els.drawerBackdrop.hidden = false;
+    els.onlineToggle.setAttribute('aria-expanded', 'true');
+    try {
+      els.onlineClose.focus({ preventScroll: true });
+    } catch (err) {
+      els.onlineClose.focus();
+    }
+  }
+
+  function closeDrawer(restoreFocus) {
+    if (!isDrawerOpen()) return;
+    els.onlinePanel.classList.remove('is-open');
+    els.drawerBackdrop.hidden = true;
+    els.onlineToggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && isMobileLayout()) {
+      try {
+        els.onlineToggle.focus({ preventScroll: true });
+      } catch (err) {
+        els.onlineToggle.focus();
+      }
+    }
+  }
+
+  function handleMobileLayoutChange(event) {
+    if (!event.matches) closeDrawer(false);
+  }
+
+  // -------------------------------------------------------------------------
+  // Online list
+  // -------------------------------------------------------------------------
+
+  function renderUsers() {
+    if (!els.onlineList) return;
+    const active = document.activeElement;
+    let focusAction = '';
+    let focusNick = '';
+    if (active instanceof Element && els.onlineList.contains(active)) {
+      focusAction = active.dataset.action || '';
+      focusNick = active.dataset.nick || '';
+    }
+
+    const all = (Array.isArray(state.users) ? state.users.slice() : [])
+      .filter((user) => user && user.nick)
+      .sort((a, b) => String(a.nick).toLowerCase().localeCompare(String(b.nick).toLowerCase(), 'ru'));
+
+    const fragment = document.createDocumentFragment();
+    if (all.length === 0) {
+      const tr = makeEl('tr', 'online-empty-row');
+      const td = makeEl('td', '', 'В комнате пока никого нет.');
+      td.colSpan = 3;
+      tr.append(td);
+      fragment.append(tr);
+    } else {
+      all.forEach((user) => fragment.append(createUserRow(user)));
+    }
+    els.onlineList.replaceChildren(fragment);
+    els.onlineCount.textContent = String(all.length);
+    els.onlineToggleCount.textContent = String(all.length);
+
+    if (focusAction && focusNick) {
+      const buttons = els.onlineList.querySelectorAll('button[data-action]');
+      for (const button of buttons) {
+        if (button.dataset.action === focusAction && button.dataset.nick === focusNick) {
+          try {
+            button.focus({ preventScroll: true });
+          } catch (err) {
+            button.focus();
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  function createUserRow(user) {
+    const nick = String(user.nick);
+    const self = isSelfNick(nick);
+    const ignored = state.ignore.has(nick.toLowerCase());
+    const tr = document.createElement('tr');
+    tr.className = 'ul-row';
+    if (self) tr.classList.add('is-self');
+    if (user.lost) tr.classList.add('is-lost');
+    if (ignored) tr.classList.add('is-ignored');
+
+    const tdIgnore = makeEl('td', 'ul-ignore');
+    if (!self) {
+      const checkbox = makeEl('button', 'ignore-check');
+      checkbox.type = 'button';
+      checkbox.dataset.action = 'ignore';
+      checkbox.dataset.nick = nick;
+      checkbox.setAttribute('role', 'checkbox');
+      checkbox.setAttribute('aria-checked', ignored ? 'true' : 'false');
+      checkbox.title = ignored ? 'Снять игнор с ' + nick : 'Игнорировать ' + nick;
+      checkbox.setAttribute('aria-label', checkbox.title);
+      if (ignored) {
+        const check = document.createElement('img');
+        check.src = '/static/orig/box-check.gif';
+        check.width = 14;
+        check.height = 14;
+        check.alt = '';
+        checkbox.append(check);
+      }
+      tdIgnore.append(checkbox);
+    }
+    tr.append(tdIgnore);
+
+    const tdNick = makeEl('td', 'ul-nick');
+    if (!self && hasRight('ip')) {
+      const ban = document.createElement('a');
+      ban.className = 'ban-link';
+      ban.href = '/admin/bans?nick=' + encodeURIComponent(nick) +
+        '&host=' + encodeURIComponent(String(user.host || ''));
+      ban.target = '_blank';
+      ban.rel = 'noopener noreferrer';
+      ban.textContent = '[B]';
+      ban.title = 'Бан ' + nick;
+      ban.setAttribute('aria-label', 'Открыть бан-панель для ' + nick);
+      tdNick.append(ban);
+    }
+
+    const copy = makeEl('button', 'nick-copy', '<');
+    copy.type = 'button';
+    copy.dataset.action = 'nick';
+    copy.dataset.nick = nick;
+    copy.title = 'Написать ник <' + nick + '> в поле для ввода';
+    copy.setAttribute('aria-label', 'Вставить ник ' + nick + ' в поле ввода');
+    tdNick.append(copy);
+
+    const nickButton = makeEl('button', 'user-nick', nick);
+    nickButton.type = 'button';
+    nickButton.dataset.action = 'nick';
+    nickButton.dataset.nick = nick;
+    nickButton.className = 'user-nick ' + (self ? 'is-self' : (nick.length > 12 ? 'long' : 'nicklist'));
+    nickButton.title = 'Подставить «' + nick + ': » в поле ввода';
+    nickButton.setAttribute('aria-label', 'Вставить ник ' + nick + ' в поле ввода');
+    tdNick.append(nickButton);
+
+    if (!self) {
+      const pm = makeEl('button', 'priv-link', 'ЛС');
+      pm.type = 'button';
+      pm.dataset.action = 'private';
+      pm.dataset.nick = nick;
+      pm.title = 'Личное сообщение для ' + nick;
+      pm.setAttribute('aria-label', 'Написать лично ' + nick);
+      tdNick.append(document.createTextNode(' '), pm);
+    }
+
+    if (user.auth) {
+      const sex = Number(user.sex) === 1 ? 'М' : (Number(user.sex) === 2 ? 'Ж' : '?');
+      const sexLabel = makeEl('span', 'statlist', ' (' + sex + ')');
+      sexLabel.title = 'Пол (виден только у авторизованных)';
+      tdNick.append(sexLabel);
+    }
+    if (Number(user.access) > 0) {
+      const access = makeEl('span', 'statlist', ' [' + user.access + ']');
+      access.title = 'Уровень доступа: ' + user.access;
+      tdNick.append(access);
+    }
+    tr.append(tdNick);
+
+    const tdStatus = makeEl('td', 'ul-status');
+    if (user.lost) {
+      tdStatus.append(makeEl('span', 'clistc2', 'нет связи'));
+      if (user.away) {
+        const away = makeEl('span', 'clistaway', 'AWAY: ' + String(user.away));
+        away.title = 'Отошёл: ' + String(user.away);
+        tdStatus.append(document.createElement('br'), away);
+      }
+    } else {
+      if (user.status) {
+        const status = makeEl('span', 'clist', String(user.status));
+        status.title = 'Статус';
+        tdStatus.append(status);
+      }
+      if (user.away) {
+        if (user.status) tdStatus.append(document.createElement('br'));
+        const away = makeEl('span', 'clistaway', 'AWAY: ' + String(user.away));
+        away.title = 'Отошёл: ' + String(user.away);
+        tdStatus.append(away);
+      }
+    }
+    tr.append(tdStatus);
+
+    const tip = [];
+    if (user.host) tip.push('Хост: ' + user.host);
+    if (user.ip) tip.push('IP: ' + user.ip);
+    if (tip.length) tr.title = tip.join('\n');
+    return tr;
+  }
+
+  function handleOnlineClick(event) {
+    const target = event.target instanceof Element ? event.target.closest('button[data-action]') : null;
+    if (!target || !els.onlineList.contains(target)) return;
+    const action = target.dataset.action;
+    const nick = target.dataset.nick || '';
+    if (!nick) return;
+
+    if (action === 'nick') {
+      if (isDrawerOpen()) closeDrawer(false);
+      insertNickIntoInput(nick);
+      return;
+    }
+    if (action === 'private') {
+      setPrivateRecipient(nick);
+      if (isDrawerOpen()) closeDrawer(false);
+      focusInput();
+      return;
+    }
+    if (action === 'ignore') {
+      toggleIgnore(nick);
+    }
+  }
+
+  function toggleIgnore(nick) {
+    if (!state.ready) {
+      addToast('Нет соединения с чатом.', 'warn', 3000);
+      return;
+    }
+    const action = state.ignore.has(String(nick).toLowerCase()) ? 'remove' : 'add';
+    if (!sendWS({ type: 'ignore', nick, action })) {
+      addToast('Не удалось изменить игнор.', 'warn', 3000);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Server events
+  // -------------------------------------------------------------------------
+
+  function handleInit(payload) {
+    const config = payload.config && typeof payload.config === 'object' ? payload.config : {};
+    const room = payload.room && typeof payload.room === 'object' ? payload.room : {};
+    const self = payload.self && typeof payload.self === 'object' ? payload.self : null;
+    const previousRoom = state.room;
+
+    state.config = config;
+    applySelf(self);
+    state.roomInfo = room;
+    state.room = String(room.name || state.pendingRoom || state.room || config.default_room || 'main').trim();
+    state.pendingRoom = '';
+    state.rooms = Array.isArray(payload.rooms) ? payload.rooms : [];
+    state.users = Array.isArray(payload.users) ? payload.users : [];
+    state.ready = true;
+    state.reconnectAttempt = 0;
+
+    if (previousRoom && !sameName(previousRoom, state.room)) {
+      clearPrivateRecipient({ silent: true });
+    } else if (state.privateTo) {
+      maybeClearPrivateIfGone(false);
+    }
+
+    applyTitle(config.title || initialTitle);
+    applyComposerConfig();
+    updateSelfUi();
+    renderRoomSelect();
+    renderStatusSelect();
+    renderTopic(state.roomInfo);
+    renderUsers();
+    renderHistory(Array.isArray(payload.history) ? payload.history : []);
+    updatePrivateUi();
+    setConnectionState('online');
+    setReadyUi(true);
+    startPingLoop();
+    updateNotifyButton();
+    updateSoundButton();
+    autoGrowInput();
+  }
+
+  function handleMessageEvent(payload) {
+    const view = payload && payload.message;
+    if (!view || typeof view !== 'object') return;
+    if (view.room && state.room && !sameName(view.room, state.room)) return;
+    const kind = typeof view.kind === 'string' && view.kind ? view.kind : 'public';
+    const own = !!(view.from && view.from.nick && isSelfNick(view.from.nick));
+    const row = createMessageRow(view);
+    addFeedRow(row, { forceScroll: own && CONTENT_KINDS.has(kind) });
+    notifyForMessage(view);
+  }
+
+  function handleUsersEvent(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    if (payload.room && state.room && !sameName(payload.room, state.room)) return;
+    state.users = Array.isArray(payload.users) ? payload.users : [];
+    renderUsers();
+    maybeClearPrivateIfGone(true);
+  }
+
+  function handleNoticeEvent(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    const html = typeof payload.html === 'string' ? payload.html : '';
+    const text = typeof payload.text === 'string' ? payload.text : '';
+    if (!html && !text) return;
+
+    if (state.pendingRoom && text.indexOf('Комната не найдена') === 0) {
+      state.pendingRoom = '';
+      renderRoomSelect();
+    }
+
+    const mode = /^\s*\*\*\*/.test(text);
+    addFeedRow(createNoticeRow(payload, mode));
+    if (payload.admin) addToast(text || 'Уведомление администратора', 'admin', 7000);
+  }
+
+  function handleSelfUpdateEvent(payload) {
+    if (!payload || !payload.self || typeof payload.self !== 'object') return;
+    applySelf(payload.self);
+    updateSelfUi();
+    renderStatusSelect();
+    renderUsers();
+    maybeClearPrivateIfGone(false);
+    updatePrivateUi();
+    updateSendButton();
+    updateSoundButton();
+  }
+
+  function handleIgnoreUpdatedEvent(payload) {
+    const list = payload && Array.isArray(payload.ignore) ? payload.ignore : [];
+    state.ignore = new Set(list.map((n) => String(n).toLowerCase()));
+    if (state.self) state.self.ignore = list.map((n) => String(n));
+    renderUsers();
+  }
+
+  function handleHistoryClearedEvent() {
+    clearFeed('Сообщений пока нет.');
+  }
+
+  function handleKickedEvent(payload) {
+    const message = payload && typeof payload.message === 'string' ? payload.message : '';
+    const reconnect = !!(payload && payload.reconnect === true);
+    if (!reconnect) {
+      stopConnection();
+      openKickedDialog(message, payload && payload.redirect);
+      return;
+    }
+    addToast(message || 'Соединение закрыто сервером. Переподключение…', 'warn', 7000);
+    const socket = state.ws;
+    if (socket && socket.readyState <= WebSocket.OPEN) {
+      try {
+        socket.close(4001, 'kicked, reconnecting');
+      } catch (err) {
+        // ignore
+      }
+    } else if (!socket) {
+      scheduleReconnect();
+    }
+  }
+
+  function handleErrorEvent(payload) {
+    const message = payload && typeof payload.message === 'string' && payload.message
+      ? payload.message
+      : 'Неизвестная ошибка.';
+    if (payload && payload.fatal) {
+      stopConnection();
+      setConnectionState('offline', 'Ошибка');
+      els.errorMessage.textContent = message;
+      els.errorHint.hidden = false;
+      openDialog(els.errorDialog);
+    } else {
+      addToast(message, 'error', 6000);
+      appendLocalNotice('Ошибка: ' + message);
+    }
+  }
+
+  function handleShutdownEvent(payload) {
+    const reason = payload && typeof payload.message === 'string' ? payload.message : '';
+    const announcement = reason
+      ? 'Сервер перезапускается: ' + reason + '. Переподключение…'
+      : 'Сервер перезапускается. Переподключение…';
+    addToast(announcement, 'warn', 9000);
+    appendLocalNotice(announcement);
+    state.ready = false;
+    setReadyUi(false);
+    stopPingLoop();
+    clearPendingPings();
+    updateLatency(null);
+    state.reconnectAttempt = 0;
+    const socket = state.ws;
+    if (!socket) {
+      setConnectionState('reconnecting');
+      scheduleReconnect();
+      return;
+    }
+    setConnectionState('reconnecting');
+    if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+      try {
+        socket.close(4001, 'server shutdown');
+      } catch (err) {
+        // ignore
+      }
+    }
+    window.setTimeout(() => {
+      if (state.stopped) return;
+      if (state.ws === socket) {
+        state.ws = null;
+        try {
+          socket.close();
+        } catch (err) {
+          // ignore
+        }
+        scheduleReconnect();
+      }
+    }, 2500);
+  }
+
+  function handleSocketMessage(data) {
+    if (typeof data !== 'string') return;
+    let payload;
+    try {
+      payload = JSON.parse(data);
+    } catch (err) {
+      return;
+    }
+    if (!payload || typeof payload !== 'object') return;
+    switch (payload.type) {
+      case 'init':
+        handleInit(payload);
+        break;
+      case 'message':
+        handleMessageEvent(payload);
+        break;
+      case 'users':
+        handleUsersEvent(payload);
+        break;
+      case 'notice':
+        handleNoticeEvent(payload);
+        break;
+      case 'topic':
+        handleTopicEvent(payload);
+        break;
+      case 'self_update':
+        handleSelfUpdateEvent(payload);
+        break;
+      case 'ignore_updated':
+        handleIgnoreUpdatedEvent(payload);
+        break;
+      case 'history_cleared':
+        handleHistoryClearedEvent();
+        break;
+      case 'pong':
+        handlePong(payload);
+        break;
+      case 'ping_request':
+        sendPing(true);
+        break;
+      case 'pingall':
+        handlePingAll(payload);
+        break;
+      case 'kicked':
+        handleKickedEvent(payload);
+        break;
+      case 'error':
+        handleErrorEvent(payload);
+        break;
+      case 'shutdown':
+        handleShutdownEvent(payload);
+        break;
+      default:
+        break;
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Event wiring
+  // -------------------------------------------------------------------------
+
+  function handleDocumentClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const closer = target.closest('[data-close-dialog]');
+    if (closer) {
+      const dialog = closer.closest('dialog');
+      if (dialog && dialog.open) dialog.close();
+    }
+  }
+
+  function handleDocumentKeyDown(event) {
+    if (event.key === 'Escape' && isDrawerOpen()) {
+      closeDrawer(true);
+    }
+  }
+
+  function handleFeedClick(event) {
+    const target = event.target instanceof Element ? event.target.closest('.nick-link[data-nick]') : null;
+    if (!target || !els.messages.contains(target)) return;
+    const nick = target.dataset.nick || '';
+    if (nick) insertNickIntoInput(nick);
+  }
+
+  function handlePrivateLabelClick(event) {
+    const target = event.target instanceof Element ? event.target.closest('.priv-label[data-action="private"]') : null;
+    if (!target || !els.messages.contains(target)) return;
+    const nick = target.dataset.nick || '';
+    if (nick) setPrivateRecipient(nick);
+  }
+
+  function handleSmileClick(event) {
+    const target = event.target instanceof Element ? event.target.closest('button[data-smile]') : null;
+    if (!target) return;
+    const code = target.dataset.smile || '';
+    if (!code) return;
+    insertTextIntoInput(' ' + code + ' ');
+  }
+
+  function handleClearButton() {
+    clearComposerInput();
+    if (state.privateTo) clearPrivateRecipient({ silent: true });
+    focusInput();
+  }
+
+  function wireEvents() {
+    els.composerForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendCurrentMessage();
+    });
+    els.input.addEventListener('input', handleInputChanged);
+    els.input.addEventListener('keydown', handleInputKeyDown);
+    els.privateCancel.addEventListener('click', () => clearPrivateRecipient());
+    els.clearButton.addEventListener('click', handleClearButton);
+    els.smileBar.addEventListener('click', handleSmileClick);
+    els.messages.addEventListener('scroll', handleFeedScroll, { passive: true });
+    els.messages.addEventListener('click', handleFeedClick);
+    els.messages.addEventListener('click', handlePrivateLabelClick);
+    els.messages.addEventListener('load', handleFeedImageLoad, true);
+    els.newMessages.addEventListener('click', () => {
+      state.unseen = 0;
+      hideNewMessagesButton();
+      scrollToBottom('smooth');
+    });
+    els.onlineList.addEventListener('click', handleOnlineClick);
+    els.roomSelect.addEventListener('change', handleRoomSelectChange);
+    els.statusSelect.addEventListener('change', handleStatusSelectChange);
+    els.openHelp.addEventListener('click', () => openDialog(els.helpDialog));
+    els.soundToggle.addEventListener('click', handleSoundToggle);
+    els.notifyToggle.addEventListener('click', handleNotifyToggle);
+    els.onlineToggle.addEventListener('click', () => {
+      if (isDrawerOpen()) closeDrawer(true);
+      else openDrawer();
+    });
+    els.onlineClose.addEventListener('click', () => closeDrawer(true));
+    els.drawerBackdrop.addEventListener('click', () => closeDrawer(true));
+    els.kickedContinue.addEventListener('click', navigateFromKick);
+    els.errorReload.addEventListener('click', () => window.location.reload());
+
+    document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('keydown', handleDocumentKeyDown);
+    els.helpDialog.addEventListener('click', (event) => {
+      if (event.target === els.helpDialog) els.helpDialog.close();
+    });
+    els.errorDialog.addEventListener('click', (event) => {
+      if (event.target === els.errorDialog) els.errorDialog.close();
+    });
+    els.kickedDialog.addEventListener('click', (event) => {
+      if (event.target === els.kickedDialog) els.kickedDialog.close();
+    });
+
+    window.addEventListener('focus', () => {
+      markRead();
+      updateNotifyButton();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) markRead();
+      updateNotifyButton();
+    });
+    window.addEventListener('online', handleWindowOnline);
+    window.addEventListener('offline', handleWindowOffline);
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+
+    if (typeof MOBILE_QUERY.addEventListener === 'function') {
+      MOBILE_QUERY.addEventListener('change', handleMobileLayoutChange);
+    } else if (typeof MOBILE_QUERY.addListener === 'function') {
+      MOBILE_QUERY.addListener(handleMobileLayoutChange);
+    }
+
+    ['pointerdown', 'keydown', 'touchstart'].forEach((name) => {
+      document.addEventListener(name, ensureAudio, { passive: true });
+    });
+  }
+
+  function initApp() {
+    wireEvents();
+    applyTitle(initialTitle);
+    updateSelfUi();
+    updatePrivateUi();
+    updateSoundButton();
+    updateNotifyButton();
+    updateLatency(null);
+    setConnectionState('connecting');
+    setReadyUi(false);
+    connect();
+  }
+
+  initApp();
+})();

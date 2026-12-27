@@ -28,7 +28,7 @@ func TestManagerRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := m.Get()
-	if got.MsgMaxText != 1000 || got.Title != "spchat" {
+	if got.MsgMaxText != 1000 || got.Title != "CHAT.PHP.SPB.RU" {
 		t.Fatalf("unexpected defaults: %+v", got)
 	}
 	s := m.Clone()

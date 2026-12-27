@@ -17,6 +17,7 @@ import (
 	"spchat/internal/domain"
 	"spchat/internal/moderation"
 	"spchat/internal/settings"
+	"spchat/internal/stats"
 	"spchat/internal/store"
 )
 
@@ -37,6 +38,8 @@ type Hub struct {
 	lastTopicPush time.Time
 
 	pingRounds map[string]*pingRound
+	ownerNick  string
+	stats      *stats.Manager
 }
 
 type pingRound struct {
@@ -62,6 +65,7 @@ type Presence struct {
 	UserAgent   string
 	SessionID   string
 	JoinedAt    time.Time
+	StatsAt     time.Time
 	LastSay     time.Time
 	Away        string
 	StatusIndex int
@@ -94,7 +98,17 @@ func NewHub(st *store.Store, cfg *settings.Manager, log *slog.Logger) *Hub {
 	}
 }
 
+// SetStats attaches the statistics manager. It must be called before the hub
+// starts accepting connections.
+func (h *Hub) SetStats(m *stats.Manager) { h.stats = m }
+
+// SetOwnerNick configures the owner account, which always has level 1000.
+func (h *Hub) SetOwnerNick(nick string) { h.ownerNick = strings.TrimSpace(nick) }
+
 func (p *Presence) effectiveAccess() int {
+	if p.hub != nil && p.Auth && p.hub.ownerNick != "" && strings.EqualFold(p.Nick, p.hub.ownerNick) {
+		return 1000
+	}
 	if p.TempAccess > p.Access {
 		return p.TempAccess
 	}
@@ -457,6 +471,9 @@ func (h *Hub) recordJoin(ctx context.Context, nick string, uid *int64, auth bool
 	if err := h.st.InsertJoinRecord(ctx, rec); err != nil {
 		h.log.Warn("insert join log", "err", err)
 	}
+	if result == "ok" && h.stats != nil {
+		h.stats.RecordJoin(time.Now(), auth, uid)
+	}
 }
 
 func (h *Hub) upsertBanSafe(ctx context.Context, ban *store.Ban) (bool, error) {
@@ -481,8 +498,11 @@ func (h *Hub) addAutoBan(ctx context.Context, ip, reason string, level, seconds 
 		Reason: reason, CreatedBy: "server", CreatedAt: now.Unix(),
 		ExpiresAt: now.Add(time.Duration(seconds) * time.Second).Unix(),
 	}
-	if _, err := h.upsertBanSafe(ctx, ban); err != nil {
+	inserted, err := h.upsertBanSafe(ctx, ban)
+	if err != nil {
 		h.log.Warn("add auto ban", "err", err)
+	} else if inserted && h.stats != nil {
+		h.stats.RecordBan(now)
 	}
 	_ = h.st.InsertAdminLog(ctx, &store.AdminLogEntry{
 		CreatedAt: now.Unix(), AdminNick: "server", Action: "autoban",
@@ -533,6 +553,7 @@ func (h *Hub) removePresenceLocked(p *Presence, cfg *settings.Settings, partReas
 	if p == nil || h.presences[p.Key] != p {
 		return
 	}
+	h.flushPresenceOnlineLocked(p, time.Now())
 	delete(h.presences, p.Key)
 	p.lostGen++
 	c := p.client
@@ -544,6 +565,30 @@ func (h *Hub) removePresenceLocked(p *Presence, cfg *settings.Settings, partReas
 		h.publishJoinPartLocked(p, p.Room, "part", partReason, cfg)
 	}
 	h.broadcastUsersLocked(p.Room, cfg)
+}
+
+// flushPresenceOnlineLocked adds the time the presence spent connected since
+// the previous accounting point. A lost presence is not counted while
+// disconnected. The hub lock must be held.
+func (h *Hub) flushPresenceOnlineLocked(p *Presence, now time.Time) {
+	if p == nil {
+		return
+	}
+	if h.stats != nil && p.client != nil && !p.StatsAt.IsZero() {
+		if secs := int64(now.Sub(p.StatsAt).Seconds()); secs > 0 {
+			h.stats.AddOnlineSeconds(now, p.UserID, p.Auth, secs)
+		}
+	}
+	p.StatsAt = now
+}
+
+func (h *Hub) flushOnlineStats() {
+	now := time.Now()
+	h.mu.Lock()
+	for _, p := range h.presences {
+		h.flushPresenceOnlineLocked(p, now)
+	}
+	h.mu.Unlock()
 }
 
 func (h *Hub) acquireIP(ip string, cfg *settings.Settings) (func(), string) {
@@ -596,6 +641,8 @@ func (h *Hub) disconnect(p *Presence, c *client) {
 		h.mu.Unlock()
 		return
 	}
+	now := time.Now()
+	h.flushPresenceOnlineLocked(p, now)
 	p.client = nil
 	p.lostGen++
 	gen := p.lostGen
@@ -642,6 +689,22 @@ func (h *Hub) KickNick(nick, partReason, message, redirect string, reconnect boo
 		return
 	}
 	h.removePresenceLocked(p, h.cfg.Get(), partReason, message, redirect, reconnect, true)
+}
+
+// KickUser disconnects all online presences belonging to a registered account.
+func (h *Hub) KickUser(userID int64, partReason, message, redirect string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	cfg := h.cfg.Get()
+	var targets []*Presence
+	for _, p := range h.presences {
+		if p.Auth && p.UserID != nil && *p.UserID == userID {
+			targets = append(targets, p)
+		}
+	}
+	for _, p := range targets {
+		h.removePresenceLocked(p, cfg, partReason, message, redirect, false, true)
+	}
 }
 
 func (h *Hub) DisconnectSession(sessionID, message, redirect string) {
@@ -706,7 +769,9 @@ func (h *Hub) RefreshUser(ctx context.Context, userID int64) {
 			continue
 		}
 		access := user.Access
-		if user.AdminBlocked {
+		if h.ownerNick != "" && strings.EqualFold(user.Nick, h.ownerNick) {
+			access = 1000
+		} else if user.AdminBlocked {
 			access = 0
 		}
 		p.Access = access
@@ -787,6 +852,7 @@ func (h *Hub) RunMaintenance(ctx context.Context) {
 
 func (h *Hub) maintenanceTick(ctx context.Context) {
 	now := time.Now()
+	h.flushOnlineStats()
 	cfg := h.cfg.Get()
 	if n, err := h.st.DeleteExpiredBans(ctx, now.Unix()); err != nil {
 		h.log.Warn("cleanup bans", "err", err)
@@ -810,6 +876,9 @@ func (h *Hub) maintenanceTick(ctx context.Context) {
 	}
 	if _, err := h.st.CleanupSessions(ctx, now.Unix()); err != nil {
 		h.log.Warn("cleanup sessions", "err", err)
+	}
+	if _, err := h.st.DeleteExpiredPasswordResets(ctx, now.Unix()); err != nil {
+		h.log.Warn("cleanup password resets", "err", err)
 	}
 
 	if cfg.IdleKickMinutes > 0 {

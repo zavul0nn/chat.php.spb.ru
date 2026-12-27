@@ -1,0 +1,39 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Админка</h1>
+  <p>Пользователей в базе: <strong>{{.UserCount}}</strong>. Сейчас онлайн: <strong>{{.OnlineCount}}</strong>.</p>
+  <div class="actions">
+    <a class="btn" href="/chat">В чат</a>
+    <a class="btn" href="/profile">Профиль</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Кто в чате</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Ник</th><th>Уровень</th><th>Комната</th>
+          {{if .ShowIP}}<th>IP</th><th>Хост</th>{{end}}
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Online}}
+        <tr>
+          <td>{{.Nick}}</td>
+          <td>{{.Access}}</td>
+          <td>{{.Room}}</td>
+          {{if $.ShowIP}}<td>{{.IP}}</td><td>{{.Host}}</td>{{end}}
+          <td>{{if .Lost}}нет связи{{else}}{{.Status}}{{end}}{{if .Away}} · отошёл: {{.Away}}{{end}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="6" class="muted">Сейчас в чате никого нет.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 )
 
 type Room struct {
@@ -86,6 +87,44 @@ func (s *Store) UpdateRoomTopic(ctx context.Context, name, html, text, author st
 		topic_html = ?, topic_text = ?, topic_author = ?, topic_updated_at = ?
 		WHERE name = ?`, html, text, author, ts, name)
 	return err
+}
+
+// RenameRoom changes a room name and moves its message history to the new
+// name in one transaction. Rooms are referenced by name from messages.room,
+// so both tables must be updated together.
+func (s *Store) RenameRoom(ctx context.Context, oldName, newName string) error {
+	if oldName == newName {
+		return nil
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var oldExists, newExists int
+	if err := tx.QueryRowContext(ctx,
+		"SELECT COUNT(*) FROM rooms WHERE name = ?", oldName).Scan(&oldExists); err != nil {
+		return err
+	}
+	if oldExists == 0 {
+		return ErrNotFound
+	}
+	if err := tx.QueryRowContext(ctx,
+		"SELECT COUNT(*) FROM rooms WHERE name = ?", newName).Scan(&newExists); err != nil {
+		return err
+	}
+	if newExists > 0 {
+		return fmt.Errorf("room %q already exists", newName)
+	}
+	if _, err := tx.ExecContext(ctx,
+		"UPDATE rooms SET name = ? WHERE name = ?", newName, oldName); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx,
+		"UPDATE messages SET room = ? WHERE room = ?", newName, oldName); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *Store) DeleteRoom(ctx context.Context, name string) error {

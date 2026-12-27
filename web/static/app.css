@@ -1,0 +1,1385 @@
+/*
+ * spchat — оформление в стиле оригинального скина "def" чата chat.php.spb.ru.
+ * Палитра и типографика перенесены из skin/def/css_all.css и css_irc_frame.css.
+ * Никаких скруглений, теней, внешних шрифтов и картинок из CDN.
+ */
+
+:root {
+  --page-bg: #e0e0e0;
+  --head-bg: #9999cc;
+  --frame-title: #666699;
+  --frame-bg: #eeeeee;
+  --window-bg: #d4d0c8;
+  --white: #ffffff;
+  --input-bg: #ffeecc;
+  --input-priv-bg: #dddddd;
+  --row-light: #ffffff;
+  --row-dark: #eeeeee;
+  --text: #000000;
+  --link: #000099;
+  --link-visited: #660099;
+  --link-hover: #5555ff;
+  --link-active: #ff0000;
+  --time: #666699;
+  --notice: #d2691e;
+  --join: #227711;
+  --part: #555599;
+  --own-bg: #fffbe0;
+  --mention-bg: #e8f8e8;
+  --private-for-bg: #ffeebb;
+  --private-from-bg: #bbeebb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body,
+td,
+font,
+th {
+  font-family: Verdana, Arial, sans-serif;
+  font-size: 10pt;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--page-bg);
+  overflow: hidden;
+}
+
+img {
+  border: 0;
+}
+
+a:link {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+a:visited {
+  color: var(--link-visited);
+}
+
+a:hover {
+  color: var(--link-hover);
+}
+
+a:active {
+  color: var(--link-active);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid #000099;
+  outline-offset: 1px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 6px;
+  top: -60px;
+  z-index: 500;
+  padding: 3px 6px;
+  color: #000;
+  background: #ffffee;
+  border: 2px outset #f0f0f0;
+  font: 8pt Verdana;
+}
+
+.skip-link:focus {
+  top: 6px;
+}
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: var(--text);
+  background: var(--page-bg);
+  font: bold 10pt Verdana;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Каркас                                                                    */
+/* ------------------------------------------------------------------------- */
+
+.page {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--page-bg);
+}
+
+.top {
+  flex: 0 0 auto;
+  background: var(--head-bg);
+  border-bottom: 1px solid #000000;
+}
+
+.head {
+  min-height: 74px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 2px 6px;
+  color: #000000;
+  background: var(--head-bg);
+}
+
+.head-logo {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.logo-img {
+  display: block;
+  height: 52px;
+  width: auto;
+}
+
+.head-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #333366;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: 24pt;
+  font-weight: bold;
+  line-height: 1.05;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titlelogo1 {
+  color: #333366;
+}
+
+.titlelogo2 {
+  color: #666699;
+}
+
+.head-status {
+  flex: 0 0 auto;
+  min-width: 96px;
+  padding: 2px 4px;
+  color: #000000;
+  background: var(--frame-bg);
+  border: 1px solid #666699;
+  font: 7pt Verdana;
+  line-height: 1.35;
+}
+
+.lag-line {
+  white-space: nowrap;
+}
+
+.conn-lamp {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  background: #808080;
+  border: 1px solid #000000;
+  vertical-align: baseline;
+}
+
+#conn-indicator[data-state="online"] .conn-lamp {
+  background: #00a000;
+}
+
+#conn-indicator[data-state="connecting"] .conn-lamp,
+#conn-indicator[data-state="syncing"] .conn-lamp,
+#conn-indicator[data-state="reconnecting"] .conn-lamp {
+  background: #ffcc00;
+}
+
+#conn-indicator[data-state="offline"] .conn-lamp {
+  background: #cc0000;
+}
+
+#latency[data-quality="good"] {
+  color: #006600;
+}
+
+#latency[data-quality="ok"] {
+  color: #885500;
+}
+
+#latency[data-quality="bad"] {
+  color: #cc0000;
+}
+
+.navstrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
+  padding: 2px 6px;
+  color: #000000;
+  background: var(--frame-bg);
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #808080;
+  font: 8pt Verdana;
+}
+
+.nav-user,
+.room-label {
+  font: 8pt Verdana;
+  white-space: nowrap;
+}
+
+.nav-sep {
+  color: #666699;
+}
+
+.inline-form {
+  display: inline;
+  margin: 0;
+}
+
+.link-button {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  color: var(--link);
+  background: none;
+  border: 0;
+  font: 8pt Verdana;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  color: var(--link-hover);
+}
+
+.navstrip a {
+  font: 8pt Verdana;
+}
+
+.isel {
+  color: #000000;
+  background: #ffffee;
+  border: 1px solid #555555;
+  font: 9pt Verdana;
+}
+
+.room-select {
+  max-width: 190px;
+  font: 8pt Verdana;
+}
+
+.nav-mobile-sep,
+.link-button.online-toggle {
+  display: none;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--frame-bg);
+}
+
+.irc-frame {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: 2px inset #f0f0f0;
+}
+
+.sidebar {
+  flex: 0 0 300px;
+  width: 300px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--frame-bg);
+  border: 2px inset #f0f0f0;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Топик                                                                     */
+/* ------------------------------------------------------------------------- */
+
+.topic-outer {
+  flex: 0 0 auto;
+  max-height: 32vh;
+  overflow: auto;
+  padding: 1px;
+  background: #000000;
+}
+
+.topic-inner {
+  padding: 2px 4px;
+  background: #dde7dd;
+}
+
+.topic-text {
+  color: #004400;
+  background: #dde7dd;
+  font: 10pt Verdana;
+  overflow-wrap: anywhere;
+}
+
+.topic-text img {
+  max-width: 100%;
+  height: auto;
+}
+
+.topic-text a {
+  color: #004400;
+}
+
+.topic-meta {
+  margin-top: 1px;
+  padding: 1px 3px;
+  color: #006600;
+  background: #ccddcc;
+  font: 9pt Verdana;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Лента сообщений                                                           */
+/* ------------------------------------------------------------------------- */
+
+.feed-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.messages {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 2px 4px 8px;
+  color: #000000;
+  background: var(--white);
+  font: 10pt Verdana, Arial, sans-serif;
+  line-height: 1.35;
+}
+
+.messages:focus-visible {
+  outline-offset: -2px;
+}
+
+.feed-empty {
+  padding: 20px 8px;
+  color: #666699;
+  font: 8pt Verdana;
+  text-align: center;
+}
+
+.msg {
+  padding: 0 3px;
+  overflow-wrap: anywhere;
+}
+
+.msg .time {
+  color: var(--time);
+  font: 8pt Arial;
+  white-space: nowrap;
+}
+
+.msg .msg-star {
+  font-family: Fixedsys, "Courier New", monospace;
+}
+
+.msg .nbsp {
+  font-size: 7pt;
+}
+
+.msg .nick-link {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.msg .nick-link:hover {
+  text-decoration: underline;
+}
+
+.msg .nick-br {
+  font-weight: normal;
+}
+
+/* Свои сообщения и обращения лично к вам (настраивается в профиле). */
+.msg.own {
+  background: var(--own-bg);
+}
+
+.msg.mention {
+  background: var(--mention-bg);
+}
+
+/* Приват: жёлтая подпись у отправителя, зелёная — у получателя. */
+.priv-label {
+  display: inline;
+  margin: 0;
+  padding: 0 1px;
+  color: #000000;
+  background: var(--private-for-bg);
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.priv-label.priv-get {
+  background: var(--private-from-bg);
+}
+
+.priv-label .priv-text {
+  font: 8pt Arial;
+}
+
+.priv-label .priv-nick {
+  font: bold 14px Arial;
+}
+
+.priv-label:hover .priv-nick {
+  text-decoration: underline;
+}
+
+/* /me: * ник текст */
+.msg-action .msg-text {
+  font-family: inherit;
+}
+
+/* /big */
+.msg-big .msg-text {
+  font-family: "Arial Black", Arial, sans-serif !important;
+  font-size: 18pt !important;
+  font-weight: bold !important;
+}
+
+/* Вход, выход, notice, modes — цвета из css_irc_frame.css. */
+.msg-join {
+  color: var(--join);
+  font: 12px Arial;
+}
+
+.msg-join .join-nick {
+  color: var(--join);
+  font-weight: bold;
+}
+
+.msg-part {
+  color: var(--part);
+  font: 12px Arial;
+}
+
+.msg-part .part-nick {
+  color: var(--part);
+  font-weight: bold;
+}
+
+.msg-join .nick-br,
+.msg-part .nick-br {
+  font-weight: normal;
+}
+
+.msg-notice {
+  color: var(--notice);
+  font: 12px Arial;
+}
+
+.msg-notice .msg-star {
+  color: var(--notice);
+}
+
+.msg-notice.admin-notice {
+  background: #ffeecc;
+}
+
+.msg.admin-notice {
+  background: #ffeecc;
+}
+
+.msg-mode {
+  color: var(--notice);
+  font-family: Fixedsys, "Courier New", monospace;
+  font-size: 12px;
+}
+
+.msg-host {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+}
+
+.msg-reason {
+  color: inherit;
+}
+
+.msg-text a,
+.msg a.msg-link {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.msg-text a:visited,
+.msg a.msg-link:visited {
+  color: var(--link-visited);
+}
+
+.msg-text a:hover,
+.msg a.msg-link:hover {
+  color: var(--link-hover);
+}
+
+.msg-text img.smile {
+  vertical-align: middle;
+}
+
+.msg-text img {
+  max-width: 100%;
+  height: auto;
+}
+
+.msg-text table {
+  margin: 2px 0;
+  border-collapse: collapse;
+}
+
+.msg .who-table {
+  background: #9999cc;
+  border: 1px solid #000000;
+}
+
+.msg .who-table th {
+  padding: 1px 4px;
+  color: #ffffff;
+  background: #666699;
+  border: 1px solid #000000;
+  font: bold 9pt Verdana;
+}
+
+.msg .who-table td {
+  padding: 1px 4px;
+  color: #000000;
+  background: #ffffee;
+  border: 1px solid #000000;
+  font: 85% Verdana;
+}
+
+.msg .room-list {
+  margin: 2px 0;
+  padding-left: 18px;
+}
+
+.new-messages {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  font: 8pt Verdana;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Юзерлист                                                                  */
+/* ------------------------------------------------------------------------- */
+
+.win-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 4px;
+  color: #f8f8ff;
+  background: var(--frame-title);
+  font: bold 10pt Verdana;
+}
+
+h2.win-title {
+  font: bold 10pt Verdana;
+}
+
+.online-win-title h2 {
+  margin: 0;
+  font: bold 10pt Verdana;
+  color: #f8f8ff;
+  background: var(--frame-title);
+}
+
+.userlist-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--frame-bg);
+}
+
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #000000;
+  background: var(--frame-bg);
+  font: 8pt Verdana;
+}
+
+.user-table th {
+  padding: 1px 2px;
+  color: #000000;
+  background: var(--frame-bg);
+  border-bottom: 1px solid #999999;
+  font: bold 8pt Verdana;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.th-ignore {
+  width: 32px;
+  text-align: center !important;
+}
+
+.th-nick {
+  text-align: left;
+}
+
+.th-status {
+  width: 76px;
+  text-align: right !important;
+}
+
+.th-note {
+  font: 7pt Verdana;
+  font-weight: normal;
+}
+
+.user-table td {
+  padding: 1px 2px;
+  vertical-align: top;
+}
+
+.user-table tbody tr:nth-child(odd) {
+  background: var(--row-light);
+}
+
+.user-table tbody tr:nth-child(even) {
+  background: var(--row-dark);
+}
+
+.ul-ignore {
+  width: 32px;
+  text-align: center;
+}
+
+.ul-nick {
+  text-align: left;
+}
+
+.ul-status {
+  width: 76px;
+  text-align: right;
+}
+
+.online-empty-row td {
+  padding: 10px 4px;
+  color: #666699;
+  font: 8pt Verdana;
+  text-align: center;
+}
+
+.ignore-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid #808080;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.ignore-check img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.ignore-check:hover {
+  border-color: #000000;
+}
+
+.nick-copy {
+  margin: 0;
+  padding: 0 2px 0 0;
+  color: #999999;
+  background: none;
+  border: 0;
+  font: bold 9pt Verdana;
+  line-height: 1;
+}
+
+.nick-copy:hover {
+  color: var(--link-hover);
+}
+
+.user-nick {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: bold 10pt Verdana;
+  text-align: left;
+}
+
+.user-nick.nicklist {
+  color: #3333cc;
+}
+
+.user-nick.long {
+  color: #666699;
+  font: normal 9pt Tahoma;
+}
+
+.user-nick.is-self {
+  color: #b07050;
+  font: bold 10pt Verdana;
+}
+
+.user-nick:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+.priv-link {
+  margin: 0 0 0 2px;
+  padding: 0;
+  color: #000099;
+  background: none;
+  border: 0;
+  font: 7pt Verdana;
+  text-decoration: underline;
+}
+
+.priv-link:hover {
+  color: var(--link-hover);
+}
+
+.ban-link {
+  margin-right: 2px;
+  color: #cc0000;
+  font: bold 8pt Verdana;
+  text-decoration: none;
+}
+
+.ban-link:hover {
+  text-decoration: underline;
+}
+
+.statlist {
+  color: #b07050;
+  font: bold 8pt Tahoma;
+}
+
+.clist {
+  color: #005500;
+  font: 7pt Verdana;
+}
+
+.clistc2 {
+  color: #ff0000;
+  background: #ffeebb;
+  font: 7pt Verdana;
+}
+
+.clistaway {
+  color: #666699;
+  font: 7pt Verdana;
+}
+
+.more-panel {
+  flex: 0 0 auto;
+  border-top: 1px solid #808080;
+  background: var(--frame-bg);
+}
+
+.more-body {
+  padding: 3px 5px;
+  color: #000000;
+  background: var(--frame-bg);
+  font: 9pt Verdana;
+}
+
+.more-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 2px 0;
+}
+
+.retro-link {
+  margin: 0;
+  padding: 0;
+  color: var(--link);
+  background: none;
+  border: 0;
+  font: 9pt Verdana;
+  text-decoration: underline;
+}
+
+.retro-link:hover {
+  color: var(--link-hover);
+}
+
+.more-note {
+  margin-top: 2px;
+  color: #666699;
+  font: 7pt Verdana;
+}
+
+.status-select {
+  max-width: 190px;
+  font: 7pt Verdana;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Нижняя панель ввода                                                       */
+/* ------------------------------------------------------------------------- */
+
+.kbd-panel {
+  flex: 0 0 auto;
+  padding: 3px 5px calc(3px + env(safe-area-inset-bottom, 0px));
+  background: var(--frame-bg);
+  border-top: 2px solid #808080;
+}
+
+.smile-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 3px;
+  margin-bottom: 2px;
+}
+
+.smile-label {
+  margin-right: 2px;
+  font: 8pt Verdana;
+}
+
+.smile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid #999999;
+  line-height: 0;
+}
+
+.smile-btn img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.kbd-hint {
+  margin-bottom: 2px;
+  color: #666699;
+  font: 8pt Verdana;
+}
+
+.private-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+  padding: 1px 4px;
+  color: #000000;
+  background: var(--input-bg);
+  border: 1px solid #999999;
+  font: 9pt Verdana;
+}
+
+.priv-chip-title {
+  font: 8pt Verdana;
+}
+
+.chip-cancel {
+  padding: 0 4px;
+  background: var(--frame-bg);
+  border: 1px solid #808080;
+  font: bold 8pt Verdana;
+  line-height: 1.2;
+}
+
+.chip-cancel:active {
+  border-style: inset;
+}
+
+.composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.input-line {
+  flex: 1 1 260px;
+  min-width: 120px;
+  min-height: 22px;
+  max-height: 120px;
+  margin: 0;
+  padding: 2px 3px;
+  color: #000000;
+  background: var(--input-priv-bg);
+  border: 1px solid #808080;
+  font: 10pt Verdana;
+  line-height: 1.3;
+  resize: none;
+  overflow-y: hidden;
+}
+
+.input-line:focus {
+  border-color: #000000;
+}
+
+.input-line:disabled {
+  color: #666666;
+  background: #eeeeee;
+}
+
+.img-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.img-button img {
+  display: block;
+}
+
+.img-button:disabled {
+  opacity: 0.45;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Мобильная версия и выдвижной юзерлист                                     */
+/* ------------------------------------------------------------------------- */
+
+.drawer-backdrop,
+.win-close.online-close {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .link-button.online-toggle,
+  .nav-mobile-sep {
+    display: inline;
+  }
+
+  .win-close.online-close {
+    display: inline-block;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    width: min(320px, 92vw);
+    visibility: hidden;
+    transform: translateX(100%);
+    border-left: 2px solid #666699;
+  }
+
+  .sidebar.is-open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (max-width: 700px) {
+  .head {
+    min-height: 0;
+    padding: 2px 4px;
+  }
+
+  .logo-img {
+    height: 32px;
+  }
+
+  .head-title {
+    flex: 1 1 100%;
+    order: 3;
+    font-size: 14pt;
+    text-align: center;
+  }
+
+  .head-status {
+    margin-left: auto;
+  }
+
+  .navstrip {
+    padding: 2px 4px;
+  }
+
+  .room-select {
+    max-width: 130px;
+  }
+
+  .sidebar {
+    width: min(340px, 96vw);
+  }
+
+  .kbd-hint {
+    display: none;
+  }
+
+  .input-line {
+    flex-basis: 180px;
+  }
+
+  .new-messages {
+    right: 4px;
+    bottom: 4px;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Классические окна (dialog)                                                */
+/* ------------------------------------------------------------------------- */
+
+.retro-window {
+  inset: 0;
+  width: min(92vw, 640px);
+  max-width: 640px;
+  max-height: 88vh;
+  margin: auto;
+  padding: 2px;
+  color: #000000;
+  background: var(--window-bg);
+  border: 2px outset #f0f0f0;
+}
+
+.retro-window::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.window-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(88vh - 8px);
+  background: var(--window-bg);
+}
+
+.modal-titlebar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 5px;
+  color: #f8f8ff;
+  background: var(--frame-title);
+  font: bold 10pt Verdana;
+}
+
+.modal-titlebar h2 {
+  margin: 0;
+  color: #f8f8ff;
+  background: var(--frame-title);
+  font: bold 10pt Verdana;
+}
+
+.win-close {
+  margin: 0;
+  padding: 0 5px;
+  color: #000000;
+  background: var(--window-bg);
+  border: 2px outset #f0f0f0;
+  font: bold 9pt Verdana;
+  line-height: 1.3;
+}
+
+.win-close:active,
+.retro-button:active {
+  border-style: inset;
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 2px;
+  padding: 7px 9px;
+  overflow: auto;
+  color: #000000;
+  background: var(--frame-bg);
+  border: 1px solid #808080;
+  font: 10pt Verdana;
+}
+
+.modal-body h3 {
+  margin: 8px 0 3px;
+  color: #333366;
+  font: bold 10pt Verdana;
+}
+
+.modal-body h3:first-child {
+  margin-top: 0;
+}
+
+.modal-body ul {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+}
+
+.modal-body li {
+  margin: 2px 0;
+}
+
+.modal-body code,
+.modal-body kbd {
+  padding: 0 2px;
+  color: #000000;
+  background: #ffeecc;
+  border: 1px solid #999999;
+  font-family: Fixedsys, "Courier New", monospace;
+}
+
+.modal-body a {
+  color: var(--link);
+}
+
+.modal-message {
+  margin: 4px 0 6px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.modal-note {
+  margin: 4px 0;
+  color: #555555;
+  font: 8pt Verdana;
+}
+
+.modal-foot {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.modal-foot .text-link {
+  margin-right: auto;
+  font: 8pt Verdana;
+}
+
+.modal-error .modal-titlebar {
+  background: #990000;
+}
+
+.modal-error .modal-titlebar h2 {
+  background: #990000;
+}
+
+.retro-button {
+  margin: 0;
+  padding: 2px 8px;
+  color: #000000;
+  background: var(--window-bg);
+  border: 2px outset #f0f0f0;
+  font: bold 9pt Verdana;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Всплывающие уведомления                                                   */
+/* ------------------------------------------------------------------------- */
+
+.toast-region {
+  position: fixed;
+  left: 10px;
+  bottom: 76px;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: min(420px, calc(100vw - 336px));
+}
+
+.toast-region:empty {
+  display: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 6px;
+  color: #000000;
+  background: #ffffe0;
+  border: 2px outset #f0f0f0;
+  font: 8pt Verdana;
+}
+
+.toast-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.toast-close {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 4px;
+  color: #000000;
+  background: var(--frame-bg);
+  border: 1px solid #808080;
+  font: bold 8pt Verdana;
+  line-height: 1.2;
+}
+
+.toast-warn {
+  background: #fff3c4;
+  border-color: #b08000;
+}
+
+.toast-error {
+  background: #ffd6d6;
+  border-color: #990000;
+}
+
+.toast-admin {
+  background: #ffeecc;
+}
+
+.toast-mention,
+.toast-private {
+  background: #e8f8e8;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Прокрутка в стиле классических окон                                       */
+/* ------------------------------------------------------------------------- */
+
+.messages,
+.userlist-wrap,
+.modal-body {
+  scrollbar-color: #c0c0c0 #eeeeee;
+}
+
+.messages::-webkit-scrollbar,
+.userlist-wrap::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+.messages::-webkit-scrollbar-track,
+.userlist-wrap::-webkit-scrollbar-track,
+.modal-body::-webkit-scrollbar-track {
+  background: #eeeeee;
+}
+
+.messages::-webkit-scrollbar-thumb,
+.userlist-wrap::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border: 2px outset #f0f0f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .toast-region {
+    left: 8px;
+    right: 8px;
+    bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    align-items: stretch;
+    max-width: none;
+  }
+}

@@ -107,6 +107,16 @@ func (s *Store) ClearGuestSessionNick(ctx context.Context, id string) error {
 	return err
 }
 
+// DeleteOtherSessions revokes all sessions of a user except the current one.
+func (s *Store) DeleteOtherSessions(ctx context.Context, userID int64, keepID string) (int64, error) {
+	res, err := s.DB.ExecContext(ctx,
+		"DELETE FROM sessions WHERE user_id = ? AND id != ?", userID, keepID)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
 func boolInt(b bool) int {
 	if b {
 		return 1

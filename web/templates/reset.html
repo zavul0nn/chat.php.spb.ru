@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="win-frame login-frame">
+  <div class="win-panel">
+    <div class="win-welcome">Новый пароль</div>
+    {{if .Invalid}}
+      <p class="login-note">Ссылка недействительна или истекла. Запросите восстановление пароля заново.</p>
+    {{else}}
+      <form method="post" action="/reset" class="login-form" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <input type="hidden" name="token" value="{{.Token}}">
+        <div class="login-line">
+          <label class="login-label" for="reset-pass">Новый пароль:</label>
+          <input class="itext login-input" id="reset-pass" type="password" name="password" maxlength="128" minlength="{{.PasswordMin}}" required autocomplete="new-password">
+        </div>
+        <div class="login-line">
+          <label class="login-label" for="reset-pass2">Повторите:</label>
+          <input class="itext login-input" id="reset-pass2" type="password" name="password2" maxlength="128" minlength="{{.PasswordMin}}" required autocomplete="new-password">
+        </div>
+        <div class="login-options">
+          <button class="btn" type="submit">Сохранить пароль</button>
+        </div>
+      </form>
+    {{end}}
+    <div class="index-links">[ <a href="/forgot">Запросить ссылку снова</a> | <a href="/">На главную</a> ]</div>
+  </div>
+</div>
+{{end}}

@@ -143,6 +143,27 @@ func (s *Store) CountUsers(ctx context.Context) (int, error) {
 	return n, err
 }
 
+// ListAdmins returns every user with a non-zero stored access level, ordered
+// from the highest level down. Users are listed even when their admin access
+// is currently blocked; the caller decides how to present the effective level.
+func (s *Store) ListAdmins(ctx context.Context) ([]User, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		"SELECT "+userColumns+" FROM users WHERE access > 0 ORDER BY access DESC, nick_lower ASC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var admins []User
+	for rows.Next() {
+		u, err := scanUser(rows)
+		if err != nil {
+			return nil, err
+		}
+		admins = append(admins, *u)
+	}
+	return admins, rows.Err()
+}
+
 // FindUserNicksByConfusable returns registered nicks with the same
 // confusable key. It is used by registration to prevent "D1MA" vs "DiMA".
 func (s *Store) FindUserNicksByConfusable(ctx context.Context, key string) ([]string, error) {

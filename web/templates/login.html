@@ -1,0 +1,65 @@
+{{define "content"}}
+{{if .User}}
+<div class="login-wrap">
+  <div class="win-frame login-frame">
+    <div class="win-panel">
+      <div class="win-welcome">Вы вошли как {{.Nick}}</div>
+      <p class="login-note">Аккаунт активен. Вы можете войти в чат или открыть профиль.</p>
+      <div class="classic-buttons">
+        <a class="btn" href="/chat">Войти в чат&raquo;</a>
+        <a class="btn" href="/profile">Профиль</a>
+        {{if ge .Access (index .Rights "admin")}}<a class="btn" href="/admin">Админка</a>{{end}}
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button class="btn" type="submit">Выход</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="index-links">[ <a href="/chat">В чат</a> | <a href="/help">Справка</a> ]</div>
+</div>
+{{else}}
+<div class="login-wrap">
+  <div class="win-frame login-frame">
+    <div class="win-panel">
+      <div class="win-welcome">Добро пожаловать на наш чат!</div>
+      <form method="post" action="/login" class="login-form" autocomplete="on">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <div class="login-line">
+          <label class="login-label" for="login-nick">Ваш ник:</label>
+          <input class="itext login-input" id="login-nick" type="text" name="nick" value="{{.FormNick}}" maxlength="16" required autocomplete="username">
+          <label class="login-label" for="login-pass">пароль:</label>
+          <input class="itext login-input" id="login-pass" type="password" name="password" maxlength="128" autocomplete="current-password">
+          <button class="btn" type="submit">Войти в чат&raquo;</button>
+        </div>
+        <div class="login-options">
+          <label class="check"><input type="checkbox" name="remember" value="1"><span>Запомнить меня</span></label>
+        </div>
+      </form>
+      {{if .ShowGuestLogin}}
+      <div class="classic-buttons">
+        <form method="post" action="/enter" class="inline-form">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button class="btn" type="submit">Гостевой вход</button>
+        </form>
+        {{if .CanRegister}}<a class="btn" href="/register">Я новенький :-)</a>{{end}}
+      </div>
+      {{end}}
+    </div>
+  </div>
+  <div class="index-links">
+    [ <a href="#online-list">В чате {{.OnlineCount}}</a>
+    {{if .CanRegister}} | <a href="/register">Регистрация</a>{{end}}
+    | <a href="/forgot">Забыл пароль</a>
+    | <a href="/help">Справка</a> ]
+  </div>
+  {{if .TopicHTML}}<div class="index-topic topic">{{.TopicHTML}}</div>{{end}}
+  <details class="online-details" id="online-list">
+    <summary>Показать, кто сейчас в чате</summary>
+    <div class="online-list">
+      {{range .OnlineNicks}}<span class="nicklist">{{.}}</span>{{else}}<span class="muted">Сейчас в чате никого нет.</span>{{end}}
+    </div>
+  </details>
+</div>
+{{end}}
+{{end}}

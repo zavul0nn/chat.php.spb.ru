@@ -714,6 +714,9 @@ func (h *Hub) autoBanAndKickLocked(p *Presence, d *moderation.Detection, cfg *se
 }
 
 func (h *Hub) deliverPublicLocked(p *Presence, kind string, fm moderation.FormattedMessage, clean string, cfg *settings.Settings) {
+	if h.stats != nil {
+		h.stats.RecordMessage(time.Now(), false, len(clean), p.UserID, p.Auth)
+	}
 	meta := messageMeta{
 		HTML:      fm.HTML,
 		NickStyle: p.Settings.NickStyle,
@@ -748,6 +751,9 @@ func (h *Hub) deliverPublicLocked(p *Presence, kind string, fm moderation.Format
 }
 
 func (h *Hub) deliverPrivateLocked(p, target *Presence, fm moderation.FormattedMessage, clean string, cfg *settings.Settings) {
+	if h.stats != nil {
+		h.stats.RecordMessage(time.Now(), true, len(clean), p.UserID, p.Auth)
+	}
 	meta := messageMeta{
 		HTML:      fm.HTML,
 		NickStyle: p.Settings.NickStyle,

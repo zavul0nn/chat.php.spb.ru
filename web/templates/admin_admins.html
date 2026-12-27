@@ -1,0 +1,120 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+{{if .EditTarget}}
+<section class="card">
+  <h2>Редактирование администратора: {{.EditTarget.Nick}}</h2>
+  {{if .EditTarget.AdminBlocked}}<p class="muted">Сейчас администратор заблокирован: его уровень доступа не действует до разблокировки владельцем.</p>{{end}}
+  <form method="post" action="/admin/admins/{{.EditTarget.ID}}" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="form-grid">
+      <label class="field">
+        <span>access</span>
+        <input type="number" name="access" value="{{.EditTarget.Access}}" min="0" max="{{.MaxAccess}}" required>
+        <small>0 — снять админские поля (access, edit, suspend, заметку).</small>
+      </label>
+      <label class="field">
+        <span>edit</span>
+        <input type="number" name="edit" value="{{.EditTarget.EditLevel}}" min="0" max="{{.MaxEdit}}" required>
+        <small>До какого уровня доступа можно назначать и править других администраторов.</small>
+      </label>
+      <label class="field">
+        <span>suspend</span>
+        <input type="number" name="suspend" value="{{.EditTarget.SuspendLevel}}" min="0" max="{{.MaxSuspend}}" required>
+        <small>До какого уровня доступа можно блокировать администраторов.</small>
+      </label>
+      <label class="field">
+        <span>Комментарий</span>
+        <input type="text" name="note" value="{{.EditTarget.AdminNote}}" maxlength="500">
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+      <a class="btn" href="/admin/admins">Отмена</a>
+    </div>
+  </form>
+</section>
+{{end}}
+
+{{if .CanPromote}}
+<section class="card">
+  <h2>Добавить администратора</h2>
+  <form method="post" action="/admin/admins/promote" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="field">
+      <span>Ник пользователя</span>
+      <input type="text" name="nick" maxlength="100" required>
+    </label>
+    <div class="form-grid">
+      <label class="field">
+        <span>access</span>
+        <input type="number" name="access" value="{{.PromoteAccess}}" min="1" max="{{.MaxAccess}}" required>
+        <small>Уровень доступа нового администратора.</small>
+      </label>
+      <label class="field">
+        <span>edit</span>
+        <input type="number" name="edit" value="0" min="0" max="{{.MaxEdit}}" required>
+        <small>Потолок назначения и правки администраторов.</small>
+      </label>
+      <label class="field">
+        <span>suspend</span>
+        <input type="number" name="suspend" value="0" min="0" max="{{.MaxSuspend}}" required>
+        <small>Потолок блокировки администраторов.</small>
+      </label>
+      <label class="field">
+        <span>Комментарий</span>
+        <input type="text" name="note" maxlength="500">
+      </label>
+    </div>
+    <p class="muted small">Назначается только существующий пользователь. Уровень нового администратора должен быть ниже вашего.</p>
+    <button class="btn btn-primary" type="submit">Назначить</button>
+  </form>
+</section>
+{{end}}
+
+<section class="card">
+  <h2>Список администраторов</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Ник</th><th>Уровень</th><th>edit</th><th>suspend</th><th>Заблокирован</th>
+          <th>Комментарий</th><th>Назначен</th><th>Онлайн</th><th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Rows}}
+        <tr>
+          <td>{{.Nick}}{{if .IsOwner}} <span class="muted">(владелец)</span>{{end}}</td>
+          <td>{{.Level}}{{if .AdminBlocked}} <span class="muted">(не действует)</span>{{end}}</td>
+          <td>{{.EditLevel}}</td>
+          <td>{{.SuspendLevel}}</td>
+          <td>{{if .AdminBlocked}}да{{if .AdminBlockedBy}} ({{.AdminBlockedBy}}{{if .AdminBlockedAt}}, {{fmtdate .AdminBlockedAt}}{{end}}){{end}}{{else}}нет{{end}}</td>
+          <td>{{if .AdminNote}}{{.AdminNote}}{{else}}—{{end}}</td>
+          <td>{{if .AdminBy}}{{.AdminBy}}, {{fmtdate .AdminSince}}{{else}}—{{end}}</td>
+          <td>{{if .Online}}да{{else}}нет{{end}}</td>
+          <td>
+            {{if .CanEdit}}<a class="btn btn-small" href="{{.EditURL}}">Изменить</a>{{end}}
+            {{if .CanBlock}}
+            <form method="post" action="/admin/admins/{{.ID}}/block" class="inline-form">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button class="btn btn-small btn-danger" type="submit">Заблокировать</button>
+            </form>
+            {{end}}
+            {{if .CanUnblock}}
+            <form method="post" action="/admin/admins/{{.ID}}/unblock" class="inline-form">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button class="btn btn-small" type="submit">Разблокировать</button>
+            </form>
+            {{end}}
+            {{if and (not .CanEdit) (not .CanBlock) (not .CanUnblock)}}<span class="muted">—</span>{{end}}
+          </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="9" class="muted">Администраторов нет.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{if not .CanModify}}<p class="muted small">Редактирование администраторов доступно с правом admin_list.</p>{{end}}
+</section>
+{{end}}

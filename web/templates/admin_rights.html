@@ -1,0 +1,40 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<form method="post" action="/admin/rights" class="stack-form">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <section class="card">
+    <h1>Уровни прав</h1>
+    <p class="muted small">Порог доступа: 0 — право доступно всем, 1001 — недоступно никому. Раздел доступен только владельцу чата.</p>
+  </section>
+  {{range .Groups}}
+  <section class="card">
+    <h2>{{.Title}}</h2>
+    <div class="form-grid">
+      {{range .Fields}}
+      <label class="field">
+        <span>{{.Label}} <code class="small">{{.Key}}</code></span>
+        <input type="number" name="right_{{.Key}}" value="{{.Value}}" min="0" max="1001" required>
+      </label>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+  {{if .Extra}}
+  <section class="card">
+    <h2>Прочие ключи</h2>
+    <div class="form-grid">
+      {{range .Extra}}
+      <label class="field">
+        <span><code>{{.Key}}</code></span>
+        <input type="number" name="right_{{.Key}}" value="{{.Value}}" min="0" max="1001" required>
+      </label>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Сохранить уровни прав</button>
+    <a class="btn" href="/admin">Назад</a>
+  </div>
+</form>
+{{end}}

@@ -1,0 +1,58 @@
+{{define "layout"}}
+<!doctype html>
+<html lang="ru" data-theme="{{.Theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{.CSRF}}">
+<title>{{if ne .Title .SiteTitle}}{{.Title}} — {{end}}{{.SiteTitle}}</title>
+<link rel="icon" href="/static/orig/favicon.ico">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body data-page="{{.Page}}">
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="header-logo" href="/" aria-label="На главную"><img src="/static/orig/logo.gif" width="120" height="64" alt="PHP"></a>
+    <div class="header-title"><span class="titlelogo1">{{.BrandLeft}}</span><span class="titlelogo2">{{.BrandRight}}</span></div>
+    <div class="header-spacer"></div>
+  </div>
+</header>
+<div class="header-line"></div>
+{{if not .HideNav}}
+<div class="nav-strip">
+  <div class="container">
+    <nav class="site-nav" aria-label="Навигация">
+      <span class="nav-bracket">[</span>
+      {{if .User}}
+        <a href="/chat">В чат</a><span class="nav-sep">|</span>
+        <a href="/profile">Профиль</a><span class="nav-sep">|</span>
+        {{if ge .Access (index .Rights "admin")}}<a href="/admin">Админка</a><span class="nav-sep">|</span>{{end}}
+        <a href="/help">Справка</a><span class="nav-sep">|</span>
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button class="link-button" type="submit">Выход</button>
+        </form>
+      {{else}}
+        <a href="/">Вход</a><span class="nav-sep">|</span>
+        {{if .CanRegister}}<a href="/register">Регистрация</a><span class="nav-sep">|</span>{{end}}
+        <a href="/help">Справка</a>
+      {{end}}
+      <span class="nav-bracket">]</span>
+    </nav>
+  </div>
+</div>
+{{end}}
+<main class="container page">
+  {{if .FlashText}}<div class="flash flash-{{.FlashKind}}" role="status">{{.FlashText}}</div>{{end}}
+  {{if .Error}}<div class="flash flash-error" role="alert">{{.Error}}</div>{{end}}
+  {{template "content" .}}
+</main>
+<footer class="site-footer">
+  <div class="container">
+    Идея и дизайн: «Чат chat.php.spb.ru» © Дмитрий Бородин, 2001–2003<br>
+    Современная версия spchat
+  </div>
+</footer>
+</body>
+</html>
+{{end}}

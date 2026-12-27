@@ -203,9 +203,9 @@ type Settings struct {
 func Defaults() Settings {
 	return Settings{
 		Version:              1,
-		Title:                "spchat",
+		Title:                "CHAT.PHP.SPB.RU",
 		DefaultRoom:          "main",
-		DefaultTheme:         "light",
+		DefaultTheme:         "def",
 		HistorySize:          50,
 		MessageRetentionDays: 30,
 		PingIntervalSeconds:  15,
@@ -251,7 +251,7 @@ func Defaults() Settings {
 		AwayTimeMinutes:    15,
 		AwaySize:           50,
 		ShowTime:           1,
-		TimeType:           0,
+		TimeType:           2,
 		TimezoneOffsetSecs: 0,
 		Statuses:           defaultStatuses(),
 		TopicTimeMinutes:   90,
@@ -346,7 +346,7 @@ func defaultRights() map[string]int {
 		"addban": 300, "delban": 300, "unignore": 300, "userbase": 300,
 		"usergood": 300, "/op": 310,
 		"limitadm": 500, "antiban": 500, "ignore": 500,
-		"/htmltopic": 900, "admin_chat": 900, "admin_list": 900,
+		"delstat": 800, "/htmltopic": 900, "admin_chat": 900, "admin_list": 900,
 		"useredit": 900, "usersetup": 900, "userdelete": 900,
 		"usernewpass": 900, "/sop": 910,
 		"nf": 100, "nw": 100, "ns": 600, "nct": 0, "ncf": 50,
@@ -389,7 +389,7 @@ func (s *Settings) Normalize() {
 		s.DefaultRoom = "main"
 	}
 	if s.DefaultTheme == "" {
-		s.DefaultTheme = "light"
+		s.DefaultTheme = "def"
 	}
 	if s.TotalIgnore == nil {
 		s.TotalIgnore = []string{}
@@ -473,6 +473,11 @@ func (s *Settings) Normalize() {
 	}
 	if s.Rights == nil {
 		s.Rights = defaultRights()
+	}
+	for k, v := range defaultRights() {
+		if _, ok := s.Rights[k]; !ok {
+			s.Rights[k] = v
+		}
 	}
 	for k, v := range s.Rights {
 		if v < 0 {

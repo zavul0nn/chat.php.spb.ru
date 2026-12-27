@@ -16,3 +16,14 @@ cookie_name = "spchat_session"
 
 # Reverse proxies whose X-Forwarded-For / X-Real-IP headers are trusted.
 trusted_proxies = ["127.0.0.1/8", "::1/128"]
+
+# Nick of the chat owner. This account always has access level 1000 and cannot
+# be blocked or deleted by other admins. Register this nick first.
+owner_nick = ""
+
+# Optional SMTP settings for password recovery and service e-mails.
+# Leave empty to disable outgoing mail.
+smtp_addr = ""       # e.g. "smtp.example.com:587"
+smtp_user = ""
+smtp_password = ""
+smtp_from = ""       # e.g. "chat@example.com"

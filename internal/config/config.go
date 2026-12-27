@@ -24,6 +24,14 @@ type Config struct {
 	// TrustedProxies is a list of CIDR ranges whose X-Forwarded-For /
 	// X-Real-IP headers are trusted.
 	TrustedProxies []string `toml:"trusted_proxies"`
+	// OwnerNick is the nick of the chat owner (always access level 1000).
+	OwnerNick string `toml:"owner_nick"`
+
+	// Optional SMTP settings for password recovery e-mails.
+	SMTPAddr     string `toml:"smtp_addr"`
+	SMTPUser     string `toml:"smtp_user"`
+	SMTPPassword string `toml:"smtp_password"`
+	SMTPFrom     string `toml:"smtp_from"`
 }
 
 func Default() Config {
@@ -74,6 +82,7 @@ func (c Config) normalize() (Config, error) {
 	if strings.TrimSpace(c.CookieName) == "" {
 		c.CookieName = "spchat_session"
 	}
+	c.OwnerNick = strings.TrimSpace(c.OwnerNick)
 	for i := range c.TrustedProxies {
 		c.TrustedProxies[i] = strings.TrimSpace(c.TrustedProxies[i])
 	}

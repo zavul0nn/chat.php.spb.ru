@@ -1,0 +1,136 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Комнаты</h1>
+  <p class="muted small">Всего комнат: {{.RoomCount}}. Комната по умолчанию: <strong>{{.DefaultRoom}}</strong>. Удаление комнаты удаляет всю её историю сообщений без возможности восстановления.</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Имя</th><th>Название</th><th>Описание</th><th>Топик</th>
+          <th>Постоянная</th><th>Порядок</th><th>Онлайн</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Rooms}}
+        <tr>
+          <td>{{.Name}}{{if .IsDefault}} <span class="muted">(по умолчанию)</span>{{end}}{{if .Protected}}{{if not .IsDefault}} <span class="muted">(защищена)</span>{{end}}{{end}}</td>
+          <td>{{.Title}}</td>
+          <td>{{if .DescriptionPreview}}{{.DescriptionPreview}}{{else}}—{{end}}</td>
+          <td>{{if .TopicPreview}}{{.TopicPreview}}{{else}}—{{end}}</td>
+          <td>{{if .Persistent}}да{{else}}нет{{end}}</td>
+          <td>{{.SortOrder}}</td>
+          <td>{{.Online}}</td>
+          <td><a href="{{.EditURL}}">Редактировать</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="8" class="muted">Комнат нет.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Новая комната</h2>
+  <form method="post" action="/admin/rooms" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <p class="muted small">Имя комнаты: латиница, цифры, «_» и «-», до 32 символов; имя приводится к нижнему регистру. Комнату без онлайн-пользователей можно переименовать; при переименовании история сообщений перейдёт в новую комнату.</p>
+    <div class="form-grid">
+      <label class="field">
+        <span>Имя *</span>
+        <input type="text" name="name" maxlength="32" required placeholder="flirt">
+        <small>Например: main, flank, offtop.</small>
+      </label>
+      <label class="field">
+        <span>Название *</span>
+        <input type="text" name="title" maxlength="200" required>
+      </label>
+      <label class="field">
+        <span>Описание</span>
+        <textarea name="description" rows="3" maxlength="2000"></textarea>
+      </label>
+      <label class="field">
+        <span>Порядок</span>
+        <input type="number" name="sort_order" value="0" min="-1000000" max="1000000">
+        <small>Меньше — выше в списке комнат.</small>
+      </label>
+    </div>
+    <label class="check">
+      <input type="checkbox" name="persistent" value="1" checked>
+      <span>Постоянная (persistent)</span>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Создать комнату</button>
+    </div>
+  </form>
+</section>
+
+{{if .Edit}}
+<section class="card">
+  <h2>Редактирование комнаты: {{.Edit.Name}}</h2>
+  <p class="muted small">Название и описание видны в списке комнат. Порядок задаёт сортировку: меньше — выше.</p>
+  {{if .Edit.IsDefault}}<p class="muted">Комната выбрана по умолчанию: её нельзя переименовать или удалить.</p>{{end}}
+  {{if .Edit.OnlineNicks}}
+  <p class="muted small">Сейчас в комнате: {{range $i, $nick := .Edit.OnlineNicks}}{{if $i}}, {{end}}{{$nick}}{{end}}.</p>
+  {{end}}
+  <form method="post" action="{{.Edit.ActionURL}}" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="form-grid">
+      <label class="field">
+        <span>Название *</span>
+        <input type="text" name="title" value="{{.Edit.Title}}" maxlength="200" required>
+      </label>
+      <label class="field">
+        <span>Описание</span>
+        <textarea name="description" rows="3" maxlength="2000">{{.Edit.Description}}</textarea>
+      </label>
+      <label class="field">
+        <span>Порядок</span>
+        <input type="number" name="sort_order" value="{{.Edit.SortOrder}}" min="-1000000" max="1000000">
+      </label>
+    </div>
+    <label class="check">
+      <input type="checkbox" name="persistent" value="1"{{if .Edit.Persistent}} checked{{end}}>
+      <span>Постоянная (persistent)</span>
+    </label>
+    {{if .Edit.CanRename}}
+    <fieldset class="style-group">
+      <legend>Переименование</legend>
+      <div class="form-grid">
+        <label class="field">
+          <span>Новое имя</span>
+          <input type="text" name="new_name" maxlength="32" placeholder="оставьте пустым, чтобы не переименовывать">
+          <small>Латиница, цифры, «_» и «-», до 32 символов. История сообщений перейдёт в новую комнату.</small>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="rename_confirm" value="1">
+          <span>Подтверждаю переименование комнаты</span>
+        </label>
+      </div>
+    </fieldset>
+    {{else}}
+    <p class="muted small">Переименовать комнату нельзя: она защищена (комната по умолчанию или main) либо в ней есть онлайн-пользователи.</p>
+    {{end}}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Сохранить комнату</button>
+    </div>
+  </form>
+  {{if .Edit.CanDelete}}
+  <form method="post" action="{{.Edit.ActionURL}}/delete" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <p class="muted">Удаление необратимо: комната и вся её история сообщений будут удалены.</p>
+    <label class="check">
+      <input type="checkbox" name="confirm" value="1" required>
+      <span>Подтверждаю удаление комнаты {{.Edit.Name}}</span>
+    </label>
+    <div class="actions">
+      <button class="btn btn-danger" type="submit">Удалить комнату</button>
+    </div>
+  </form>
+  {{else}}
+  <p class="muted small">Удалить комнату нельзя: она защищена (комната по умолчанию или main) либо в ней есть онлайн-пользователи.</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}

@@ -1,0 +1,180 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Пользователь: {{.Target.Nick}}</h1>
+  <div class="actions">
+    <a class="btn" href="/admin/users">К списку</a>
+    {{if .CanBan}}<a class="btn btn-danger" href="{{.BanURL}}">Создать бан</a>{{end}}
+  </div>
+  {{if .TargetIsOwner}}<p class="muted">Владелец чата: его нельзя редактировать, удалять или банить.</p>{{end}}
+  {{if and (not .TargetIsOwner) (not .CanManage)}}<p class="muted small">Цель имеет уровень не ниже вашего — изменения недоступны.</p>{{end}}
+  <div class="table-wrap">
+    <table class="table">
+      <tbody>
+        <tr><td><strong>Ник</strong></td><td>{{.Target.Nick}}</td></tr>
+        <tr><td><strong>ID</strong></td><td>{{.Target.ID}}</td></tr>
+        <tr><td><strong>Уровень</strong></td><td>{{.TargetLevel}}{{if .TargetIsOwner}} (владелец){{end}}{{if .Target.AdminBlocked}} (заблокирован){{end}}</td></tr>
+        <tr><td><strong>access / edit / suspend</strong></td><td>{{.Target.Access}} / {{.Target.EditLevel}} / {{.Target.SuspendLevel}}</td></tr>
+        <tr><td><strong>good</strong></td><td>{{.Target.Good}}</td></tr>
+        <tr><td><strong>Онлайн</strong></td><td>{{if .Online}}да{{else}}нет{{end}}</td></tr>
+        {{if .ShowBase}}
+        <tr><td><strong>E-mail</strong></td><td>{{if .Target.Email}}{{.Target.Email}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>IP</strong></td><td>{{if .Target.LastIP}}{{.Target.LastIP}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Хост</strong></td><td>{{if .Target.LastHost}}{{.Target.LastHost}}{{else}}—{{end}}</td></tr>
+        {{end}}
+        <tr><td><strong>Создан</strong></td><td>{{fmtdate .Target.CreatedAt}}</td></tr>
+        <tr><td><strong>Последний вход</strong></td><td>{{fmtdate .Target.LastLoginAt}}</td></tr>
+        <tr><td><strong>Последняя активность</strong></td><td>{{fmtdate .Target.LastSeenAt}}</td></tr>
+        {{if or .Target.AdminNote .Target.AdminBlocked .Target.AdminBy}}
+        <tr><td><strong>Админ-заметки</strong></td><td>{{if .Target.AdminNote}}{{.Target.AdminNote}}{{else}}—{{end}}{{if .Target.AdminBy}} · назначен: {{.Target.AdminBy}}{{end}}{{if .Target.AdminBlocked}} · заблокирован{{if .Target.AdminBlockedBy}} ({{.Target.AdminBlockedBy}}){{end}}{{end}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{{if .ShowProfileForm}}
+<section class="card">
+  <h2>Анкета</h2>
+  <form method="post" action="/admin/users/{{.Target.ID}}/profile" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="form-grid">
+      <label class="field">
+        <span>Имя *</span>
+        <input type="text" name="name" value="{{.Profile.Name}}" maxlength="100" required>
+      </label>
+      {{if .ShowBase}}
+      <label class="field">
+        <span>E-mail *</span>
+        <input type="email" name="email" value="{{.Target.Email}}" maxlength="254" required>
+      </label>
+      {{end}}
+      <label class="field">
+        <span>Публичный e-mail</span>
+        <input type="email" name="public_email" value="{{.Profile.PublicEmail}}" maxlength="254">
+      </label>
+      <label class="field">
+        <span>Год рождения</span>
+        <input type="number" name="birth_year" value="{{if .Profile.BirthYear}}{{.Profile.BirthYear}}{{end}}" min="1930" max="{{.Year}}" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Пол</span>
+        <select name="sex">
+          <option value="0" {{if eq .Profile.Sex 0}}selected{{end}}>не показывать</option>
+          <option value="1" {{if eq .Profile.Sex 1}}selected{{end}}>мужской</option>
+          <option value="2" {{if eq .Profile.Sex 2}}selected{{end}}>женский</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Город / страна</span>
+        <input type="text" name="location" value="{{.Profile.Location}}" maxlength="100">
+      </label>
+      <label class="field">
+        <span>ICQ</span>
+        <input type="text" name="icq" value="{{.Profile.ICQ}}" maxlength="20" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Сайт</span>
+        <input type="url" name="url" value="{{.Profile.URL}}" maxlength="500">
+      </label>
+      <label class="field">
+        <span>Глаза</span>
+        <input type="text" name="eye" value="{{.Profile.Eye}}" maxlength="20">
+      </label>
+      <label class="field">
+        <span>Волосы</span>
+        <input type="text" name="hair" value="{{.Profile.Hair}}" maxlength="20">
+      </label>
+      <label class="field">
+        <span>Рост</span>
+        <input type="text" name="height" value="{{.Profile.Height}}" maxlength="20">
+      </label>
+    </div>
+    <label class="field">
+      <span>О себе</span>
+      <textarea name="about" rows="4" maxlength="4096">{{.Profile.About}}</textarea>
+    </label>
+    <label class="check">
+      <input type="checkbox" name="allow_recovery" value="1" {{if .Profile.AllowPasswordRecovery}}checked{{end}}>
+      <span>Разрешить восстановление пароля по e-mail</span>
+    </label>
+    <button class="btn btn-primary" type="submit">Сохранить анкету</button>
+  </form>
+</section>
+{{else}}
+<section class="card">
+  <h2>Анкета</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <tbody>
+        <tr><td><strong>Имя</strong></td><td>{{if .Profile.Name}}{{.Profile.Name}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Публичный e-mail</strong></td><td>{{if .Profile.PublicEmail}}{{.Profile.PublicEmail}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Год рождения</strong></td><td>{{if .Profile.BirthYear}}{{.Profile.BirthYear}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Пол</strong></td><td>{{if eq .Profile.Sex 1}}мужской{{else if eq .Profile.Sex 2}}женский{{else}}не указан{{end}}</td></tr>
+        <tr><td><strong>Город / страна</strong></td><td>{{if .Profile.Location}}{{.Profile.Location}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>ICQ</strong></td><td>{{if .Profile.ICQ}}{{.Profile.ICQ}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Сайт</strong></td><td>{{if .Profile.URL}}{{.Profile.URL}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Глаза</strong></td><td>{{if .Profile.Eye}}{{.Profile.Eye}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Волосы</strong></td><td>{{if .Profile.Hair}}{{.Profile.Hair}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>Рост</strong></td><td>{{if .Profile.Height}}{{.Profile.Height}}{{else}}—{{end}}</td></tr>
+        <tr><td><strong>О себе</strong></td><td class="message-text">{{if .Profile.About}}{{.Profile.About}}{{else}}—{{end}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
+{{if .CanEditGood}}
+<section class="card">
+  <h2>Статус good</h2>
+  <form method="post" action="/admin/users/{{.Target.ID}}/good" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="field">
+      <span>good</span>
+      <select name="good">
+        <option value="0" {{if eq .Target.Good 0}}selected{{end}}>0 — не модерирован</option>
+        <option value="1" {{if eq .Target.Good 1}}selected{{end}}>1 — одобрен</option>
+        <option value="2" {{if eq .Target.Good 2}}selected{{end}}>2 — не одобрен</option>
+        <option value="3" {{if eq .Target.Good 3}}selected{{end}}>3 — заблокирован</option>
+      </select>
+      <small>good=3 запрещает вход в чат (кроме администраторов).</small>
+    </label>
+    <button class="btn" type="submit">Сохранить статус</button>
+  </form>
+</section>
+{{end}}
+
+{{if .CanResetPassword}}
+<section class="card">
+  <h2>Сброс пароля</h2>
+  <form method="post" action="/admin/users/{{.Target.ID}}/password" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="field">
+      <span>Новый пароль</span>
+      <input type="password" name="new_password" minlength="{{.PasswordMin}}" maxlength="128" required autocomplete="new-password">
+    </label>
+    <label class="field">
+      <span>Повторите пароль</span>
+      <input type="password" name="new_password2" minlength="{{.PasswordMin}}" maxlength="128" required autocomplete="new-password">
+    </label>
+    <p class="muted small">Все сессии пользователя будут завершены. Старый пароль не требуется.</p>
+    <button class="btn" type="submit">Сменить пароль</button>
+  </form>
+</section>
+{{end}}
+
+{{if .CanDelete}}
+<section class="card danger-zone">
+  <h2>Удаление пользователя</h2>
+  <p class="muted">Аккаунт и его анкета будут удалены без возможности восстановления.</p>
+  <form method="post" action="/admin/users/{{.Target.ID}}/delete" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="check">
+      <input type="checkbox" name="confirm" value="1" required>
+      <span>Подтверждаю удаление пользователя {{.Target.Nick}}</span>
+    </label>
+    <button class="btn btn-danger" type="submit">Удалить пользователя</button>
+  </form>
+</section>
+{{end}}
+{{end}}

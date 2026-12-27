@@ -1,0 +1,83 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+{{if .CanAdd}}
+<section class="card">
+  <h2>Добавить бан</h2>
+  <form method="post" action="/admin/bans" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <p class="muted small">Маски: <code>*</code> — любая строка, <code>?</code> — один символ, <code>|</code> — перечисление. Пустое поле означает <code>*</code>.</p>
+    <div class="form-grid">
+      <label class="field">
+        <span>Ник</span>
+        <input type="text" name="nick" value="{{.FormNick}}" maxlength="500" placeholder="*">
+      </label>
+      <label class="field">
+        <span>Уровень доступа</span>
+        <input type="text" name="access" value="{{.FormAccess}}" maxlength="500" placeholder="*">
+      </label>
+      <label class="field">
+        <span>Хост / IP</span>
+        <input type="text" name="host" value="{{.FormHost}}" maxlength="1000" placeholder="*">
+      </label>
+      <label class="field">
+        <span>Причина</span>
+        <textarea name="reason" rows="2" maxlength="500">{{.FormReason}}</textarea>
+      </label>
+      <label class="field">
+        <span>Срок, минут</span>
+        <input type="number" name="minutes" value="0" min="0" max="{{.MinutesMax}}">
+        <small>0 — навсегда.</small>
+      </label>
+      <label class="field">
+        <span>banlevel</span>
+        <input type="number" name="banlevel" value="{{.DefaultBanLevel}}" min="0" max="{{.MaxBanLevel}}">
+        <small>По умолчанию — ваш уровень; выше {{.MaxBanLevel}} выставить нельзя.</small>
+      </label>
+    </div>
+    <label class="check">
+      <input type="checkbox" name="kick" value="1">
+      <span>Кикнуть из чата всех, кто попадает под маску</span>
+    </label>
+    <button class="btn btn-primary" type="submit">Забанить</button>
+  </form>
+</section>
+{{end}}
+
+<section class="card">
+  <h2>Список банов</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Ник</th><th>Доступ</th><th>Хост / IP</th><th>banlevel</th>
+          <th>Причина</th><th>Кто</th><th>Когда</th><th>До</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Bans}}
+        <tr>
+          <td>{{.Nick}}</td>
+          <td>{{.Access}}</td>
+          <td>{{.Host}}</td>
+          <td>{{.BanLevel}}</td>
+          <td>{{if .Reason}}{{.Reason}}{{else}}—{{end}}</td>
+          <td>{{if .CreatedBy}}{{.CreatedBy}}{{else}}—{{end}}</td>
+          <td>{{fmtdate .CreatedAt}}</td>
+          <td>{{if eq .ExpiresAt 0}}навсегда{{else}}{{fmtdate .ExpiresAt}}{{if .Expired}} <span class="muted">(истёк)</span>{{end}}{{end}}</td>
+          <td>
+            {{if .CanDelete}}
+            <form method="post" action="/admin/bans/{{.ID}}/delete" class="inline-form">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button class="btn btn-small btn-danger" type="submit">Снять</button>
+            </form>
+            {{else}}<span class="muted">—</span>{{end}}
+          </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="9" class="muted">Банлист пуст.</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}

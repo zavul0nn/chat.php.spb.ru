@@ -48,5 +48,5 @@ func SmileFile(gallery, file string) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	return "/smiles/" + gallery + "/" + file + "." + ext, true
+	return "/static/smiles/" + gallery + "/" + file + "." + ext, true
 }
