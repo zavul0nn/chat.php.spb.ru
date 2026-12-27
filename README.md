@@ -21,6 +21,9 @@ Verdana/Arial 10pt, таблицы и ссылки старого чата. Со
 По всем вопросам и пожеланиям пишите в Telegram:
 [@FederikoFellinni](https://t.me/FederikoFellinni).
 
+Исходники и обновления:
+[github.com/zavul0nn/chat.php.spb.ru](https://github.com/zavul0nn/chat.php.spb.ru).
+
 ## Скриншоты
 
 Вход:
@@ -86,7 +89,7 @@ Verdana/Arial 10pt, таблицы и ссылки старого чата. Со
 Linux / macOS:
 
 ```bash
-git clone <URL-репозитория> chat.php.spb
+git clone https://github.com/zavul0nn/chat.php.spb.ru.git chat.php.spb
 cd chat.php.spb
 cp config.example.toml config.toml
 # откройте config.toml и задайте owner_nick, listen и public_url
@@ -97,7 +100,7 @@ GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o chat.php.
 Windows (PowerShell):
 
 ```powershell
-git clone <URL-репозитория> chat.php.spb
+git clone https://github.com/zavul0nn/chat.php.spb.ru.git chat.php.spb
 cd chat.php.spb
 Copy-Item config.example.toml config.toml
 # откройте config.toml и задайте owner_nick, listen и public_url
@@ -106,8 +109,8 @@ go build -o chat.php.spb.exe ./cmd/chat.php.spb
 .\chat.php.spb.exe -config config.toml
 ```
 
-Замените `<URL-репозитория>` на адрес вашего репозитория. Если сервер запущен
-без `-config`, используются значения по умолчанию: `listen = "127.0.0.1:8080"`,
+Если сервер запущен без `-config`, используются значения по умолчанию:
+`listen = "127.0.0.1:8080"`,
 база — `data/chat.php.spb.db`, но владелец не будет назначен.
 
 После запуска откройте <http://127.0.0.1:8080>. Проверка сервиса:
