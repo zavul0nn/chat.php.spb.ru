@@ -162,7 +162,9 @@ func (h *Hub) ServeConn(reqCtx context.Context, conn *websocket.Conn, sess *stor
 		good = user.Good
 		profile = domain.LoadProfile(user.ProfileJSON)
 		us = domain.LoadUserSettings(user.SettingsJSON, cfg)
-		domain.SanitizeUserSettings(&us, access, cfg)
+		// Rights are enforced when settings are saved; on load keep values an
+		// administrator may have set via usersetup even above the user's level.
+		domain.SanitizeUserSettings(&us, 1000, cfg)
 		if list, err := h.st.ListIgnores(reqCtx, user.ID); err == nil {
 			for _, it := range list {
 				ignores[strings.ToLower(it.TargetNick)] = true

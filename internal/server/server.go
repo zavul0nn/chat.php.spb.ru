@@ -68,6 +68,8 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write([]byte("ok\n"))
 	})
+	// Legacy public text API for bots and widgets.
+	root.HandleFunc("GET /pub.php", s.handleLegacyPub)
 
 	staticFS, err := fs.Sub(webui.FS, "static")
 	if err == nil {

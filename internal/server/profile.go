@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"spchat/internal/auth"
 	"spchat/internal/domain"
@@ -20,10 +19,9 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cfg := s.set.Get()
-	access := s.userAccess(user)
 	profile := domain.LoadProfile(user.ProfileJSON)
 	us := domain.LoadUserSettings(user.SettingsJSON, cfg)
-	domain.SanitizeUserSettings(&us, access, cfg)
+	domain.SanitizeUserSettings(&us, 1000, cfg)
 	ignores, err := s.st.ListIgnores(r.Context(), user.ID)
 	if err != nil {
 		s.log.Warn("list ignores", "err", err)
@@ -178,37 +176,7 @@ func (s *Server) handleProfileSettingsPost(w http.ResponseWriter, r *http.Reques
 	cfg := s.set.Get()
 	access := s.userAccess(user)
 	us := domain.LoadUserSettings(user.SettingsJSON, cfg)
-	_ = r.ParseForm()
-	theme := strings.TrimSpace(r.PostFormValue("theme"))
-	if listHas(domain.AllowedThemes, theme) {
-		us.Theme = theme
-	}
-	us.NickStyle = parseStyleForm(r, "nick", us.NickStyle)
-	us.TextStyle = parseStyleForm(r, "text", us.TextStyle)
-	us.HighlightOwn = r.PostFormValue("highlight_own") != ""
-	us.HighlightMention = r.PostFormValue("highlight_mention") != ""
-	us.IgnoreNicks = r.PostFormValue("ignore_nicks") != ""
-	us.IgnoreTexts = r.PostFormValue("ignore_texts") != ""
-	us.IgnoreFonts = r.PostFormValue("ignore_fonts") != ""
-	us.EventsEnabled = r.PostFormValue("events_enabled") != ""
-	if n, err := parseIntForm(r.PostFormValue("transliterate_mode")); err == nil && n >= 0 && n <= 2 {
-		us.TransliterateMode = n
-	}
-	if n, err := parseIntForm(r.PostFormValue("time_show")); err == nil && n >= -1 && n <= 2 {
-		us.TimeShow = n
-	}
-	us.InfoMessage = strings.TrimSpace(r.PostFormValue("info_message"))
-	if utf8.RuneCountInString(us.InfoMessage) > 200 {
-		us.InfoMessage = string([]rune(us.InfoMessage)[:200])
-	}
-	us.MyStatus = strings.TrimSpace(r.PostFormValue("my_status"))
-	if utf8.RuneCountInString(us.MyStatus) > 200 {
-		us.MyStatus = string([]rune(us.MyStatus)[:200])
-	}
-	if r.PostFormValue("my_status") == "" {
-		us.MyStatus = ""
-	}
-	us.Theme = domain.NormalizeTheme(us.Theme, cfg.DefaultTheme)
+	applyUserSettingsForm(r, &us, cfg)
 	domain.SanitizeUserSettings(&us, access, cfg)
 	if err := s.st.UpdateUserSettingsJSON(r.Context(), user.ID, us.JSON()); err != nil {
 		s.log.Error("save user settings", "err", err)

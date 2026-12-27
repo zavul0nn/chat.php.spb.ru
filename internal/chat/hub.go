@@ -801,7 +801,7 @@ func (h *Hub) RefreshUser(ctx context.Context, userID int64) {
 		p.Profile = domain.LoadProfile(user.ProfileJSON)
 		p.Sex = p.Profile.Sex
 		p.Settings = domain.LoadUserSettings(user.SettingsJSON, cfg)
-		domain.SanitizeUserSettings(&p.Settings, access, cfg)
+		domain.SanitizeUserSettings(&p.Settings, 1000, cfg)
 		if p.Settings.StatusIndex < 0 || p.Settings.StatusIndex >= len(cfg.Statuses) {
 			p.Settings.StatusIndex = 0
 		}

@@ -133,6 +133,7 @@ func (s *Server) handleAdminUserGet(w http.ResponseWriter, r *http.Request) {
 		"Profile":          domain.LoadProfile(target.ProfileJSON),
 		"CanManage":        canManage,
 		"ShowProfileForm":  canManage && hasRight("useredit"),
+		"CanSettings":      canManage && hasRight("usersetup") && hasRight("useredit"),
 		"CanEditGood":      canManage && hasRight("usergood"),
 		"CanResetPassword": canManage && hasRight("usernewpass"),
 		"CanDelete":        canManage && hasRight("userdelete"),

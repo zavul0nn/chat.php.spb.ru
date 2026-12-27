@@ -17,7 +17,7 @@ func TestAdminTemplatesParse(t *testing.T) {
 	}
 	for _, name := range []string{
 		"admin", "admin_users", "admin_user", "admin_bans",
-		"admin_admins", "admin_rights", "admin_log",
+		"admin_admins", "admin_rights", "admin_log", "admin_user_settings",
 	} {
 		tmpl, ok := templates[name]
 		if !ok {
@@ -173,9 +173,19 @@ func TestAdminTemplatesRender(t *testing.T) {
 			},
 			"TargetLevel": 0, "TargetIsOwner": false, "Online": true,
 			"ShowBase": true, "Profile": profile, "CanManage": true,
-			"ShowProfileForm": true, "CanEditGood": true, "CanResetPassword": true,
+			"ShowProfileForm": true, "CanSettings": true, "CanEditGood": true, "CanResetPassword": true,
 			"CanDelete": true, "CanBan": true, "BanURL": "/admin/bans?nick=mod",
 			"PasswordMin": 8,
+		},
+		"admin_user_settings": {
+			"Target":    &store.User{ID: 2, Nick: "mod"},
+			"UserURL":   "/admin/users/2",
+			"Settings":  domain.DefaultUserSettings(&cfg),
+			"EventRows": buildProfileEventRows(domain.DefaultUserSettings(&cfg), &cfg),
+			"Ignores":   []store.Ignore{{OwnerID: 2, TargetNick: "bad", CreatedAt: 1700000000}},
+			"Statuses":  cfg.Statuses, "Themes": domain.AllowedThemes,
+			"Fonts": domain.AllowedFonts, "Colors": domain.AllowedColors,
+			"NickBGs": domain.AllowedNickBackgrounds, "TextBGs": domain.AllowedTextBackgrounds,
 		},
 		"admin_bans": {
 			"Bans": []adminBanRow{

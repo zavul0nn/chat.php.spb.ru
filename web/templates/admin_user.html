@@ -4,6 +4,7 @@
   <h1>Пользователь: {{.Target.Nick}}</h1>
   <div class="actions">
     <a class="btn" href="/admin/users">К списку</a>
+    {{if .CanSettings}}<a class="btn" href="/admin/users/{{.Target.ID}}/settings">Персональные настройки</a>{{end}}
     {{if .CanBan}}<a class="btn btn-danger" href="{{.BanURL}}">Создать бан</a>{{end}}
   </div>
   {{if .TargetIsOwner}}<p class="muted">Владелец чата: его нельзя редактировать, удалять или банить.</p>{{end}}

@@ -15,6 +15,7 @@ var contentPages = []string{
 	"people", "user", "my_messages",
 	"admin", "admin_users", "admin_user", "admin_bans", "admin_admins",
 	"admin_rights", "admin_settings", "admin_stats", "admin_log", "admin_rooms",
+	"admin_user_settings",
 }
 
 func loadTemplates() (map[string]*template.Template, error) {

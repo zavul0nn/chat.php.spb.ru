@@ -139,15 +139,8 @@ func parseEventOverride(r *http.Request, key string) (domain.EventOverride, erro
 	return ov, nil
 }
 
-func (s *Server) handleProfileEventsPost(w http.ResponseWriter, r *http.Request) {
-	user := currentUser(r)
-	if user == nil {
-		s.redirectWithFlash(w, r, "/", "error", "Войдите.")
-		return
-	}
+func applyUserEventsForm(r *http.Request, us *domain.UserSettings) error {
 	_ = r.ParseForm()
-	cfg := s.set.Get()
-	us := domain.LoadUserSettings(user.SettingsJSON, cfg)
 	events := us.Events
 	if events == nil {
 		events = map[string]domain.EventOverride{}
@@ -155,9 +148,7 @@ func (s *Server) handleProfileEventsPost(w http.ResponseWriter, r *http.Request)
 	for _, def := range profileEventDefs {
 		ov, err := parseEventOverride(r, def.Key)
 		if err != nil {
-			s.redirectWithFlash(w, r, "/profile#events", "error",
-				"Событие «"+def.Label+"»: "+err.Error()+".")
-			return
+			return fmt.Errorf("событие «%s»: %s", def.Label, err.Error())
 		}
 		if ov.Notify == nil && ov.Sound == nil && ov.Save == nil && ov.CooldownSeconds == nil {
 			delete(events, def.Key)
@@ -169,6 +160,21 @@ func (s *Server) handleProfileEventsPost(w http.ResponseWriter, r *http.Request)
 		us.Events = nil
 	} else {
 		us.Events = events
+	}
+	return nil
+}
+
+func (s *Server) handleProfileEventsPost(w http.ResponseWriter, r *http.Request) {
+	user := currentUser(r)
+	if user == nil {
+		s.redirectWithFlash(w, r, "/", "error", "Войдите.")
+		return
+	}
+	cfg := s.set.Get()
+	us := domain.LoadUserSettings(user.SettingsJSON, cfg)
+	if err := applyUserEventsForm(r, &us); err != nil {
+		s.redirectWithFlash(w, r, "/profile#events", "error", err.Error()+".")
+		return
 	}
 	domain.SanitizeUserSettings(&us, s.userAccess(user), cfg)
 	if err := s.st.UpdateUserSettingsJSON(r.Context(), user.ID, us.JSON()); err != nil {

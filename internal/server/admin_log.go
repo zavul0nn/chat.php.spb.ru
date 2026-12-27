@@ -17,6 +17,7 @@ var adminActionLabels = map[string]string{
 	"addban":        "Добавление бана",
 	"delban":        "Снятие бана",
 	"useredit":      "Редактирование анкеты",
+	"usersetup":     "Изменение персональных настроек",
 	"usergood":      "Изменение статуса good",
 	"usernewpass":   "Смена пароля",
 	"userdelete":    "Удаление пользователя",

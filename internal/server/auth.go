@@ -488,6 +488,12 @@ func (s *Server) handleRegisterPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now()
+	if err := s.st.UpdateUserLastLogin(r.Context(), id, now.Unix()); err != nil {
+		s.log.Warn("update registration login", "err", err)
+	}
+	if err := s.st.UpdateUserLastIPHost(r.Context(), id, s.clientIP(r), ""); err != nil {
+		s.log.Warn("update registration ip", "err", err)
+	}
 	_, err = s.rotateSession(w, r, func(sess *store.Session) {
 		sess.Auth = true
 		sess.UserID = &id

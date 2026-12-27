@@ -38,6 +38,11 @@ func (s *Server) registerAdminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /admin/users/{id}/good", s.handleAdminUserGoodPost)
 	mux.HandleFunc("POST /admin/users/{id}/password", s.handleAdminUserPasswordPost)
 	mux.HandleFunc("POST /admin/users/{id}/delete", s.handleAdminUserDeletePost)
+	mux.HandleFunc("GET /admin/users/{id}/settings", s.handleAdminUserSettingsGet)
+	mux.HandleFunc("POST /admin/users/{id}/settings", s.handleAdminUserSettingsPost)
+	mux.HandleFunc("POST /admin/users/{id}/settings/events", s.handleAdminUserEventsPost)
+	mux.HandleFunc("POST /admin/users/{id}/settings/ignores/add", s.handleAdminUserIgnoreAddPost)
+	mux.HandleFunc("POST /admin/users/{id}/settings/ignores/remove", s.handleAdminUserIgnoreRemovePost)
 
 	mux.HandleFunc("GET /admin/bans", s.handleAdminBansGet)
 	mux.HandleFunc("POST /admin/bans", s.handleAdminBanAddPost)

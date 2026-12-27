@@ -1,0 +1,174 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Персональные настройки: {{.Target.Nick}}</h1>
+  <div class="actions">
+    <a class="btn" href="{{.UserURL}}">К пользователю</a>
+    <a class="btn" href="/admin/users">К списку</a>
+  </div>
+  <p class="muted small">Изменения применяются сразу и действуют на пользователя, даже если его уровень прав ниже вашего. Поля, недоступные на вашем уровне прав, будут сброшены при сохранении.</p>
+</section>
+
+<section class="card">
+  <h2>Оформление и настройки</h2>
+  <form method="post" action="/admin/users/{{.Target.ID}}/settings" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="field">
+      <span>Тема</span>
+      <select name="theme">
+        {{range .Themes}}<option value="{{.}}" {{if eq . $.Settings.Theme}}selected{{end}}>{{.}}</option>{{end}}
+      </select>
+    </label>
+    <fieldset class="style-group">
+      <legend>Стиль ника</legend>
+      <div class="form-grid">
+        <label class="field"><span>Шрифт</span>
+          <select name="nick_font">{{range .Fonts}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Font}}selected{{end}}>{{.}}</option>{{end}}</select>
+        </label>
+        <label class="field"><span>Размер, px</span>
+          <input type="number" name="nick_size" min="8" max="60" value="{{.Settings.NickStyle.Size}}">
+        </label>
+        <label class="check"><input type="checkbox" name="nick_bold" {{if .Settings.NickStyle.Bold}}checked{{end}}><span>Жирный</span></label>
+        <label class="field"><span>Цвет</span>
+          <select name="nick_color"><option value="">по умолчанию</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Color}}selected{{end}}>{{.}}</option>{{end}}</select>
+        </label>
+        <label class="field"><span>Фон</span>
+          <select name="nick_bg"><option value="">по умолчанию</option>{{range .NickBGs}}{{if .}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Background}}selected{{end}}>{{.}}</option>{{end}}{{end}}</select>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset class="style-group">
+      <legend>Стиль текста сообщений</legend>
+      <div class="form-grid">
+        <label class="field"><span>Шрифт</span>
+          <select name="text_font">{{range .Fonts}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Font}}selected{{end}}>{{.}}</option>{{end}}</select>
+        </label>
+        <label class="field"><span>Размер, px</span>
+          <input type="number" name="text_size" min="8" max="60" value="{{.Settings.TextStyle.Size}}">
+        </label>
+        <label class="check"><input type="checkbox" name="text_bold" {{if .Settings.TextStyle.Bold}}checked{{end}}><span>Жирный</span></label>
+        <label class="field"><span>Цвет</span>
+          <select name="text_color"><option value="">по умолчанию</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Color}}selected{{end}}>{{.}}</option>{{end}}</select>
+        </label>
+        <label class="field"><span>Фон</span>
+          <select name="text_bg"><option value="">по умолчанию</option>{{range .TextBGs}}{{if .}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Background}}selected{{end}}>{{.}}</option>{{end}}{{end}}</select>
+        </label>
+      </div>
+    </fieldset>
+    <div class="form-grid">
+      <label class="check"><input type="checkbox" name="highlight_own" {{if .Settings.HighlightOwn}}checked{{end}}><span>Выделять свои сообщения</span></label>
+      <label class="check"><input type="checkbox" name="highlight_mention" {{if .Settings.HighlightMention}}checked{{end}}><span>Выделять обращения к пользователю</span></label>
+      <label class="check"><input type="checkbox" name="ignore_nicks" {{if .Settings.IgnoreNicks}}checked{{end}}><span>Не показывать чужие цвета ников</span></label>
+      <label class="check"><input type="checkbox" name="ignore_texts" {{if .Settings.IgnoreTexts}}checked{{end}}><span>Не показывать чужие цвета текста</span></label>
+      <label class="check"><input type="checkbox" name="ignore_fonts" {{if .Settings.IgnoreFonts}}checked{{end}}><span>Не показывать чужие шрифты</span></label>
+      <label class="check"><input type="checkbox" name="events_enabled" {{if .Settings.EventsEnabled}}checked{{end}}><span>Уведомления и звуковые события</span></label>
+    </div>
+    <div class="form-grid">
+      <label class="field"><span>Стандартный статус</span>
+        <select name="status_index">
+          {{range $i, $st := .Statuses}}<option value="{{$i}}" {{if eq $i $.Settings.StatusIndex}}selected{{end}}>{{$st}}</option>{{end}}
+        </select>
+      </label>
+      <label class="field"><span>Личный статус</span>
+        <input type="text" name="my_status" value="{{.Settings.MyStatus}}" maxlength="200">
+      </label>
+    </div>
+    <div class="form-grid">
+      <label class="field"><span>Транслит</span>
+        <select name="transliterate_mode">
+          <option value="0" {{if eq .Settings.TransliterateMode 0}}selected{{end}}>как настроено в чате</option>
+          <option value="1" {{if eq .Settings.TransliterateMode 1}}selected{{end}}>включён</option>
+          <option value="2" {{if eq .Settings.TransliterateMode 2}}selected{{end}}>выключен</option>
+        </select>
+      </label>
+      <label class="field"><span>Показывать время</span>
+        <select name="time_show">
+          <option value="-1" {{if lt .Settings.TimeShow 0}}selected{{end}}>как настроено в чате</option>
+          <option value="0" {{if eq .Settings.TimeShow 0}}selected{{end}}>не показывать</option>
+          <option value="1" {{if eq .Settings.TimeShow 1}}selected{{end}}>часы:минуты</option>
+          <option value="2" {{if eq .Settings.TimeShow 2}}selected{{end}}>часы:минуты:секунды</option>
+        </select>
+      </label>
+    </div>
+    <label class="field">
+      <span>Приветствие при входе</span>
+      <input type="text" name="info_message" value="{{.Settings.InfoMessage}}" maxlength="200">
+    </label>
+    <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+  </form>
+</section>
+
+<section class="card" id="events">
+  <h2>События и уведомления</h2>
+  <p class="muted small">Матрица событий пользователя. Значение «по умолчанию» означает наследование общих значений из настроек чата.</p>
+  <form method="post" action="/admin/users/{{.Target.ID}}/settings/events" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="table-wrap">
+      <table class="table event-table">
+        <thead>
+          <tr><th>Событие</th><th>Уведомлять</th><th>Звук</th><th>В историю</th><th>Пауза, с</th></tr>
+        </thead>
+        <tbody>
+          {{range .EventRows}}
+          <tr>
+            <td>
+              <b>{{.Label}}</b><br>
+              <span class="muted small">{{.Description}}<br>По умолчанию: {{.DefaultSummary}}.</span>
+            </td>
+            <td>
+              <select name="event_{{.Key}}_notify" aria-label="Уведомлять: {{.Label}}">
+                <option value="" {{if eq .Notify ""}}selected{{end}}>по умолчанию</option>
+                <option value="1" {{if eq .Notify "1"}}selected{{end}}>включить</option>
+                <option value="0" {{if eq .Notify "0"}}selected{{end}}>выключить</option>
+              </select>
+            </td>
+            <td>
+              <select name="event_{{.Key}}_sound" aria-label="Звук: {{.Label}}">
+                <option value="" {{if eq .Sound ""}}selected{{end}}>по умолчанию</option>
+                <option value="1" {{if eq .Sound "1"}}selected{{end}}>включить</option>
+                <option value="0" {{if eq .Sound "0"}}selected{{end}}>выключить</option>
+              </select>
+            </td>
+            <td>
+              <select name="event_{{.Key}}_save" aria-label="В историю: {{.Label}}">
+                <option value="" {{if eq .Save ""}}selected{{end}}>по умолчанию</option>
+                <option value="1" {{if eq .Save "1"}}selected{{end}}>включить</option>
+                <option value="0" {{if eq .Save "0"}}selected{{end}}>выключить</option>
+              </select>
+            </td>
+            <td>
+              <input type="number" name="event_{{.Key}}_cooldown" value="{{.Cooldown}}" min="0" max="86400" placeholder="{{.DefaultCooldown}}" aria-label="Пауза в секундах: {{.Label}}">
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    <button class="btn" type="submit">Сохранить события</button>
+  </form>
+</section>
+
+<section class="card" id="ignores">
+  <h2>Игнор-лист</h2>
+  {{if .Ignores}}
+    <ul class="ignore-list">
+      {{range .Ignores}}
+      <li>{{.TargetNick}}
+        <form method="post" action="/admin/users/{{$.Target.ID}}/settings/ignores/remove" class="inline-form">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="nick" value="{{.TargetNick}}">
+          <button class="btn btn-small" type="submit">снять</button>
+        </form>
+      </li>
+      {{end}}
+    </ul>
+  {{else}}
+    <p class="muted">Список пуст.</p>
+  {{end}}
+  <form method="post" action="/admin/users/{{.Target.ID}}/settings/ignores/add" class="inline-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="text" name="nick" maxlength="100" placeholder="ник для игнора">
+    <button class="btn btn-small" type="submit">Добавить игнор</button>
+  </form>
+</section>
+{{end}}
