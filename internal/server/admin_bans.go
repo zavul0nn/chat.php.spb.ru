@@ -11,8 +11,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"spchat/internal/moderation"
-	"spchat/internal/store"
+	"chat.php.spb/internal/moderation"
+	"chat.php.spb/internal/store"
 )
 
 const (

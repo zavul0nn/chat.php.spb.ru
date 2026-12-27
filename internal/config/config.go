@@ -37,9 +37,9 @@ type Config struct {
 func Default() Config {
 	return Config{
 		Listen:         "127.0.0.1:8080",
-		Database:       "data/spchat.db",
+		Database:       "data/chat.php.spb.db",
 		PublicURL:      "http://127.0.0.1:8080",
-		CookieName:     "spchat_session",
+		CookieName:     "chatphpspb_session",
 		TrustedProxies: []string{},
 	}
 }
@@ -73,14 +73,14 @@ func (c Config) normalize() (Config, error) {
 		return c, fmt.Errorf("invalid listen address %q: %w", c.Listen, err)
 	}
 	if strings.TrimSpace(c.Database) == "" {
-		c.Database = "data/spchat.db"
+		c.Database = "data/chat.php.spb.db"
 	}
 	if strings.TrimSpace(c.PublicURL) == "" {
 		c.PublicURL = "http://127.0.0.1:8080"
 	}
 	c.PublicURL = strings.TrimRight(strings.TrimSpace(c.PublicURL), "/")
 	if strings.TrimSpace(c.CookieName) == "" {
-		c.CookieName = "spchat_session"
+		c.CookieName = "chatphpspb_session"
 	}
 	c.OwnerNick = strings.TrimSpace(c.OwnerNick)
 	for i := range c.TrustedProxies {

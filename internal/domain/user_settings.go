@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"spchat/internal/settings"
+	"chat.php.spb/internal/settings"
 )
 
 // Style describes the legacy nickcss / text-style fields in a safe structured

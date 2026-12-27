@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"spchat/internal/domain"
-	"spchat/internal/store"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/store"
 )
 
 const peoplePageSize = 30

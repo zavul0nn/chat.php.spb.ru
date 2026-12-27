@@ -1,6 +1,6 @@
 # binaries / build output
-/spchat
-/spchat.exe
+/chat.php.spb
+/chat.php.spb.exe
 /bin/
 /dist/
 *.exe

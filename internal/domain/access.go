@@ -1,6 +1,6 @@
 package domain
 
-import "spchat/internal/settings"
+import "chat.php.spb/internal/settings"
 
 // CanUseByMode implements the old join/talk/view mode checks. Admins (access
 // above zero) bypass the good-moderation restrictions, as in the legacy chat.

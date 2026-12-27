@@ -1,8 +1,8 @@
-# /etc/nginx/sites-available/spchat
+# /etc/nginx/sites-available/chat.php.spb
 #
 # Replace chat.example.com with your domain, issue a certificate (for example
 # with certbot --nginx), then set public_url = "https://chat.example.com" in
-# /etc/spchat/config.toml.
+# /etc/chat.php.spb/config.toml.
 
 server {
     listen 80;
@@ -19,8 +19,8 @@ server {
     ssl_certificate     /etc/letsencrypt/live/chat.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/chat.example.com/privkey.pem;
 
-    access_log /var/log/nginx/spchat.access.log;
-    error_log  /var/log/nginx/spchat.error.log;
+    access_log /var/log/nginx/chat.php.spb.access.log;
+    error_log  /var/log/nginx/chat.php.spb.error.log;
 
     client_max_body_size 1m;
 

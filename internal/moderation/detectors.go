@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode"
 
-	"spchat/internal/settings"
+	"chat.php.spb/internal/settings"
 )
 
 const detectorHistoryLimit = 50

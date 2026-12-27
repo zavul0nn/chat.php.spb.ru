@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"spchat/internal/domain"
-	"spchat/internal/store"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/store"
 )
 
-const flashCookieName = "spchat_flash"
+const flashCookieName = "chat.php.spb_flash"
 
 func (s *Server) withUser(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

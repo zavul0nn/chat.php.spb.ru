@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 func (s *Server) requireAuth(w http.ResponseWriter, r *http.Request) (*store.User, bool) {

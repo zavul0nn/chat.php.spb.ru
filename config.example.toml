@@ -1,4 +1,4 @@
-# spchat bootstrap configuration.
+# chat.php.spb bootstrap configuration.
 # Admin-editable chat settings live in the database, not here.
 
 # Address the HTTP server listens on. Put it behind nginx or another reverse
@@ -6,13 +6,13 @@
 listen = "127.0.0.1:8080"
 
 # SQLite database file. Its directory is created automatically.
-database = "data/spchat.db"
+database = "data/chat.php.spb.db"
 
 # External URL of the chat. Used for cookie security and Origin checks.
 public_url = "http://127.0.0.1:8080"
 
 # Session cookie name.
-cookie_name = "spchat_session"
+cookie_name = "chatphpspb_session"
 
 # Reverse proxies whose X-Forwarded-For / X-Real-IP headers are trusted.
 trusted_proxies = ["127.0.0.1/8", "::1/128"]

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 func TestDefaultsValid(t *testing.T) {

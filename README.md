@@ -1,4 +1,4 @@
-# spchat
+# chat.php.spb
 
 **chat.php.spb.ru** — тот самый чат Дмитрия Бородина, переписанный на современный
 стек: Go + WebSocket + SQLite. Один процесс, один бинарник, без CGO и без
@@ -86,29 +86,29 @@ Verdana/Arial 10pt, таблицы и ссылки старого чата. Со
 Linux / macOS:
 
 ```bash
-git clone <URL-репозитория> spchat
-cd spchat
+git clone <URL-репозитория> chat.php.spb
+cd chat.php.spb
 cp config.example.toml config.toml
 # откройте config.toml и задайте owner_nick, listen и public_url
-GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o spchat ./cmd/spchat
-./spchat -config config.toml
+GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o chat.php.spb ./cmd/chat.php.spb
+./chat.php.spb -config config.toml
 ```
 
 Windows (PowerShell):
 
 ```powershell
-git clone <URL-репозитория> spchat
-cd spchat
+git clone <URL-репозитория> chat.php.spb
+cd chat.php.spb
 Copy-Item config.example.toml config.toml
 # откройте config.toml и задайте owner_nick, listen и public_url
 $env:GOTOOLCHAIN = "local"
-go build -o spchat.exe ./cmd/spchat
-.\spchat.exe -config config.toml
+go build -o chat.php.spb.exe ./cmd/chat.php.spb
+.\chat.php.spb.exe -config config.toml
 ```
 
 Замените `<URL-репозитория>` на адрес вашего репозитория. Если сервер запущен
 без `-config`, используются значения по умолчанию: `listen = "127.0.0.1:8080"`,
-база — `data/spchat.db`, но владелец не будет назначен.
+база — `data/chat.php.spb.db`, но владелец не будет назначен.
 
 После запуска откройте <http://127.0.0.1:8080>. Проверка сервиса:
 
@@ -126,7 +126,7 @@ curl -fsS http://127.0.0.1:8080/healthz
 Соберите образ:
 
 ```bash
-docker build -t spchat .
+docker build -t chat.php.spb .
 ```
 
 Для контейнера нужен отдельный конфиг: внутри контейнера сервер должен слушать
@@ -135,7 +135,7 @@ docker build -t spchat .
 
 ```toml
 listen = "0.0.0.0:8080"
-database = "/data/spchat.db"
+database = "/data/chat.php.spb.db"
 public_url = "https://chat.example.com"
 owner_nick = "ВашНик"
 ```
@@ -143,17 +143,17 @@ owner_nick = "ВашНик"
 Запуск (порт опубликован только на loopback — снаружи его закрывает nginx):
 
 ```bash
-docker run -d --name spchat --restart unless-stopped \
+docker run -d --name chat.php.spb --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \
-  -v "$PWD/config.docker.toml:/etc/spchat/config.toml:ro" \
-  -v spchat-data:/data \
-  spchat
+  -v "$PWD/config.docker.toml:/etc/chat.php.spb/config.toml:ro" \
+  -v chat.php.spb-data:/data \
+  chat.php.spb
 ```
 
 Проверьте логи и healthcheck:
 
 ```bash
-docker logs -f spchat
+docker logs -f chat.php.spb
 curl -fsS http://127.0.0.1:8080/healthz
 ```
 
@@ -168,35 +168,39 @@ curl -fsS http://127.0.0.1:8080/healthz
 1. Соберите статический бинарник (можно на своей машине и скопировать на VPS):
 
    ```bash
-   GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o spchat ./cmd/spchat
+   GOTOOLCHAIN=local CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o chat.php.spb ./cmd/chat.php.spb
    ```
 
 2. На сервере создайте пользователя и каталоги:
 
    ```bash
-   sudo useradd --system --home-dir /var/lib/spchat --shell /usr/sbin/nologin spchat
-   sudo mkdir -p /opt/spchat /etc/spchat /var/lib/spchat
-   sudo chown -R spchat:spchat /var/lib/spchat
-   sudo chmod 750 /var/lib/spchat
+   sudo useradd --system --home-dir /var/lib/chat.php.spb --shell /usr/sbin/nologin chatphpspb
+   sudo mkdir -p /opt/chat.php.spb /etc/chat.php.spb /var/lib/chat.php.spb
+   sudo chown -R chatphpspb:chatphpspb /var/lib/chat.php.spb
+   sudo chmod 750 /var/lib/chat.php.spb
    ```
+
+   Пользователь ОС называется `chatphpspb` (без точек) — это техническое имя,
+   чтобы systemd и Docker корректно его принимали. Каталоги, сервис, бинарник и
+   отображаемое название — `chat.php.spb`.
 
 3. Скопируйте бинарник и конфиг:
 
    ```bash
-   sudo cp spchat /opt/spchat/spchat
-   sudo chown root:root /opt/spchat/spchat
-   sudo chmod 755 /opt/spchat/spchat
-   sudo cp config.example.toml /etc/spchat/config.toml
-   sudo chown root:spchat /etc/spchat/config.toml
-   sudo chmod 640 /etc/spchat/config.toml
-   sudo editor /etc/spchat/config.toml
+   sudo cp chat.php.spb /opt/chat.php.spb/chat.php.spb
+   sudo chown root:root /opt/chat.php.spb/chat.php.spb
+   sudo chmod 755 /opt/chat.php.spb/chat.php.spb
+   sudo cp config.example.toml /etc/chat.php.spb/config.toml
+   sudo chown root:chatphpspb /etc/chat.php.spb/config.toml
+   sudo chmod 640 /etc/chat.php.spb/config.toml
+   sudo editor /etc/chat.php.spb/config.toml
    ```
 
-   В `/etc/spchat/config.toml` обязательно задайте:
+   В `/etc/chat.php.spb/config.toml` обязательно задайте:
 
    ```toml
    listen = "127.0.0.1:8080"
-   database = "/var/lib/spchat/spchat.db"
+   database = "/var/lib/chat.php.spb/chat.php.spb.db"
    public_url = "https://chat.example.com"
    owner_nick = "ВашНик"
    trusted_proxies = ["127.0.0.1/8", "::1/128"]
@@ -205,18 +209,18 @@ curl -fsS http://127.0.0.1:8080/healthz
 4. Установите systemd-юнит:
 
    ```bash
-   sudo cp deploy/spchat.service /etc/systemd/system/spchat.service
+   sudo cp deploy/chat.php.spb.service /etc/systemd/system/chat.php.spb.service
    sudo systemctl daemon-reload
-   sudo systemctl enable --now spchat
-   sudo systemctl status spchat
+   sudo systemctl enable --now chat.php.spb.service
+   sudo systemctl status chat.php.spb.service
    ```
 
 5. Настройте nginx и TLS:
 
    ```bash
-   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/spchat
-   sudo sed -i 's/chat.example.com/ваш.домен/g' /etc/nginx/sites-available/spchat
-   sudo ln -s /etc/nginx/sites-available/spchat /etc/nginx/sites-enabled/spchat
+   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/chat.php.spb
+   sudo sed -i 's/chat.example.com/ваш.домен/g' /etc/nginx/sites-available/chat.php.spb
+   sudo ln -s /etc/nginx/sites-available/chat.php.spb /etc/nginx/sites-enabled/chat.php.spb
    sudo nginx -t
    sudo systemctl reload nginx
    sudo certbot --nginx -d ваш.домен
@@ -241,8 +245,8 @@ owner_nick = "ВашНик"
 
 1. Укажите свой ник в `owner_nick` в `config.toml` (в Docker — в
    примонтированном `config.docker.toml`).
-2. Перезапустите сервер: `systemctl restart spchat`, `docker restart spchat` или
-   снова запустите `./spchat -config config.toml`.
+2. Перезапустите сервер: `systemctl restart chat.php.spb.service`, `docker restart chat.php.spb` или
+   снова запустите `./chat.php.spb -config config.toml`.
 3. Зарегистрируйте этот ник на сайте или войдите в уже существующий аккаунт.
    Ник сравнивается без учёта регистра.
 4. После входа этот аккаунт автоматически получает уровень **1000** и видит
@@ -286,7 +290,7 @@ owner_nick = "ВашНик"
 - Для резервной копии удобно использовать `sqlite3`:
 
   ```bash
-  sqlite3 /var/lib/spchat/spchat.db ".backup '/var/backups/spchat-$(date +%F).db'"
+  sqlite3 /var/lib/chat.php.spb/chat.php.spb.db ".backup '/var/backups/chat.php.spb-$(date +%F).db'"
   ```
 
   либо остановить сервис и скопировать файл.
@@ -304,7 +308,7 @@ GOTOOLCHAIN=local go build ./...
 
 Структура:
 
-- `cmd/spchat` — точка входа.
+- `cmd/chat.php.spb` — точка входа.
 - `internal/server` — HTTP-шаблоны, вход/регистрация/профиль, админка.
 - `internal/chat` — WebSocket-хаб, команды, доставка сообщений.
 - `internal/moderation` — форматирование, смайлы, мат-фильтр, детекторы, баны.

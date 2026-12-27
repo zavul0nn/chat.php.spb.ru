@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"spchat/internal/settings"
+	"chat.php.spb/internal/settings"
 )
 
 type adminRightKeyDef struct {

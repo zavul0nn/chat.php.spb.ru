@@ -6,8 +6,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"spchat/internal/domain"
-	"spchat/internal/store"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/store"
 )
 
 func adminUserSettingsURL(id int64) string {

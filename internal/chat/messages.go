@@ -11,10 +11,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"spchat/internal/domain"
-	"spchat/internal/moderation"
-	"spchat/internal/settings"
-	"spchat/internal/store"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/moderation"
+	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/store"
 )
 
 func (h *Hub) handleIncoming(p *Presence, c *client, data []byte) {

@@ -7,7 +7,7 @@ import (
 	"net/smtp"
 	"strings"
 
-	"spchat/internal/domain"
+	"chat.php.spb/internal/domain"
 )
 
 func (s *Server) smtpConfigured() bool {

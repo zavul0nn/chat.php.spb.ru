@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"spchat/internal/auth"
-	"spchat/internal/store"
+	"chat.php.spb/internal/auth"
+	"chat.php.spb/internal/store"
 )
 
 const (

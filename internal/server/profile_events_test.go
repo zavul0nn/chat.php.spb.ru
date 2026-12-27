@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"spchat/internal/domain"
-	"spchat/internal/settings"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
 )
 
 func TestBuildProfileEventRows(t *testing.T) {

@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
-	"spchat/internal/domain"
-	"spchat/internal/settings"
-	"spchat/internal/store"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/store"
 )
 
 // Field kinds used by the admin settings form builder.

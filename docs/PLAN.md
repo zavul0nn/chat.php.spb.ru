@@ -1,4 +1,4 @@
-# spchat — план переписывания
+# chat.php.spb — план переписывания
 
 Исходный чат: `chat.php.spb.ru` 4.60 beta9 (PHP 4, 2003) + TCL-демон / `spdaemon`.
 

@@ -1,14 +1,14 @@
 [Unit]
-Description=spchat web chat
+Description=chat.php.spb web chat
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=spchat
-Group=spchat
-WorkingDirectory=/var/lib/spchat
-ExecStart=/opt/spchat/spchat -config /etc/spchat/config.toml
+User=chatphpspb
+Group=chatphpspb
+WorkingDirectory=/var/lib/chat.php.spb
+ExecStart=/opt/chat.php.spb/chat.php.spb -config /etc/chat.php.spb/config.toml
 Restart=on-failure
 RestartSec=2
 TimeoutStopSec=15
@@ -21,7 +21,7 @@ ProtectHome=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
-ReadWritePaths=/var/lib/spchat
+ReadWritePaths=/var/lib/chat.php.spb
 
 [Install]
 WantedBy=multi-user.target

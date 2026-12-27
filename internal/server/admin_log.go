@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 type adminLogRow struct {

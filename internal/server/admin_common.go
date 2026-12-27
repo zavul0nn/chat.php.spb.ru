@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 // adminPageSize is the number of rows on paginated admin screens.

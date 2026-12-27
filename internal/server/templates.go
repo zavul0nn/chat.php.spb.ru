@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	webui "spchat/web"
+	webui "chat.php.spb/web"
 )
 
 var contentPages = []string{

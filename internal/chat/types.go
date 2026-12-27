@@ -3,8 +3,8 @@ package chat
 import (
 	"time"
 
-	"spchat/internal/domain"
-	"spchat/internal/settings"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
 )
 
 // UserInfo is the public/online representation of a chat participant.

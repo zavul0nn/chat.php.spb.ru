@@ -11,12 +11,12 @@ import (
 	"syscall"
 	"time"
 
-	"spchat/internal/chat"
-	"spchat/internal/config"
-	httpserver "spchat/internal/server"
-	"spchat/internal/settings"
-	"spchat/internal/stats"
-	"spchat/internal/store"
+	"chat.php.spb/internal/chat"
+	"chat.php.spb/internal/config"
+	httpserver "chat.php.spb/internal/server"
+	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/stats"
+	"chat.php.spb/internal/store"
 )
 
 func main() {

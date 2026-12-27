@@ -12,9 +12,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"spchat/internal/auth"
-	"spchat/internal/domain"
-	"spchat/internal/store"
+	"chat.php.spb/internal/auth"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/store"
 )
 
 func (s *Server) showLogin(w http.ResponseWriter, r *http.Request, status int, errMsg, formNick string) {

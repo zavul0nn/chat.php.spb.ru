@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"spchat/internal/settings"
+	"chat.php.spb/internal/settings"
 )
 
 func TestCaps(t *testing.T) {

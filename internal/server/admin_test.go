@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"testing"
 
-	"spchat/internal/domain"
-	"spchat/internal/settings"
-	"spchat/internal/store"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/store"
 )
 
 func TestAdminTemplatesParse(t *testing.T) {

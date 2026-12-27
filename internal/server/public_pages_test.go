@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"spchat/internal/domain"
-	"spchat/internal/settings"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
 )
 
 func TestPublicPagesTemplatesParseAndRender(t *testing.T) {

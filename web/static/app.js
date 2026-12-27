@@ -1,5 +1,5 @@
 /*
- * spchat browser client.
+ * chat.php.spb browser client.
  * Plain ES2020, no dependencies. Works with the WebSocket protocol described in
  * internal/chat/types.go, ws.go and messages.go.
  */
@@ -22,8 +22,8 @@
     notice: 'Служебное сообщение',
   };
 
-  const INPUT_HISTORY_KEY = 'spchat.input-history.v1';
-  const SOUND_PREF_KEY = 'spchat.sound.v1';
+  const INPUT_HISTORY_KEY = 'chat.php.spb.input-history.v1';
+  const SOUND_PREF_KEY = 'chat.php.spb.sound.v1';
   const MAX_INPUT_HISTORY = 100;
   const RECONNECT_BASE_MS = 1000;
   const RECONNECT_MAX_MS = 30000;

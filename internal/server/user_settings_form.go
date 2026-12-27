@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"spchat/internal/domain"
-	"spchat/internal/settings"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
 )
 
 // applyUserSettingsForm reads the shared appearance/preferences fields used by

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"spchat/internal/settings"
+	"chat.php.spb/internal/settings"
 )
 
 func (s *Server) handleAdminFloodAddRulePost(w http.ResponseWriter, r *http.Request) {

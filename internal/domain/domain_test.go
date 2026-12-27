@@ -3,7 +3,7 @@ package domain
 import (
 	"testing"
 
-	"spchat/internal/settings"
+	"chat.php.spb/internal/settings"
 )
 
 func TestNickValidation(t *testing.T) {

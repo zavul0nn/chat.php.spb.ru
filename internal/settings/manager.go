@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 const dbKey = "settings.chat"

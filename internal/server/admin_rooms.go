@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"spchat/internal/moderation"
-	"spchat/internal/store"
+	"chat.php.spb/internal/moderation"
+	"chat.php.spb/internal/store"
 )
 
 type adminRoomRow struct {

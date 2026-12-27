@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 type statsRowView struct {

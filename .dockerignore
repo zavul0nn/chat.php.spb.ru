@@ -3,7 +3,7 @@ data
 *.db
 *.db-shm
 *.db-wal
-spchat
-spchat.exe
+chat.php.spb
+chat.php.spb.exe
 .env
 web/static/sounds/README*

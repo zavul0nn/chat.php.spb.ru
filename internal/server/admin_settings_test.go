@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"spchat/internal/settings"
-	"spchat/internal/store"
+	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/store"
 )
 
 func cloneSettingsForTest(t *testing.T, cfg settings.Settings) settings.Settings {

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"spchat/internal/auth"
-	"spchat/internal/domain"
-	"spchat/internal/store"
+	"chat.php.spb/internal/auth"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/store"
 )
 
 const passwordResetTTL = time.Hour

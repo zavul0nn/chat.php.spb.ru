@@ -1,4 +1,4 @@
-module spchat
+module chat.php.spb
 
 go 1.25.3
 

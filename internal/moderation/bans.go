@@ -4,8 +4,8 @@ import (
 	"context"
 	"strconv"
 
-	"spchat/internal/domain"
-	"spchat/internal/store"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/store"
 )
 
 type BanCandidate struct {

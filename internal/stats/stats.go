@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"spchat/internal/settings"
-	"spchat/internal/store"
+	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/store"
 )
 
 const (

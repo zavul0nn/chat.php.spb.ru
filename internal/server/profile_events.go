@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"spchat/internal/domain"
-	"spchat/internal/settings"
+	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
 )
 
 type profileEventDef struct {

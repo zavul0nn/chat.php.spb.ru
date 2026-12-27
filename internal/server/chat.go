@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {

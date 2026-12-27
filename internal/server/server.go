@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
-	"spchat/internal/chat"
-	"spchat/internal/config"
-	"spchat/internal/settings"
-	"spchat/internal/stats"
-	"spchat/internal/store"
-	webui "spchat/web"
+	"chat.php.spb/internal/chat"
+	"chat.php.spb/internal/config"
+	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/stats"
+	"chat.php.spb/internal/store"
+	webui "chat.php.spb/web"
 )
 
 // Server holds the long-lived dependencies of the HTTP application.

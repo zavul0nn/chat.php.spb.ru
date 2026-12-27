@@ -6,7 +6,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"spchat/internal/settings"
+	"chat.php.spb/internal/settings"
 )
 
 const (

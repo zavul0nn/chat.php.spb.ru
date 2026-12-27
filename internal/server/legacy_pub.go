@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"spchat/internal/store"
+	"chat.php.spb/internal/store"
 )
 
 // handleLegacyPub implements the old public text API used by bots and widgets:
