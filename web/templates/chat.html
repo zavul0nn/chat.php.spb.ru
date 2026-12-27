@@ -55,7 +55,7 @@
     </header>
 
     <div class="main">
-      <section class="irc-frame" aria-label="Чат">
+      <section id="chat-window" class="irc-frame" aria-label="Чат" aria-busy="true">
         <div id="topic-banner" class="topic-outer" role="region" aria-label="Топик комнаты" hidden>
           <div class="topic-inner">
             <div id="topic-body" class="topic-text"></div>
@@ -68,6 +68,23 @@
             <div id="feed-empty" class="feed-empty">Загрузка сообщений…</div>
           </div>
           <button type="button" id="new-messages" class="retro-button new-messages" hidden>Новые сообщения ↓</button>
+        </div>
+
+        <div id="chat-loading" class="chat-loading">
+          <div class="chat-loading-window">
+            <div class="chat-loading-title">Сообщения</div>
+            <div class="chat-loading-body">
+              <p class="chat-loading-heading">Идёт загрузка чата…</p>
+              <div class="chat-loading-status">
+                <span id="chat-loading-text" aria-live="polite">Подключение к серверу…</span>
+                <span id="chat-loading-percent" class="chat-loading-percent" aria-hidden="true">0%</span>
+              </div>
+              <div id="chat-loading-bar" class="chat-loading-bar" role="progressbar" aria-label="Загрузка сообщений" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="chat-loading-fill" class="chat-loading-fill"></div>
+              </div>
+              <p id="chat-loading-note" class="chat-loading-note">Пожалуйста, подождите. Подключаемся к серверу и загружаем сообщения.</p>
+            </div>
+          </div>
         </div>
       </section>
 

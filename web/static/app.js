@@ -27,6 +27,8 @@
   const MAX_INPUT_HISTORY = 100;
   const RECONNECT_BASE_MS = 1000;
   const RECONNECT_MAX_MS = 30000;
+  const BOOT_LOADING_MIN_MS = 5000;
+  const BOOT_LOADING_MAX_MS = 15000;
 
   const CONNECTION_LABELS = {
     connecting: 'Подключение…',
@@ -137,6 +139,13 @@
     topicBody: byId('topic-body'),
     topicMeta: byId('topic-meta'),
     messages: byId('messages'),
+    chatWindow: byId('chat-window'),
+    chatLoading: byId('chat-loading'),
+    chatLoadingText: byId('chat-loading-text'),
+    chatLoadingPercent: byId('chat-loading-percent'),
+    chatLoadingFill: byId('chat-loading-fill'),
+    chatLoadingBar: byId('chat-loading-bar'),
+    chatLoadingNote: byId('chat-loading-note'),
     newMessages: byId('new-messages'),
     onlinePanel: byId('online-panel'),
     onlineCount: byId('online-count'),
@@ -219,6 +228,11 @@
     kickedTarget: '/',
     kickedTimer: 0,
     kickedCountdownTimer: 0,
+    bootStartedAt: 0,
+    bootInitSeen: false,
+    bootHidden: false,
+    bootInterval: null,
+    bootMaxTimer: null,
   };
 
   // -------------------------------------------------------------------------
@@ -1545,6 +1559,66 @@
     els.connText.textContent = text || CONNECTION_LABELS[status] || status;
   }
 
+  function updateBootLoading() {
+    if (!els.chatLoading || state.bootHidden) return;
+    const elapsed = Date.now() - state.bootStartedAt;
+    const percent = Math.min(100, Math.floor((elapsed * 100) / BOOT_LOADING_MIN_MS));
+    if (els.chatLoadingFill) els.chatLoadingFill.style.width = percent + '%';
+    if (els.chatLoadingPercent) els.chatLoadingPercent.textContent = percent + '%';
+    if (els.chatLoadingBar) els.chatLoadingBar.setAttribute('aria-valuenow', String(percent));
+    if (percent >= 100 && !state.bootInitSeen) {
+      if (els.chatLoadingText) els.chatLoadingText.textContent = 'Ожидание ответа сервера…';
+      if (els.chatLoadingNote) {
+        els.chatLoadingNote.textContent = 'Сервер пока не отвечает. Пожалуйста, подождите…';
+      }
+    }
+    if (state.bootInitSeen && elapsed >= BOOT_LOADING_MIN_MS) {
+      hideBootLoading();
+    }
+  }
+
+  function markBootInit() {
+    state.bootInitSeen = true;
+    if (els.chatLoading && !state.bootHidden && els.chatLoadingText) {
+      els.chatLoadingText.textContent = 'Загрузка сообщений…';
+    }
+    updateBootLoading();
+  }
+
+  function startBootLoading() {
+    if (!els.chatLoading) return;
+    state.bootStartedAt = Date.now();
+    state.bootInitSeen = false;
+    state.bootHidden = false;
+    els.chatLoading.hidden = false;
+    if (els.chatWindow) els.chatWindow.setAttribute('aria-busy', 'true');
+    if (els.chatLoadingText) els.chatLoadingText.textContent = 'Подключение к серверу…';
+    if (els.chatLoadingNote) {
+      els.chatLoadingNote.textContent = 'Пожалуйста, подождите. Подключаемся к серверу и загружаем сообщения.';
+    }
+    updateBootLoading();
+    state.bootInterval = window.setInterval(updateBootLoading, 100);
+    state.bootMaxTimer = window.setTimeout(hideBootLoading, BOOT_LOADING_MAX_MS);
+  }
+
+  function hideBootLoading() {
+    if (state.bootHidden) return;
+    state.bootHidden = true;
+    if (state.bootInterval !== null) {
+      window.clearInterval(state.bootInterval);
+      state.bootInterval = null;
+    }
+    if (state.bootMaxTimer !== null) {
+      window.clearTimeout(state.bootMaxTimer);
+      state.bootMaxTimer = null;
+    }
+    if (els.chatWindow) els.chatWindow.removeAttribute('aria-busy');
+    if (els.chatLoading) els.chatLoading.hidden = true;
+    if (state.ready && state.ws && state.ws.readyState === WebSocket.OPEN) {
+      setConnectionState('online');
+    }
+  }
+
   function clearReconnectTimer() {
     if (state.reconnectTimer !== null) {
       window.clearTimeout(state.reconnectTimer);
@@ -1642,6 +1716,7 @@
   function stopConnection() {
     state.stopped = true;
     state.ready = false;
+    hideBootLoading();
     clearReconnectTimer();
     stopPingLoop();
     clearPendingPings();
@@ -2019,7 +2094,12 @@
     renderUsers();
     renderHistory(Array.isArray(payload.history) ? payload.history : []);
     updatePrivateUi();
-    setConnectionState('online');
+    markBootInit();
+    if (state.bootHidden) {
+      setConnectionState('online');
+    } else {
+      setConnectionState('syncing', 'Загрузка сообщений…');
+    }
     setReadyUi(true);
     startPingLoop();
     updateNotifyButton();
@@ -2366,6 +2446,7 @@
   }
 
   function initApp() {
+    startBootLoading();
     wireEvents();
     applyTitle(initialTitle);
     updateSelfUi();
