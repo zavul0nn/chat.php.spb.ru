@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"html"
 	"log/slog"
 	"math/rand/v2"
 	"net"
@@ -268,6 +269,17 @@ func (h *Hub) notifyAdmins(minAccess int, htmlText, text string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.notifyAdminsLocked(minAccess, htmlText, text)
+}
+
+// NotifyStaff sends an admin-only notice to all online users whose effective
+// access is at least minAccess. The plain text is escaped for the HTML field.
+func (h *Hub) NotifyStaff(minAccess int, text string) {
+	if h == nil || text == "" {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.notifyAdminsLocked(minAccess, html.EscapeString(text), text)
 }
 
 func (h *Hub) broadcastNoticeLocked(room, htmlText, text string, minAccess int) {
@@ -689,6 +701,16 @@ func (h *Hub) KickNick(nick, partReason, message, redirect string, reconnect boo
 		return
 	}
 	h.removePresenceLocked(p, h.cfg.Get(), partReason, message, redirect, reconnect, true)
+}
+
+// PushTopic broadcasts the current topic of a room to its online members.
+func (h *Hub) PushTopic(room string) {
+	if h == nil || room == "" {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.broadcastTopicLocked(room, h.cfg.Get())
 }
 
 // KickUser disconnects all online presences belonging to a registered account.

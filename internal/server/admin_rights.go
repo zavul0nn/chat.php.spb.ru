@@ -194,5 +194,6 @@ func (s *Server) handleAdminRightsPost(w http.ResponseWriter, r *http.Request) {
 		details = "изменено: " + strings.Join(changed, "; ")
 	}
 	s.adminLogAction(r.Context(), actor, "rights", "", details, s.clientIP(r))
+	s.notifyStaff("viewadminban", "RIGHTS: "+actor.Nick+" изменил уровни прав: "+details)
 	s.redirectWithFlash(w, r, "/admin/rights", "ok", "Уровни прав сохранены.")
 }

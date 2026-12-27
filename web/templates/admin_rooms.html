@@ -86,6 +86,11 @@
         <textarea name="description" rows="3" maxlength="2000">{{.Edit.Description}}</textarea>
       </label>
       <label class="field">
+        <span>Топик комнаты (текст)</span>
+        <textarea name="topic" rows="3" maxlength="2000">{{.Edit.TopicText}}</textarea>
+        <small>Если не менять поле, текущий топик (в том числе HTML) сохранится. При изменении текст нормализуется безопасным фильтром.</small>
+      </label>
+      <label class="field">
         <span>Порядок</span>
         <input type="number" name="sort_order" value="{{.Edit.SortOrder}}" min="-1000000" max="1000000">
       </label>

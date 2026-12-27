@@ -293,6 +293,9 @@ func (s *Server) handleAdminAdminPromotePost(w http.ResponseWriter, r *http.Requ
 	s.hub.RefreshUser(r.Context(), target.ID)
 	s.adminLogAction(r.Context(), actor, "admin_promote", target.Nick,
 		fmt.Sprintf("access=%d, edit=%d, suspend=%d", newAccess, newEdit, newSuspend), s.clientIP(r))
+	s.notifyStaff("viewadminban",
+		fmt.Sprintf("ADMIN: %s назначил администратора %s (access=%d, edit=%d, suspend=%d)",
+			actor.Nick, target.Nick, newAccess, newEdit, newSuspend))
 	s.redirectWithFlash(w, r, "/admin/admins", "ok", "Администратор "+target.Nick+" назначен.")
 }
 
@@ -391,11 +394,16 @@ func (s *Server) handleAdminAdminUpdatePost(w http.ResponseWriter, r *http.Reque
 	s.hub.RefreshUser(r.Context(), target.ID)
 	if newAccess == 0 {
 		s.adminLogAction(r.Context(), actor, "admin_edit", target.Nick, "администратор снят (access=0)", s.clientIP(r))
+		s.notifyStaff("viewadminban",
+			fmt.Sprintf("ADMIN: %s снял администратора %s", actor.Nick, target.Nick))
 		s.redirectWithFlash(w, r, "/admin/admins", "ok", "Администратор "+target.Nick+" снят.")
 		return
 	}
 	s.adminLogAction(r.Context(), actor, "admin_edit", target.Nick,
 		fmt.Sprintf("access=%d, edit=%d, suspend=%d", newAccess, newEdit, newSuspend), s.clientIP(r))
+	s.notifyStaff("viewadminban",
+		fmt.Sprintf("ADMIN: %s изменил администратора %s (access=%d, edit=%d, suspend=%d)",
+			actor.Nick, target.Nick, newAccess, newEdit, newSuspend))
 	s.redirectWithFlash(w, r, "/admin/admins", "ok", "Администратор обновлён.")
 }
 
@@ -444,6 +452,8 @@ func (s *Server) handleAdminAdminBlockPost(w http.ResponseWriter, r *http.Reques
 	}
 	s.hub.RefreshUser(r.Context(), target.ID)
 	s.adminLogAction(r.Context(), actor, "admin_block", target.Nick, "администратор заблокирован", s.clientIP(r))
+	s.notifyStaff("viewadminban",
+		fmt.Sprintf("ADMIN: %s заблокировал администратора %s", actor.Nick, target.Nick))
 	s.redirectWithFlash(w, r, "/admin/admins", "ok", "Администратор "+target.Nick+" заблокирован.")
 }
 
@@ -483,5 +493,7 @@ func (s *Server) handleAdminAdminUnblockPost(w http.ResponseWriter, r *http.Requ
 	}
 	s.hub.RefreshUser(r.Context(), target.ID)
 	s.adminLogAction(r.Context(), actor, "admin_unblock", target.Nick, "администратор разблокирован", s.clientIP(r))
+	s.notifyStaff("viewadminban",
+		fmt.Sprintf("ADMIN: %s разблокировал администратора %s", actor.Nick, target.Nick))
 	s.redirectWithFlash(w, r, "/admin/admins", "ok", "Администратор "+target.Nick+" разблокирован.")
 }

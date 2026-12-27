@@ -105,6 +105,20 @@
       <button class="btn btn-primary" type="submit">Сохранить детекторы</button>
     </div>
   </form>
+  <div class="actions">
+    <form method="post" action="/admin/settings/detectors/flood/add" class="inline-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button class="btn" type="submit">Добавить правило Flood</button>
+    </form>
+    {{range .Detectors.Rules}}
+    <form method="post" action="/admin/settings/detectors/flood/remove" class="inline-form">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <input type="hidden" name="index" value="{{.Index}}">
+      <button class="btn btn-small" type="submit">Удалить правило #{{inc .Index}}</button>
+    </form>
+    {{end}}
+  </div>
+  <p class="muted small">Добавление и удаление правил применяется к уже сохранённым настройкам. Сначала сохраните изменённые значения формы, затем меняйте список правил.</p>
 </section>
 
 <section class="card" id="events">

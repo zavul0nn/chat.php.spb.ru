@@ -59,6 +59,8 @@ func (s *Server) registerAdminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /admin/settings", s.handleAdminSettingsGet)
 	mux.HandleFunc("POST /admin/settings", s.handleAdminSettingsPost)
 	mux.HandleFunc("POST /admin/settings/detectors", s.handleAdminSettingsDetectorsPost)
+	mux.HandleFunc("POST /admin/settings/detectors/flood/add", s.handleAdminFloodAddRulePost)
+	mux.HandleFunc("POST /admin/settings/detectors/flood/remove", s.handleAdminFloodRemoveRulePost)
 	mux.HandleFunc("POST /admin/settings/events", s.handleAdminSettingsEventsPost)
 
 	mux.HandleFunc("GET /admin/rooms", s.handleAdminRoomsGet)

@@ -229,6 +229,8 @@ func (s *Server) handleAdminBanAddPost(w http.ResponseWriter, r *http.Request) {
 	details := fmt.Sprintf("banlevel=%d, срок: %s, причина: %s, кик: %t",
 		ban.BanLevel, term, reason, kick)
 	s.adminLogAction(r.Context(), actor, "addban", banMaskString(ban), details, s.clientIP(r))
+	s.notifyStaff("viewaddban",
+		fmt.Sprintf("ADDBAN: %s -> %s; %s", actor.Nick, banMaskString(ban), details))
 	s.redirectWithFlash(w, r, "/admin/bans", "ok", "Бан добавлен.")
 }
 
@@ -261,5 +263,7 @@ func (s *Server) handleAdminBanDeletePost(w http.ResponseWriter, r *http.Request
 		return
 	}
 	s.adminLogAction(r.Context(), actor, "delban", banMaskString(ban), "бан снят", s.clientIP(r))
+	s.notifyStaff("viewaddban",
+		fmt.Sprintf("DELBAN: %s -> %s", actor.Nick, banMaskString(ban)))
 	s.redirectWithFlash(w, r, "/admin/bans", "ok", "Бан снят.")
 }

@@ -7,7 +7,9 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"time"
 
+	"spchat/internal/moderation"
 	"spchat/internal/store"
 )
 
@@ -253,6 +255,20 @@ func (s *Server) handleAdminRoomUpdatePost(w http.ResponseWriter, r *http.Reques
 		s.redirectWithFlash(w, r, "/admin/rooms?edit="+url.QueryEscape(room.Name), "error", err.Error())
 		return
 	}
+	topicChanged := false
+	topicHTML, topicText := "", ""
+	if values, present := r.PostForm["topic"]; present {
+		input := strings.TrimSpace(values[0])
+		if input != strings.TrimSpace(room.TopicText) {
+			topicChanged = true
+			topicHTML, topicText = moderation.SanitizeTopic(input, false)
+			if input != "" && topicHTML == "" {
+				s.redirectWithFlash(w, r, "/admin/rooms?edit="+url.QueryEscape(room.Name), "error",
+					"Некорректный топик комнаты.")
+				return
+			}
+		}
+	}
 
 	editURL := "/admin/rooms?edit=" + url.QueryEscape(room.Name)
 	newNameRaw := strings.TrimSpace(r.PostFormValue("new_name"))
@@ -328,6 +344,19 @@ func (s *Server) handleAdminRoomUpdatePost(w http.ResponseWriter, r *http.Reques
 		}
 		changed = append(changed, "имя: "+room.Name+" → "+renameTo)
 		updated.Name = renameTo
+	}
+	if topicChanged {
+		if err := s.st.UpdateRoomTopic(r.Context(), updated.Name, topicHTML, topicText,
+			actor.Nick, time.Now().Unix()); err != nil {
+			s.log.Error("update room topic", "name", updated.Name, "err", err)
+			s.redirectWithFlash(w, r, editURL, "error",
+				"Комната сохранена, но топик обновить не удалось.")
+			return
+		}
+		changed = append(changed, "топик")
+		if s.hub != nil {
+			s.hub.PushTopic(updated.Name)
+		}
 	}
 	details := "без изменений"
 	if len(changed) > 0 {
