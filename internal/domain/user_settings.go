@@ -37,6 +37,7 @@ type UserSettings struct {
 	IgnoreFonts       bool                     `json:"ignore_fonts,omitempty"`
 	TransliterateMode int                      `json:"transliterate_mode,omitempty"` // 0 default, 1 on, 2 off
 	TimeShow          int                      `json:"time_show"`                    // -1 = global default
+	StatusIndex       int                      `json:"status_index,omitempty"`
 	InfoMessage       string                   `json:"info_message,omitempty"`
 	MyStatus          string                   `json:"my_status,omitempty"`
 	EventsEnabled     bool                     `json:"events_enabled,omitempty"`

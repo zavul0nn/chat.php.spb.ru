@@ -167,6 +167,7 @@ type Settings struct {
 	TopicOld           int      `json:"topic_old"`
 	TopicIndex         bool     `json:"topic_index"`
 	EventsEnabled      bool     `json:"events_enabled"`
+	TotalIgnore        []string `json:"total_ignore"`
 	JoinPhrasesMale    []string `json:"join_phrases_male"`
 	JoinPhrasesFemale  []string `json:"join_phrases_female"`
 	JoinPhrasesUser    []string `json:"join_phrases_user"`
@@ -390,6 +391,20 @@ func (s *Settings) Normalize() {
 	if s.DefaultTheme == "" {
 		s.DefaultTheme = "light"
 	}
+	if s.TotalIgnore == nil {
+		s.TotalIgnore = []string{}
+	}
+	seen := map[string]bool{}
+	uniq := s.TotalIgnore[:0]
+	for _, n := range s.TotalIgnore {
+		n = strings.ToLower(strings.TrimSpace(n))
+		if n == "" || seen[n] {
+			continue
+		}
+		seen[n] = true
+		uniq = append(uniq, n)
+	}
+	s.TotalIgnore = uniq
 	if s.PasswordMinLength < 1 {
 		s.PasswordMinLength = 1
 	}

@@ -1,6 +1,9 @@
 package store
 
-import "context"
+import (
+	"context"
+	"database/sql"
+)
 
 type AdminLogEntry struct {
 	ID        int64
@@ -53,17 +56,14 @@ func (s *Store) ListAdminLog(ctx context.Context, search string, offset, limit i
 	var out []AdminLogEntry
 	for rows.Next() {
 		var e AdminLogEntry
-		var aid *int64
-		var id int64
+		var aid sql.NullInt64
 		if err := rows.Scan(&e.ID, &e.CreatedAt, &aid, &e.AdminNick, &e.Action,
 			&e.Target, &e.Details, &e.IP); err != nil {
 			return nil, 0, err
 		}
-		if aid != nil {
-			v := *aid
+		if aid.Valid {
+			v := aid.Int64
 			e.AdminID = &v
-		} else if id != 0 {
-			e.AdminID = &id
 		}
 		out = append(out, e)
 	}
