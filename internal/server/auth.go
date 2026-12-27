@@ -33,6 +33,10 @@ func (s *Server) showLogin(w http.ResponseWriter, r *http.Request, status int, e
 			topicHTML = rawHTML(room.TopicHTML)
 		}
 	}
+	talklog, err := s.talklogRows(r.Context(), talklogLimit)
+	if err != nil {
+		s.log.Warn("load talklog", "err", err)
+	}
 	formNick = strings.TrimSpace(formNick)
 	if formNick == "" && rs != nil {
 		formNick = rs.Sess.Nick
@@ -44,6 +48,7 @@ func (s *Server) showLogin(w http.ResponseWriter, r *http.Request, status int, e
 		"ShowGuestLogin":  canGuest,
 		"OnlineNicks":     s.hub.OnlineNicks(),
 		"TopicHTML":       topicHTML,
+		"Talklog":         talklog,
 		"PasswordLogin":   true,
 		"ForgotAvailable": false,
 		"HideNav":         true,

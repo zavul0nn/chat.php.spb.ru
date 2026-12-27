@@ -175,6 +175,27 @@ code, pre, .commands { font-family: "Courier New", Courier, monospace; }
 .nicklist { display: inline; color: #3333cc; font-weight: bold; font-size: 10pt; margin: 0 4px; }
 .index-topic { max-width: 640px; margin: 10px auto; }
 
+/* last public chat messages on the entry page (talklog adaptation) */
+.card.talklog-card { max-width: 700px; margin: 10px auto 0; }
+.talklog-list {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px 6px;
+  background: #ffffff;
+  border: 1px inset #f0f0f0;
+  font: 8pt Verdana, Arial, sans-serif;
+  line-height: 1.4;
+}
+.talklog-row { padding: 1px 0; overflow-wrap: anywhere; }
+.talklog-time { margin-right: 4px; color: #666699; font: 8pt Arial, sans-serif; }
+.talklog-room { color: #666699; }
+.talklog-nick { color: #000099; font-weight: bold; }
+.talklog-action .talklog-nick { color: #227711; }
+.talklog-big .talklog-text { font-weight: bold; }
+.talklog-text .smile { width: 16px; height: 16px; vertical-align: middle; }
+.talklog-empty { padding: 4px; color: #666699; text-align: center; }
+.talklog-credit { margin-top: 4px; color: #666699; font: 7pt Verdana, Arial, sans-serif; text-align: right; }
+
 /* generic white content panels */
 .card {
   --card-px: 20px;

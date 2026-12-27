@@ -134,6 +134,38 @@ func (s *Store) UserMessages(ctx context.Context, userID *int64, nick string, li
 	return msgs, nil
 }
 
+// LastPublicMessages returns the newest public, action and big messages
+// across all rooms ordered oldest to newest. Private and service messages are
+// deliberately excluded because the caller may expose this feed publicly.
+func (s *Store) LastPublicMessages(ctx context.Context, limit int) ([]Message, error) {
+	if limit <= 0 {
+		return nil, nil
+	}
+	rows, err := s.DB.QueryContext(ctx,
+		"SELECT "+messageColumns+` FROM messages
+		 WHERE kind IN ('public','action','big')
+		 ORDER BY id DESC LIMIT ?`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var msgs []Message
+	for rows.Next() {
+		m, err := scanMessage(rows)
+		if err != nil {
+			return nil, err
+		}
+		msgs = append(msgs, *m)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	for i, j := 0, len(msgs)-1; i < j; i, j = i+1, j-1 {
+		msgs[i], msgs[j] = msgs[j], msgs[i]
+	}
+	return msgs, nil
+}
+
 func (s *Store) ClearMessages(ctx context.Context, room string) (int64, error) {
 	if room == "" {
 		res, err := s.DB.ExecContext(ctx, "DELETE FROM messages")

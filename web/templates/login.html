@@ -63,4 +63,21 @@
   </details>
 </div>
 {{end}}
+
+<section class="card narrow talklog-card" aria-label="Последние сообщения чата">
+  <h2>Лента чата</h2>
+  <div id="talklog-list" class="talklog-list">
+    {{range .Talklog}}
+    <div class="talklog-row talklog-{{.Kind}}{{if .IsBig}} talklog-big{{end}}">
+      <span class="talklog-time" title="{{.TimeFull}}">{{.TimeText}}</span>
+      {{if .Room}}<span class="talklog-room">[{{.Room}}]</span> {{end}}{{if .IsAction}}<span class="talklog-nick">* {{.Nick}}</span>{{else}}<span class="talklog-nick">[{{.Nick}}]</span>{{end}}
+      <span class="talklog-text">{{.HTML}}</span>
+    </div>
+    {{else}}
+    <div class="talklog-empty">Сообщений пока нет.</div>
+    {{end}}
+  </div>
+  <div class="talklog-credit">Автообновление каждые 5 секунд. Идея модуля: <a href="http://www.kenigs.info" target="_blank" rel="noopener noreferrer">Sergey_KNG / kenigs.info</a>.</div>
+</section>
+<script src="/static/site.js" defer></script>
 {{end}}

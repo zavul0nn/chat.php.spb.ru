@@ -114,6 +114,7 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /my-messages", s.handleMyMessages)
 	mux.HandleFunc("GET /api/public/online", s.handlePublicOnline)
 	mux.HandleFunc("GET /api/public/last", s.handlePublicLast)
+	mux.HandleFunc("GET /api/public/talklog", s.handlePublicTalklog)
 
 	s.registerAdminRoutes(mux)
 }

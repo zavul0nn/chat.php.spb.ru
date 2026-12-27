@@ -13,3 +13,17 @@ smiley theme from the Debian source package `gaim-themes` 0.2-3, built as
 - License: GNU General Public License, version 2 or later (`GPL-2.0+`).
   A copy of the license text is in `web/static/smiles/qip/LICENSE`.
 - Detailed provenance: `web/static/smiles/qip/SOURCE.md`
+
+## Original chat modules
+
+The main-page chat feed is adapted from the module «Вывод сообщений на
+Главную страницу» for the original chat. The future music section is informed
+by the module «Музыка для чата» (`mod_music_kng_ver2.1`). Both were written by
+Sergey Sergeevich Pechkarev (Sergey_KNG):
+
+- Website: http://www.kenigs.info
+- Contact from the original modules: admin@kenigs.info
+- Original module archives: `chatmod/` in the development workspace
+
+The original modules ask that their authorship and the kenigs.info attribution
+be retained.

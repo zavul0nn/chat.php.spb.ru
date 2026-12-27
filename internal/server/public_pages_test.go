@@ -19,6 +19,18 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 		data    map[string]any
 		contain []string
 	}{
+		"login": {
+			data: map[string]any{
+				"Title": "CHAT.PHP.SPB.RU", "ShowGuestLogin": true,
+				"OnlineNicks": []string{"Алиса"}, "OnlineCount": 1, "CanRegister": true,
+				"Talklog": []talklogRow{{
+					TimeText: "12:34:56", TimeFull: "27.12.2026 12:34:56",
+					Kind: "public", Nick: "Алиса",
+					HTML: template.HTML("Привет <b>мир</b>"),
+				}},
+			},
+			contain: []string{"Лента чата", "Алиса", "Привет <b>мир</b>", "kenigs.info"},
+		},
 		"people": {
 			data: map[string]any{
 				"Title": "Люди", "Query": "ал", "Total": 1,
