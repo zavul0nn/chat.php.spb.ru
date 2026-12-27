@@ -67,6 +67,12 @@ func (us UserSettings) JSON() string {
 	return string(b)
 }
 
+// GuestSessionData is stored in sessions.data_json for non-registered users.
+type GuestSessionData struct {
+	Settings *UserSettings `json:"guest_settings,omitempty"`
+	Ignore   []string      `json:"ignore,omitempty"`
+}
+
 // AllowedFonts, AllowedColors and AllowedBackgrounds mirror the old skin
 // palettes from __skin0.php.
 var AllowedFonts = []string{

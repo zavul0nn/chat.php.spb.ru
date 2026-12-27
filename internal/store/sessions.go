@@ -94,6 +94,19 @@ func (s *Store) CleanupSessions(ctx context.Context, now int64) (int64, error) {
 	return res.RowsAffected()
 }
 
+func (s *Store) UpdateSessionData(ctx context.Context, id, dataJSON string) error {
+	_, err := s.DB.ExecContext(ctx, "UPDATE sessions SET data_json = ? WHERE id = ?", dataJSON, id)
+	return err
+}
+
+// ClearGuestSessionNick removes the guest nickname after the user leaves the
+// chat, while keeping the rest of the anonymous session.
+func (s *Store) ClearGuestSessionNick(ctx context.Context, id string) error {
+	_, err := s.DB.ExecContext(ctx,
+		"UPDATE sessions SET nick = '', auth = 0, user_id = NULL WHERE id = ?", id)
+	return err
+}
+
 func boolInt(b bool) int {
 	if b {
 		return 1
