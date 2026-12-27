@@ -11,31 +11,49 @@ import (
 var ErrNotFound = errors.New("not found")
 
 type User struct {
-	ID           int64
-	Nick         string
-	NickLower    string
-	Email        string
-	PasswordHash string
-	Access       int
-	CreatedAt    int64
-	LastLoginAt  int64
-	LastSeenAt   int64
-	IsBanned     bool
-	BanReason    string
-	ProfileJSON  string
-	SettingsJSON string
+	ID             int64
+	Nick           string
+	NickLower      string
+	NickConfusable string
+	Email          string
+	PasswordHash   string
+	Access         int
+	EditLevel      int
+	SuspendLevel   int
+	AdminBlocked   bool
+	AdminBlockedBy string
+	AdminBlockedAt int64
+	AdminNote      string
+	AdminSince     int64
+	AdminBy        string
+	Good           int
+	CreatedAt      int64
+	LastLoginAt    int64
+	LastSeenAt     int64
+	LastIP         string
+	LastHost       string
+	IsBanned       bool
+	BanReason      string
+	ProfileJSON    string
+	SettingsJSON   string
 }
 
-const userColumns = `id, nick, nick_lower, email, password_hash, access,
-	created_at, last_login_at, last_seen_at, is_banned, ban_reason,
-	profile_json, settings_json`
+const userColumns = `id, nick, nick_lower, nick_confusable, email, password_hash,
+	access, edit_level, suspend_level, admin_blocked, admin_blocked_by,
+	admin_blocked_at, admin_note, admin_since, admin_by, good,
+	created_at, last_login_at, last_seen_at, last_ip, last_host,
+	is_banned, ban_reason, profile_json, settings_json`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var u User
 	var banned int
-	err := row.Scan(&u.ID, &u.Nick, &u.NickLower, &u.Email, &u.PasswordHash,
-		&u.Access, &u.CreatedAt, &u.LastLoginAt, &u.LastSeenAt, &banned,
-		&u.BanReason, &u.ProfileJSON, &u.SettingsJSON)
+	var adminBlocked int
+	err := row.Scan(&u.ID, &u.Nick, &u.NickLower, &u.NickConfusable, &u.Email,
+		&u.PasswordHash, &u.Access, &u.EditLevel, &u.SuspendLevel,
+		&adminBlocked, &u.AdminBlockedBy, &u.AdminBlockedAt, &u.AdminNote,
+		&u.AdminSince, &u.AdminBy, &u.Good, &u.CreatedAt, &u.LastLoginAt,
+		&u.LastSeenAt, &u.LastIP, &u.LastHost, &banned, &u.BanReason,
+		&u.ProfileJSON, &u.SettingsJSON)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -43,6 +61,7 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 		return nil, err
 	}
 	u.IsBanned = banned != 0
+	u.AdminBlocked = adminBlocked != 0
 	return &u, nil
 }
 
@@ -58,10 +77,11 @@ func (s *Store) CreateUser(ctx context.Context, u *User) (int64, error) {
 		u.SettingsJSON = "{}"
 	}
 	res, err := s.DB.ExecContext(ctx, `INSERT INTO users
-		(nick, nick_lower, email, password_hash, access, created_at,
-		 profile_json, settings_json)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		u.Nick, u.NickLower, u.Email, u.PasswordHash, u.Access, u.CreatedAt,
+		(nick, nick_lower, nick_confusable, email, password_hash, access,
+		 created_at, profile_json, settings_json)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		u.Nick, u.NickLower, u.NickConfusable, u.Email, u.PasswordHash,
+		u.Access, u.CreatedAt,
 		u.ProfileJSON, u.SettingsJSON)
 	if err != nil {
 		return 0, err
@@ -121,6 +141,54 @@ func (s *Store) CountUsers(ctx context.Context) (int, error) {
 	var n int
 	err := s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM users").Scan(&n)
 	return n, err
+}
+
+// FindUserNicksByConfusable returns registered nicks with the same
+// confusable key. It is used by registration to prevent "D1MA" vs "DiMA".
+func (s *Store) FindUserNicksByConfusable(ctx context.Context, key string) ([]string, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		"SELECT nick FROM users WHERE nick_confusable = ? ORDER BY id", key)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var nicks []string
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			return nil, err
+		}
+		nicks = append(nicks, n)
+	}
+	return nicks, rows.Err()
+}
+
+func (s *Store) UpdateUserLastIPHost(ctx context.Context, id int64, ip, host string) error {
+	_, err := s.DB.ExecContext(ctx,
+		"UPDATE users SET last_ip = ?, last_host = ? WHERE id = ?", ip, host, id)
+	return err
+}
+
+func (s *Store) UpdateUserGood(ctx context.Context, id int64, good int) error {
+	_, err := s.DB.ExecContext(ctx, "UPDATE users SET good = ? WHERE id = ?", good, id)
+	return err
+}
+
+// UpdateUserAdmin updates the admin-related fields of a user.
+func (s *Store) UpdateUserAdmin(ctx context.Context, u *User) error {
+	adminBlocked := 0
+	if u.AdminBlocked {
+		adminBlocked = 1
+	}
+	_, err := s.DB.ExecContext(ctx, `UPDATE users SET
+		access = ?, edit_level = ?, suspend_level = ?,
+		admin_blocked = ?, admin_blocked_by = ?, admin_blocked_at = ?,
+		admin_note = ?, admin_since = ?, admin_by = ?, good = ?
+		WHERE id = ?`,
+		u.Access, u.EditLevel, u.SuspendLevel, adminBlocked,
+		u.AdminBlockedBy, u.AdminBlockedAt, u.AdminNote, u.AdminSince,
+		u.AdminBy, u.Good, u.ID)
+	return err
 }
 
 func (s *Store) UpdateUserLastLogin(ctx context.Context, id int64, ts int64) error {
