@@ -386,7 +386,7 @@ GOTOOLCHAIN=local go build ./...
 ## Обратная связь
 
 По всем вопросам, ошибкам и пожеланиям — в Telegram:
-**[@FederikoFellinni](https://t.me/FederikoFellinni)**.
+**[@zavulonn18](https://t.me/zavulonn18)**.
 
 ## Лицензия и атрибуция
 
