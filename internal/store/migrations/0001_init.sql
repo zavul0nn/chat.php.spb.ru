@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS sessions (
 	expires_at   INTEGER NOT NULL,
 	ip           TEXT NOT NULL DEFAULT '',
 	user_agent   TEXT NOT NULL DEFAULT '',
-	data_json    TEXT NOT NULL DEFAULT '{}'
+	data_json    TEXT NOT NULL DEFAULT '{}',
+	csrf         TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
