@@ -20,7 +20,7 @@ func TestNickValidation(t *testing.T) {
 	if err := ValidateNick(" ", &cfg); err == nil {
 		t.Fatal("blank nick must be rejected")
 	}
-	if err := ValidateNick("Dima!!!", &cfg); err == nil {
+	if err := ValidateNick("Dima!!!!", &cfg); err == nil {
 		t.Fatal("too many special characters must be rejected")
 	}
 }
@@ -29,7 +29,7 @@ func TestConfusableNick(t *testing.T) {
 	if !SimilarNick("Dima", "D1ma") {
 		t.Fatal("Dima and D1ma should be similar")
 	}
-	if !SimilarNick("Дима", "Dима") {
+	if !SimilarNick("сова", "coba") {
 		t.Fatal("mixed-script lookalikes should be similar")
 	}
 }

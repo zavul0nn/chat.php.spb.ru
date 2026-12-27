@@ -1,6 +1,10 @@
 package store
 
-import "context"
+import (
+	"context"
+	"database/sql"
+	"errors"
+)
 
 // GetSetting reads a raw key/value setting. The boolean reports whether the
 // key exists.
@@ -8,7 +12,7 @@ func (s *Store) GetSetting(ctx context.Context, key string) (string, bool, error
 	var v string
 	err := s.DB.QueryRowContext(ctx, "SELECT value FROM settings WHERE key = ?", key).Scan(&v)
 	if err != nil {
-		if err.Error() == "sql: no rows in result set" {
+		if errors.Is(err, sql.ErrNoRows) {
 			return "", false, nil
 		}
 		return "", false, err
