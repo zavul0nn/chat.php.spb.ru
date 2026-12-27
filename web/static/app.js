@@ -26,6 +26,7 @@
   const SOUND_PREF_KEY = 'chat.php.spb.sound.v1';
   const SMILE_USAGE_KEY = 'chat.php.spb.smiles.v1';
   const SMILE_PANEL_KEY = 'chat.php.spb.smiles-panel.v1';
+  const SIDEBAR_MORE_KEY = 'chat.php.spb.sidebar-more-height.v1';
   const MAX_INPUT_HISTORY = 100;
   const SMILE_QUICK_RECENT_LIMIT = 8;
   const SMILE_QUICK_FREQUENT_LIMIT = 8;
@@ -33,6 +34,7 @@
   const RECONNECT_MAX_MS = 30000;
   const BOOT_LOADING_MIN_MS = 5000;
   const BOOT_LOADING_MAX_MS = 15000;
+  const MUSIC_REFRESH_MS = 5000;
 
   const CONNECTION_LABELS = {
     connecting: 'Подключение…',
@@ -72,6 +74,11 @@
     if (className) el.className = className;
     if (text !== undefined && text !== null) el.textContent = String(text);
     return el;
+  }
+
+  function csrfToken() {
+    const meta = document.querySelector('meta[name="csrf"]');
+    return meta ? (meta.getAttribute('content') || '') : '';
   }
 
   function countChars(text) {
@@ -190,6 +197,13 @@
     return safeGetStorage(SMILE_PANEL_KEY) !== '0';
   }
 
+  function loadSidebarMoreHeight() {
+    const raw = safeGetStorage(SIDEBAR_MORE_KEY);
+    if (!raw) return 0;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
+  }
+
   function pad2(value) {
     return String(value).padStart(2, '0');
   }
@@ -200,6 +214,7 @@
 
   const els = {
     chatTitle: byId('chat-title'),
+    smileDialogTitle: byId('smile-dialog-title'),
     selfNick: byId('self-nick'),
     roomSelect: byId('room-select'),
     connIndicator: byId('conn-indicator'),
@@ -220,6 +235,9 @@
     chatLoadingNote: byId('chat-loading-note'),
     newMessages: byId('new-messages'),
     onlinePanel: byId('online-panel'),
+    userlistWrap: byId('userlist-wrap'),
+    sidebarSplitter: byId('sidebar-splitter'),
+    morePanel: byId('more-panel'),
     onlineCount: byId('online-count'),
     onlineClose: byId('online-close'),
     onlineList: byId('online-list'),
@@ -232,6 +250,24 @@
     smileBar: byId('smile-bar'),
     smileQuick: byId('smile-quick'),
     smileDialog: byId('smile-dialog'),
+    musicPanel: byId('smile-panel-music'),
+    musicError: byId('music-error'),
+    musicStatus: byId('music-status'),
+    musicSummary: byId('music-summary'),
+    musicLibrary: byId('music-library'),
+    musicRequests: byId('music-requests'),
+    musicSuggestions: byId('music-suggestions'),
+    musicSections: byId('music-sections'),
+    musicUploadForm: byId('music-upload-form'),
+    musicUploadSection: byId('music-upload-section'),
+    musicEditForm: byId('music-edit-form'),
+    musicEditId: byId('music-edit-id'),
+    musicEditTitle: byId('music-edit-title'),
+    musicEditArtist: byId('music-edit-artist'),
+    musicEditSection: byId('music-edit-section'),
+    musicSuggestForm: byId('music-suggest-form'),
+    musicSectionAddForm: byId('music-section-add-form'),
+    musicSuggestNote: byId('music-suggest-note'),
     privateChip: byId('private-chip'),
     privateNick: byId('private-nick'),
     privateCancel: byId('private-cancel'),
@@ -309,6 +345,17 @@
     bootHidden: false,
     bootInterval: null,
     bootMaxTimer: null,
+    musicData: null,
+    musicLoading: false,
+    musicReloadQueued: false,
+    musicPollTimer: null,
+    musicSubtab: 'library',
+    musicErrorTimer: null,
+    musicStatusTimer: null,
+    musicAudio: null,
+    musicPlayButton: null,
+    sidebarMoreHeight: loadSidebarMoreHeight(),
+    sidebarDrag: null,
   };
 
   // -------------------------------------------------------------------------
@@ -554,6 +601,27 @@
     }
   }
 
+  function appendMusicMessage(body, view) {
+    const music = view && view.music && typeof view.music === 'object' ? view.music : null;
+    if (!music || !(Number(music.track_id) > 0)) {
+      body.append(makeEl('span', 'msg-text', view && typeof view.text === 'string' ? view.text : ''));
+      return;
+    }
+    const attach = makeEl('span', 'music-attach');
+    attach.append(makeEl('span', 'music-attach-note', '♪'));
+    attach.append(makeEl('span', 'music-attach-title', music.title || 'Без названия'));
+    if (music.artist) {
+      attach.append(makeEl('span', 'music-attach-artist', ' — ' + music.artist));
+    }
+    const button = makeEl('button', 'retro-button music-play-button', '▶ Плей');
+    button.type = 'button';
+    button.dataset.musicPlay = String(music.track_id);
+    button.setAttribute('aria-label', 'Включить ' + (music.title || 'трек'));
+    button.setAttribute('aria-pressed', 'false');
+    attach.append(' ', button);
+    body.append(attach);
+  }
+
   function createMessageRow(view) {
     const kind = typeof view.kind === 'string' && view.kind ? view.kind : 'public';
     const from = view.from && typeof view.from === 'object' ? view.from : null;
@@ -570,6 +638,18 @@
       row.classList.add(kind === 'join' ? 'msg-join' : 'msg-part');
       body.append(starSpan(), document.createTextNode(' '));
       appendJoinPartContent(body, view, from, kind);
+      row.append(body);
+      return row;
+    }
+
+    if (kind === 'music') {
+      row.classList.add('msg-music');
+      if (from && from.nick) {
+        body.append(createNickButton(String(from.nick), from.nick_style, own, { brackets: true }));
+        body.append(document.createTextNode(' '));
+      }
+      appendMusicMessage(body, view);
+      if (own && selfSet('highlight_own')) row.classList.add('own');
       row.append(body);
       return row;
     }
@@ -693,6 +773,7 @@
   }
 
   function clearFeed(placeholderText) {
+    stopMusicPlayback();
     els.messages.replaceChildren();
     if (placeholderText) els.messages.append(makeFeedPlaceholder(placeholderText));
     state.unseen = 0;
@@ -702,6 +783,7 @@
   }
 
   function renderHistory(history) {
+    stopMusicPlayback();
     els.messages.replaceChildren();
     const fragment = document.createDocumentFragment();
     let count = 0;
@@ -2559,12 +2641,23 @@
       const panel = panelId ? document.getElementById(panelId) : null;
       if (panel) panel.hidden = !selected;
     });
+    if (els.smileDialogTitle) {
+      els.smileDialogTitle.textContent = active === 'music' ? 'Музыка' : 'Смайлы';
+    }
+    if (els.smileDialog) els.smileDialog.classList.toggle('music-mode', active === 'music');
+    if (els.smileDialog) {
+      const closeButton = els.smileDialog.querySelector('.win-close');
+      if (closeButton) {
+        closeButton.setAttribute('aria-label', active === 'music' ? 'Закрыть музыку' : 'Закрыть смайлы');
+      }
+    }
+    syncMusicPolling();
   }
 
   function openSmileGallery(galleryId) {
     if (!els.smileDialog) return;
-    selectSmileTab(galleryId);
     openDialog(els.smileDialog);
+    selectSmileTab(galleryId);
     const activeTab = els.smileDialog.querySelector('[data-smile-tab][aria-selected="true"]');
     if (activeTab && typeof activeTab.focus === 'function') {
       try {
@@ -2578,6 +2671,7 @@
   function initSmiles() {
     renderSmileGalleries();
     renderSmileQuick();
+    selectMusicTab('library');
     selectSmileTab('1');
     updateSmilePanelUi();
   }
@@ -2595,6 +2689,765 @@
     selectSmileTab(next.dataset.smileTab);
     next.focus();
     event.preventDefault();
+  }
+
+  function showMusicError(message) {
+    if (!els.musicError) return;
+    els.musicError.textContent = message || '';
+    els.musicError.hidden = !message;
+    if (state.musicErrorTimer !== null) {
+      window.clearTimeout(state.musicErrorTimer);
+      state.musicErrorTimer = null;
+    }
+    if (message) {
+      state.musicErrorTimer = window.setTimeout(() => {
+        els.musicError.hidden = true;
+        els.musicError.textContent = '';
+        state.musicErrorTimer = null;
+      }, 7000);
+    }
+  }
+
+  function showMusicStatus(message) {
+    if (!els.musicStatus) return;
+    els.musicStatus.textContent = message || '';
+    els.musicStatus.hidden = !message;
+    if (state.musicStatusTimer !== null) {
+      window.clearTimeout(state.musicStatusTimer);
+      state.musicStatusTimer = null;
+    }
+    if (message) {
+      state.musicStatusTimer = window.setTimeout(() => {
+        els.musicStatus.hidden = true;
+        els.musicStatus.textContent = '';
+        state.musicStatusTimer = null;
+      }, 5000);
+    }
+  }
+
+  async function musicFetch(path, options) {
+    const opts = Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options || {});
+    const headers = new Headers(opts.headers || {});
+    headers.set('Accept', 'application/json');
+    if (opts.method && String(opts.method).toUpperCase() !== 'GET') {
+      headers.set('X-CSRF-Token', csrfToken());
+    }
+    opts.headers = headers;
+    const response = await fetch(path, opts);
+    const text = await response.text();
+    let data = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch (err) {
+        data = null;
+      }
+    }
+    if (!response.ok) {
+      let message = data && data.error ? String(data.error) : '';
+      if (!message) {
+        if (response.status === 403) message = 'Сессия истекла или недостаточно прав.';
+        else if (response.status === 413) message = 'Файл слишком большой.';
+        else message = 'Ошибка запроса (' + response.status + ').';
+      }
+      throw new Error(message);
+    }
+    return data || {};
+  }
+
+  function musicPost(path, body) {
+    const opts = { method: 'POST' };
+    if (body instanceof FormData) {
+      opts.body = body;
+    } else if (body) {
+      const params = body instanceof URLSearchParams ? body : new URLSearchParams(body);
+      opts.body = params;
+      opts.headers = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
+    }
+    return musicFetch(path, opts);
+  }
+
+  function musicTabActive() {
+    return !!(els.smileDialog && els.smileDialog.open &&
+      els.musicPanel && !els.musicPanel.hidden);
+  }
+
+  function stopMusicPolling() {
+    if (state.musicPollTimer !== null) {
+      window.clearInterval(state.musicPollTimer);
+      state.musicPollTimer = null;
+    }
+  }
+
+  function startMusicPolling() {
+    if (!musicTabActive()) return;
+    if (state.musicPollTimer === null) {
+      state.musicPollTimer = window.setInterval(refreshMusic, MUSIC_REFRESH_MS);
+    }
+    refreshMusic();
+  }
+
+  function syncMusicPolling() {
+    if (musicTabActive()) startMusicPolling();
+    else stopMusicPolling();
+  }
+
+  function musicSizeText(size) {
+    const bytes = Number(size) || 0;
+    if (bytes <= 0) return '';
+    if (bytes >= 1024 * 1024) {
+      return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' МБ';
+    }
+    return Math.max(1, Math.round(bytes / 1024)) + ' КБ';
+  }
+
+  function musicActionButton(label, action, id, extraClass) {
+    const button = makeEl('button', 'retro-button music-btn' + (extraClass ? ' ' + extraClass : ''), label);
+    button.type = 'button';
+    button.dataset.musicAction = action;
+    button.dataset.id = String(id);
+    return button;
+  }
+
+  function selectMusicTab(name) {
+    if (!els.musicPanel) return;
+    const tabs = Array.from(els.musicPanel.querySelectorAll('[data-music-tab]'));
+    let active = String(name || 'library');
+    if (!tabs.some((tab) => tab.dataset.musicTab === active && !tab.hidden)) {
+      active = 'library';
+    }
+    tabs.forEach((tab) => {
+      const selected = tab.dataset.musicTab === active;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.tabIndex = selected ? 0 : -1;
+      const panelId = tab.getAttribute('aria-controls') || '';
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (panel) panel.hidden = !selected;
+    });
+    state.musicSubtab = active;
+  }
+
+  function applyMusicAdminVisibility(canManage) {
+    if (!els.musicPanel) return;
+    els.musicPanel.querySelectorAll('[data-admin-only]').forEach((node) => {
+      node.hidden = !canManage;
+    });
+    if (!canManage && ['requests', 'suggestions', 'manage'].includes(state.musicSubtab)) {
+      state.musicSubtab = 'library';
+    }
+  }
+
+  function renderMusicTracks(container, groupName, tracks, data) {
+    const section = makeEl('div', 'music-section');
+    section.append(makeEl('h3', 'music-section-title', groupName + ' (' + tracks.length + ')'));
+    tracks.forEach((track) => {
+      const row = makeEl('div', 'music-track');
+      const main = makeEl('div', 'music-track-main');
+      main.append(makeEl('div', 'music-track-title', track.title || 'Без названия'));
+      const meta = [];
+      if (track.artist) meta.push(String(track.artist));
+      const sizeText = musicSizeText(track.size);
+      if (sizeText) meta.push(sizeText);
+      if (meta.length) main.append(makeEl('div', 'music-track-meta', meta.join(' · ')));
+
+      const actions = makeEl('div', 'music-track-actions');
+      const requested = track.requested === true;
+      const limitReached = Number(data.my_pending_play) >= Number(data.play_limit);
+      const requestLabel = requested ? 'Заказано' : (limitReached ? 'Лимит 10' : 'Заказать');
+      const requestButton = makeEl('button', 'retro-button music-btn', requestLabel);
+      requestButton.type = 'button';
+      requestButton.disabled = requested || limitReached;
+      if (!requestButton.disabled) {
+        requestButton.dataset.musicAction = 'request-track';
+        requestButton.dataset.id = String(track.id);
+        requestButton.title = 'Попросить администратора включить этот трек';
+      } else if (requested) {
+        requestButton.title = 'Этот трек уже заказан';
+      } else {
+        requestButton.title = 'В очереди уже 10 ваших заказов';
+      }
+      actions.append(requestButton);
+      if (data.can_manage) {
+        actions.append(
+          musicActionButton('▶ Включить', 'play-track', track.id, 'music-btn-primary'),
+          musicActionButton('Изменить', 'edit-track', track.id),
+          musicActionButton('Убрать', 'delete-track', track.id, 'music-btn-danger')
+        );
+      }
+      row.append(main, actions);
+      section.append(row);
+    });
+    container.append(section);
+  }
+
+  function renderMusicLibrary(data) {
+    if (!els.musicLibrary) return;
+    els.musicLibrary.replaceChildren();
+    const tracks = Array.isArray(data.tracks) ? data.tracks : [];
+    if (!tracks.length) {
+      els.musicLibrary.append(makeEl('div', 'music-empty', 'В библиотеке пока нет треков.'));
+      return;
+    }
+    const sections = Array.isArray(data.sections) ? data.sections : [];
+    const groups = new Map();
+    sections.forEach((section) => groups.set(Number(section.id), { name: section.name, tracks: [] }));
+    const noSection = { name: 'Без раздела', tracks: [] };
+    tracks.forEach((track) => {
+      const key = track.section_id === null || track.section_id === undefined ? 0 : Number(track.section_id);
+      const group = key && groups.has(key) ? groups.get(key) : noSection;
+      group.tracks.push(track);
+    });
+    groups.forEach((group) => {
+      if (group.tracks.length) renderMusicTracks(els.musicLibrary, group.name, group.tracks, data);
+    });
+    if (noSection.tracks.length) renderMusicTracks(els.musicLibrary, noSection.name, noSection.tracks, data);
+  }
+
+  function renderMusicQueueItem(container, item, kind) {
+    const row = makeEl('div', 'music-queue-item');
+    const main = makeEl('div', 'music-queue-main');
+    if (kind === 'play') {
+      main.append(makeEl('div', 'music-queue-title', (item.title || 'Без названия') + (item.artist ? ' — ' + item.artist : '')));
+      main.append(makeEl('div', 'music-queue-meta', 'Заказал(а): ' + (item.nick || '—') + ' · ' + formatDateTime(Number(item.created_at) || 0)));
+    } else {
+      main.append(makeEl('div', 'music-queue-title', (item.title || 'Без названия') + (item.artist ? ' — ' + item.artist : '')));
+      main.append(makeEl('div', 'music-queue-meta', 'Заявка от: ' + (item.nick || '—') + ' · ' + formatDateTime(Number(item.created_at) || 0)));
+      const link = makeEl('a', 'music-queue-link', item.url || '');
+      link.href = item.url || '#';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      main.append(link);
+    }
+    const actions = makeEl('div', 'music-queue-actions');
+    if (kind === 'play') {
+      actions.append(
+        musicActionButton('Включить', 'play-request', item.id, 'music-btn-primary'),
+        musicActionButton('Отклонить', 'reject-request', item.id)
+      );
+    } else {
+      actions.append(
+        musicActionButton('Принять', 'fulfill-suggestion', item.id, 'music-btn-primary'),
+        musicActionButton('Отклонить', 'reject-suggestion', item.id)
+      );
+    }
+    row.append(main, actions);
+    container.append(row);
+  }
+
+  function renderMusicRequests(data) {
+    if (!els.musicRequests) return;
+    els.musicRequests.replaceChildren();
+    const requests = Array.isArray(data.requests) ? data.requests : [];
+    if (!requests.length) {
+      els.musicRequests.append(makeEl('div', 'music-empty', 'Очередь заказов пуста.'));
+      return;
+    }
+    requests.forEach((request) => renderMusicQueueItem(els.musicRequests, request, 'play'));
+  }
+
+  function renderMusicSuggestions(data) {
+    if (!els.musicSuggestions) return;
+    els.musicSuggestions.replaceChildren();
+    const suggestions = Array.isArray(data.suggestions) ? data.suggestions : [];
+    if (!suggestions.length) {
+      els.musicSuggestions.append(makeEl('div', 'music-empty', 'Заявок на добавление пусто.'));
+      return;
+    }
+    suggestions.forEach((suggestion) => renderMusicQueueItem(els.musicSuggestions, suggestion, 'add'));
+  }
+
+  function renderMusicSections(data) {
+    const sections = Array.isArray(data.sections) ? data.sections : [];
+    const fillSectionSelect = (select) => {
+      if (!select) return;
+      const previous = select.value;
+      select.replaceChildren();
+      const none = document.createElement('option');
+      none.value = '0';
+      none.textContent = 'Без раздела';
+      select.append(none);
+      sections.forEach((section) => {
+        const option = document.createElement('option');
+        option.value = String(section.id);
+        option.textContent = section.name;
+        select.append(option);
+      });
+      if (previous && Array.from(select.options).some((option) => option.value === previous)) {
+        select.value = previous;
+      }
+    };
+    fillSectionSelect(els.musicUploadSection);
+    fillSectionSelect(els.musicEditSection);
+    if (!els.musicSections) return;
+    els.musicSections.replaceChildren();
+    if (!sections.length) {
+      els.musicSections.append(makeEl('div', 'music-empty', 'Разделов пока нет.'));
+      return;
+    }
+    sections.forEach((section) => {
+      const row = makeEl('div', 'music-section-admin');
+      const input = makeEl('input', 'isel music-input');
+      input.type = 'text';
+      input.maxLength = 80;
+      input.value = section.name;
+      input.setAttribute('aria-label', 'Название раздела');
+      row.append(
+        input,
+        musicActionButton('Сохранить', 'rename-section', section.id),
+        musicActionButton('Удалить', 'delete-section', section.id, 'music-btn-danger')
+      );
+      els.musicSections.append(row);
+    });
+  }
+
+  function renderMusic(data) {
+    if (!els.musicPanel || !data) return;
+    const canManage = data.can_manage === true;
+    applyMusicAdminVisibility(canManage);
+    if (els.musicSummary) {
+      const parts = [
+        'Ваши заказы в очереди: ' + (Number(data.my_pending_play) || 0) + ' из ' + (Number(data.play_limit) || 10),
+        'Ваши заявки на добавление: ' + (Number(data.my_pending_add) || 0) + ' из ' + (Number(data.add_limit) || 10),
+      ];
+      if (canManage) {
+        parts.push('Всего в очереди: ' + (Array.isArray(data.requests) ? data.requests.length : 0) + ' заказов, ' +
+          (Array.isArray(data.suggestions) ? data.suggestions.length : 0) + ' заявок');
+      }
+      els.musicSummary.textContent = parts.join(' · ');
+    }
+    if (els.musicSuggestNote) {
+      els.musicSuggestNote.textContent = 'Ваши активные заявки на добавление: ' +
+        (Number(data.my_pending_add) || 0) + ' из ' + (Number(data.add_limit) || 10) + '.';
+    }
+    if (canManage && els.musicPanel) {
+      const requestsTab = els.musicPanel.querySelector('[data-music-tab="requests"]');
+      const suggestionsTab = els.musicPanel.querySelector('[data-music-tab="suggestions"]');
+      if (requestsTab) {
+        const count = Array.isArray(data.requests) ? data.requests.length : 0;
+        requestsTab.textContent = 'Заказы' + (count ? ' (' + count + ')' : '');
+      }
+      if (suggestionsTab) {
+        const count = Array.isArray(data.suggestions) ? data.suggestions.length : 0;
+        suggestionsTab.textContent = 'Заявки' + (count ? ' (' + count + ')' : '');
+      }
+    }
+    if (canManage) {
+      renderMusicRequests(data);
+      renderMusicSuggestions(data);
+      renderMusicSections(data);
+    }
+    renderMusicLibrary(data);
+    selectMusicTab(state.musicSubtab);
+  }
+
+  async function refreshMusic() {
+    if (state.musicLoading) {
+      state.musicReloadQueued = true;
+      return;
+    }
+    if (!els.musicPanel) return;
+    state.musicLoading = true;
+    if (!state.musicData && els.musicLibrary) {
+      els.musicLibrary.replaceChildren(makeEl('div', 'music-empty', 'Загрузка музыки…'));
+    }
+    try {
+      const data = await musicFetch('/api/music/library');
+      state.musicData = data;
+      renderMusic(data);
+    } catch (err) {
+      if (!state.musicData) showMusicError(err.message || 'Не удалось загрузить музыку.');
+    } finally {
+      state.musicLoading = false;
+      if (state.musicReloadQueued) {
+        state.musicReloadQueued = false;
+        refreshMusic();
+      }
+    }
+  }
+
+  async function handleMusicAction(button) {
+    const action = button.dataset.musicAction || '';
+    const id = button.dataset.id || '';
+    if (!action || !id) return;
+    if (action === 'edit-track') {
+      beginMusicTrackEdit(id);
+      return;
+    }
+    let path = '';
+    let body = null;
+    let success = '';
+    if (action === 'request-track') {
+      path = '/api/music/tracks/' + encodeURIComponent(id) + '/request';
+      success = 'Заказ отправлен администратору.';
+    } else if (action === 'play-track') {
+      path = '/api/music/tracks/' + encodeURIComponent(id) + '/play';
+      success = 'Песня отправлена в чат.';
+    } else if (action === 'delete-track') {
+      if (!window.confirm('Убрать трек из библиотеки? Уже отправленные в чат сообщения с ним останутся.')) return;
+      path = '/api/music/tracks/' + encodeURIComponent(id) + '/delete';
+      success = 'Трек убран из библиотеки.';
+    } else if (action === 'play-request') {
+      path = '/api/music/requests/' + encodeURIComponent(id) + '/play';
+      success = 'Песня отправлена в чат.';
+    } else if (action === 'reject-request') {
+      path = '/api/music/requests/' + encodeURIComponent(id) + '/reject';
+      success = 'Заказ отклонён.';
+    } else if (action === 'fulfill-suggestion') {
+      path = '/api/music/suggestions/' + encodeURIComponent(id) + '/fulfill';
+      success = 'Заявка принята.';
+    } else if (action === 'reject-suggestion') {
+      path = '/api/music/suggestions/' + encodeURIComponent(id) + '/reject';
+      success = 'Заявка отклонена.';
+    } else if (action === 'rename-section') {
+      const row = button.closest('.music-section-admin');
+      const input = row ? row.querySelector('input') : null;
+      const name = input ? input.value.trim() : '';
+      if (!name) {
+        showMusicError('Укажите название раздела.');
+        return;
+      }
+      path = '/api/music/sections/' + encodeURIComponent(id);
+      body = { name };
+      success = 'Раздел переименован.';
+    } else if (action === 'delete-section') {
+      if (!window.confirm('Удалить раздел? Треки из него останутся без раздела.')) return;
+      path = '/api/music/sections/' + encodeURIComponent(id) + '/delete';
+      success = 'Раздел удалён.';
+    } else {
+      return;
+    }
+    button.disabled = true;
+    try {
+      await musicPost(path, body);
+      showMusicError('');
+      showMusicStatus(success);
+      await refreshMusic();
+    } catch (err) {
+      showMusicError(err.message || 'Не удалось выполнить действие.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function beginMusicTrackEdit(trackID) {
+    if (!els.musicEditForm) return;
+    const tracks = state.musicData && Array.isArray(state.musicData.tracks) ? state.musicData.tracks : [];
+    const track = tracks.find((item) => String(item.id) === String(trackID));
+    if (!track) {
+      showMusicError('Трек не найден в библиотеке.');
+      return;
+    }
+    if (els.musicEditId) els.musicEditId.value = String(track.id);
+    if (els.musicEditTitle) els.musicEditTitle.value = track.title || '';
+    if (els.musicEditArtist) els.musicEditArtist.value = track.artist || '';
+    if (els.musicEditSection) {
+      const value = track.section_id === null || track.section_id === undefined ? '0' : String(track.section_id);
+      if (Array.from(els.musicEditSection.options).some((option) => option.value === value)) {
+        els.musicEditSection.value = value;
+      }
+    }
+    selectMusicTab('manage');
+    if (typeof els.musicEditForm.scrollIntoView === 'function') {
+      els.musicEditForm.scrollIntoView({ block: 'nearest' });
+    }
+    if (els.musicEditTitle) els.musicEditTitle.focus();
+  }
+
+  function handleMusicClick(event) {
+    if (!els.musicPanel || !(event.target instanceof Element)) return;
+    const tab = event.target.closest('[data-music-tab]');
+    if (tab && els.musicPanel.contains(tab)) {
+      selectMusicTab(tab.dataset.musicTab);
+      return;
+    }
+    const button = event.target.closest('button[data-music-action]');
+    if (!button || !els.musicPanel.contains(button)) return;
+    handleMusicAction(button);
+  }
+
+  function handleMusicTabsKeyDown(event) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const tab = event.target instanceof Element ? event.target.closest('[data-music-tab]') : null;
+    if (!tab || !els.musicPanel || !els.musicPanel.contains(tab)) return;
+    const tabs = Array.from(els.musicPanel.querySelectorAll('[data-music-tab]')).filter((node) => !node.hidden);
+    const index = tabs.indexOf(tab);
+    if (index < 0) return;
+    const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    if (!next) return;
+    selectMusicTab(next.dataset.musicTab);
+    next.focus();
+    event.preventDefault();
+  }
+
+  async function handleMusicSuggestSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      await musicPost('/api/music/suggest', new URLSearchParams(new FormData(form)));
+      form.reset();
+      showMusicError('');
+      showMusicStatus('Заявка на добавление отправлена.');
+      await refreshMusic();
+    } catch (err) {
+      showMusicError(err.message || 'Не удалось отправить заявку.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  async function handleMusicUploadSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fileInput = form.querySelector('input[type="file"]');
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+      showMusicError('Выберите файл трека.');
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      showMusicError('Файл больше 50 МБ.');
+      return;
+    }
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      await musicFetch('/api/music/upload', { method: 'POST', body: new FormData(form) });
+      form.reset();
+      showMusicError('');
+      showMusicStatus('Трек загружен.');
+      await refreshMusic();
+    } catch (err) {
+      showMusicError(err.message || 'Не удалось загрузить трек.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  async function handleMusicEditSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const id = els.musicEditId ? String(els.musicEditId.value || '').trim() : '';
+    if (!id) {
+      showMusicError('Сначала нажмите «Изменить» у трека в библиотеке.');
+      return;
+    }
+    const title = els.musicEditTitle ? String(els.musicEditTitle.value || '').trim() : '';
+    const artist = els.musicEditArtist ? String(els.musicEditArtist.value || '').trim() : '';
+    const section = els.musicEditSection ? String(els.musicEditSection.value || '0') : '0';
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      await musicPost('/api/music/tracks/' + encodeURIComponent(id) + '/update', {
+        title,
+        artist,
+        section_id: section,
+      });
+      form.reset();
+      showMusicError('');
+      showMusicStatus('Трек изменён.');
+      await refreshMusic();
+    } catch (err) {
+      showMusicError(err.message || 'Не удалось изменить трек.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  async function handleMusicSectionAddSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      await musicPost('/api/music/sections', new URLSearchParams(new FormData(form)));
+      form.reset();
+      showMusicError('');
+      showMusicStatus('Раздел добавлен.');
+      await refreshMusic();
+    } catch (err) {
+      showMusicError(err.message || 'Не удалось добавить раздел.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  function stopMusicPlayback() {
+    const audio = state.musicAudio;
+    const button = state.musicPlayButton;
+    state.musicAudio = null;
+    state.musicPlayButton = null;
+    if (audio) {
+      try {
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      } catch (err) {
+        // ignore
+      }
+    }
+    if (button) {
+      button.textContent = '▶ Плей';
+      button.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  function toggleMusicPlayback(button, trackID) {
+    if (!trackID) return;
+    if (state.musicAudio && state.musicPlayButton === button) {
+      if (state.musicAudio.paused) {
+        state.musicAudio.play().catch(() => {
+          showMusicError('Не удалось воспроизвести трек.');
+        });
+      } else {
+        state.musicAudio.pause();
+      }
+      return;
+    }
+    stopMusicPlayback();
+    const audio = new Audio('/music/track/' + encodeURIComponent(String(trackID)) + '/audio');
+    audio.preload = 'metadata';
+    state.musicAudio = audio;
+    state.musicPlayButton = button;
+    audio.addEventListener('play', () => {
+      if (state.musicAudio !== audio) return;
+      button.textContent = '⏸ Пауза';
+      button.setAttribute('aria-pressed', 'true');
+    });
+    audio.addEventListener('pause', () => {
+      if (state.musicAudio !== audio) return;
+      button.textContent = '▶ Плей';
+      button.setAttribute('aria-pressed', 'false');
+    });
+    audio.addEventListener('ended', () => {
+      if (state.musicAudio !== audio) return;
+      button.textContent = '▶ Плей';
+      button.setAttribute('aria-pressed', 'false');
+    });
+    audio.addEventListener('error', () => {
+      if (state.musicAudio !== audio) return;
+      button.textContent = '▶ Плей';
+      button.setAttribute('aria-pressed', 'false');
+    });
+    audio.play().catch(() => {
+      if (state.musicAudio !== audio) return;
+      button.textContent = '▶ Плей';
+      button.setAttribute('aria-pressed', 'false');
+      showMusicError('Не удалось воспроизвести трек.');
+    });
+  }
+
+  function handleMusicPlayClick(event) {
+    const target = event.target instanceof Element ? event.target.closest('button[data-music-play]') : null;
+    if (!target || !els.messages.contains(target)) return;
+    toggleMusicPlayback(target, Number(target.dataset.musicPlay) || 0);
+  }
+
+  function sidebarMoreBounds() {
+    if (!els.onlinePanel || !els.morePanel) return { min: 0, max: 0 };
+    const title = els.onlinePanel.querySelector('.online-win-title');
+    const titleHeight = title ? title.offsetHeight : 0;
+    const splitterHeight = els.sidebarSplitter ? els.sidebarSplitter.offsetHeight : 0;
+    const min = 64;
+    const max = Math.max(min, els.onlinePanel.clientHeight - titleHeight - splitterHeight - 90);
+    return { min, max };
+  }
+
+  function applySidebarMoreHeight() {
+    if (!els.morePanel || !els.sidebarSplitter || state.sidebarDrag) return;
+    if (isMobileLayout()) {
+      els.morePanel.style.height = '';
+      els.morePanel.style.flexBasis = '';
+      return;
+    }
+    const bounds = sidebarMoreBounds();
+    els.sidebarSplitter.setAttribute('aria-valuemin', String(bounds.min));
+    els.sidebarSplitter.setAttribute('aria-valuemax', String(bounds.max));
+    if (!state.sidebarMoreHeight) {
+      els.morePanel.style.height = '';
+      els.morePanel.style.flexBasis = '';
+      els.sidebarSplitter.setAttribute('aria-valuenow', String(Math.round(els.morePanel.getBoundingClientRect().height)));
+      return;
+    }
+    const height = Math.max(bounds.min, Math.min(bounds.max, Math.round(state.sidebarMoreHeight)));
+    state.sidebarMoreHeight = height;
+    els.morePanel.style.height = height + 'px';
+    els.morePanel.style.flexBasis = height + 'px';
+    els.sidebarSplitter.setAttribute('aria-valuenow', String(height));
+  }
+
+  function setSidebarMoreHeight(height, persist) {
+    if (!els.morePanel || !els.sidebarSplitter) return;
+    const bounds = sidebarMoreBounds();
+    const next = Math.max(bounds.min, Math.min(bounds.max, Math.round(height)));
+    state.sidebarMoreHeight = next;
+    els.morePanel.style.height = next + 'px';
+    els.morePanel.style.flexBasis = next + 'px';
+    els.sidebarSplitter.setAttribute('aria-valuenow', String(next));
+    if (persist) safeSetStorage(SIDEBAR_MORE_KEY, String(next));
+  }
+
+  function resetSidebarMoreHeight() {
+    state.sidebarMoreHeight = 0;
+    safeSetStorage(SIDEBAR_MORE_KEY, '0');
+    applySidebarMoreHeight();
+  }
+
+  function handleSidebarSplitterDown(event) {
+    if (!els.morePanel || !els.sidebarSplitter || isMobileLayout() || event.button !== 0) return;
+    event.preventDefault();
+    state.sidebarDrag = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startHeight: els.morePanel.getBoundingClientRect().height,
+    };
+    document.body.classList.add('is-resizing-sidebar');
+    if (typeof els.sidebarSplitter.setPointerCapture === 'function') {
+      try {
+        els.sidebarSplitter.setPointerCapture(event.pointerId);
+      } catch (err) {
+        // ignore
+      }
+    }
+  }
+
+  function handleSidebarSplitterMove(event) {
+    const drag = state.sidebarDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    event.preventDefault();
+    setSidebarMoreHeight(drag.startHeight + (drag.startY - event.clientY), false);
+  }
+
+  function handleSidebarSplitterUp(event) {
+    const drag = state.sidebarDrag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    state.sidebarDrag = null;
+    document.body.classList.remove('is-resizing-sidebar');
+    if (els.sidebarSplitter && typeof els.sidebarSplitter.releasePointerCapture === 'function') {
+      try {
+        els.sidebarSplitter.releasePointerCapture(drag.pointerId);
+      } catch (err) {
+        // ignore
+      }
+    }
+    if (els.morePanel) {
+      setSidebarMoreHeight(els.morePanel.getBoundingClientRect().height, true);
+    }
+  }
+
+  function handleSidebarSplitterKeyDown(event) {
+    const handled = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+    if (!handled.includes(event.key) || !els.morePanel || isMobileLayout()) return;
+    event.preventDefault();
+    const bounds = sidebarMoreBounds();
+    const current = state.sidebarMoreHeight || els.morePanel.getBoundingClientRect().height;
+    let next = current;
+    if (event.key === 'ArrowUp') next = current + 16;
+    else if (event.key === 'ArrowDown') next = current - 16;
+    else if (event.key === 'Home') next = bounds.min;
+    else if (event.key === 'End') next = bounds.max;
+    setSidebarMoreHeight(next, true);
   }
 
   function handleSmileClick(event) {
@@ -2627,10 +3480,20 @@
     if (els.smileDialog) {
       els.smileDialog.addEventListener('click', handleSmileClick);
       els.smileDialog.addEventListener('keydown', handleSmileTabsKeyDown);
+      els.smileDialog.addEventListener('close', stopMusicPolling);
     }
+    if (els.musicPanel) {
+      els.musicPanel.addEventListener('click', handleMusicClick);
+      els.musicPanel.addEventListener('keydown', handleMusicTabsKeyDown);
+    }
+    if (els.musicUploadForm) els.musicUploadForm.addEventListener('submit', handleMusicUploadSubmit);
+    if (els.musicEditForm) els.musicEditForm.addEventListener('submit', handleMusicEditSubmit);
+    if (els.musicSuggestForm) els.musicSuggestForm.addEventListener('submit', handleMusicSuggestSubmit);
+    if (els.musicSectionAddForm) els.musicSectionAddForm.addEventListener('submit', handleMusicSectionAddSubmit);
     els.messages.addEventListener('scroll', handleFeedScroll, { passive: true });
     els.messages.addEventListener('click', handleFeedClick);
     els.messages.addEventListener('click', handlePrivateLabelClick);
+    els.messages.addEventListener('click', handleMusicPlayClick);
     els.messages.addEventListener('load', handleFeedImageLoad, true);
     els.newMessages.addEventListener('click', () => {
       state.unseen = 0;
@@ -2660,6 +3523,14 @@
       else openDrawer();
     });
     els.onlineClose.addEventListener('click', () => closeDrawer(true));
+    if (els.sidebarSplitter) {
+      els.sidebarSplitter.addEventListener('pointerdown', handleSidebarSplitterDown);
+      els.sidebarSplitter.addEventListener('keydown', handleSidebarSplitterKeyDown);
+      els.sidebarSplitter.addEventListener('dblclick', resetSidebarMoreHeight);
+    }
+    document.addEventListener('pointermove', handleSidebarSplitterMove);
+    document.addEventListener('pointerup', handleSidebarSplitterUp);
+    document.addEventListener('pointercancel', handleSidebarSplitterUp);
     els.drawerBackdrop.addEventListener('click', () => closeDrawer(true));
     els.kickedContinue.addEventListener('click', navigateFromKick);
     els.errorReload.addEventListener('click', () => window.location.reload());
@@ -2696,6 +3567,7 @@
     });
     window.addEventListener('online', handleWindowOnline);
     window.addEventListener('offline', handleWindowOffline);
+    window.addEventListener('resize', applySidebarMoreHeight);
     window.addEventListener('pagehide', handlePageHide);
     window.addEventListener('pageshow', handlePageShow);
 
@@ -2714,6 +3586,7 @@
     startBootLoading();
     initSmiles();
     wireEvents();
+    applySidebarMoreHeight();
     applyTitle(initialTitle);
     updateSelfUi();
     updatePrivateUi();

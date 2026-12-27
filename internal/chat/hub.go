@@ -304,12 +304,13 @@ func messageViewFromStored(m store.Message, includeHost bool) *MessageView {
 	var meta messageMeta
 	_ = json.Unmarshal([]byte(m.MetaJSON), &meta)
 	v := &MessageView{
-		ID:   m.ID,
-		Kind: m.Kind,
-		TS:   m.CreatedAt,
-		Room: m.Room,
-		Text: m.Text,
-		HTML: meta.HTML,
+		ID:    m.ID,
+		Kind:  m.Kind,
+		TS:    m.CreatedAt,
+		Room:  m.Room,
+		Text:  m.Text,
+		HTML:  meta.HTML,
+		Music: meta.Music,
 	}
 	if m.FromNick != "" {
 		v.From = &UserBrief{

@@ -122,6 +122,14 @@ type MessageView struct {
 	Phrase string     `json:"phrase,omitempty"`
 	Host   string     `json:"host,omitempty"`
 	Reason string     `json:"reason,omitempty"`
+	Music  *MusicView `json:"music,omitempty"`
+}
+
+type MusicView struct {
+	TrackID int64  `json:"track_id"`
+	Title   string `json:"title"`
+	Artist  string `json:"artist,omitempty"`
+	Section string `json:"section,omitempty"`
 }
 
 type InitPayload struct {
@@ -145,6 +153,7 @@ type messageMeta struct {
 	Reason    string       `json:"reason,omitempty"`
 	Smiles    int          `json:"smiles,omitempty"`
 	Mat       int          `json:"mat,omitempty"`
+	Music     *MusicView   `json:"music,omitempty"`
 }
 
 // incoming is the client -> server JSON protocol.

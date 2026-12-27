@@ -101,6 +101,12 @@ var adminRightGroups = []adminRightGroupDef{
 			{"my_status", "Личный статус"},
 		},
 	},
+	{
+		Title: "Музыка",
+		Keys: []adminRightKeyDef{
+			{"music", "Управление музыкой: загрузка, разделы, заказы"},
+		},
+	},
 }
 
 func buildAdminRightsView(cfg *settings.Settings) ([]adminRightsGroup, []adminRightField) {

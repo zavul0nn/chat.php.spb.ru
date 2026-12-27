@@ -62,6 +62,43 @@ func (s *Store) InsertMessage(ctx context.Context, m *Message) error {
 	return err
 }
 
+// InsertMessages inserts a batch of messages atomically. It is used for
+// announcements that have to appear in every room at once.
+func (s *Store) InsertMessages(ctx context.Context, msgs []*Message) error {
+	if len(msgs) == 0 {
+		return nil
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, m := range msgs {
+		if m.MetaJSON == "" {
+			m.MetaJSON = "{}"
+		}
+		if m.Room == "" {
+			m.Room = "main"
+		}
+		if m.CreatedAt == 0 {
+			m.CreatedAt = nowUnix()
+		}
+		res, err := tx.ExecContext(ctx, `INSERT INTO messages
+			(room, kind, from_id, from_nick, to_id, to_nick, text, meta_json, created_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			m.Room, m.Kind, m.FromID, m.FromNick, m.ToID, m.ToNick, m.Text,
+			m.MetaJSON, m.CreatedAt)
+		if err != nil {
+			return err
+		}
+		m.ID, err = res.LastInsertId()
+		if err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
 // LastMessages returns the newest limit messages of a room ordered oldest to
 // newest. Private messages are included; the caller filters them per viewer,
 // matching the old daemon's "50-line buffer" semantics.

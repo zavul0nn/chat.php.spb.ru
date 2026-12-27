@@ -94,7 +94,7 @@
           <h2 id="online-title">Сейчас в чате: <span id="online-count">0</span></h2>
           <button type="button" id="online-close" class="win-close online-close" aria-label="Закрыть список онлайн" title="Закрыть">×</button>
         </div>
-        <div class="userlist-wrap">
+        <div id="userlist-wrap" class="userlist-wrap">
           <table class="user-table" aria-label="Пользователи онлайн">
             <thead>
               <tr>
@@ -109,7 +109,9 @@
           </table>
         </div>
 
-        <section class="more-panel" aria-label="Дополнительные команды">
+        <div id="sidebar-splitter" class="sidebar-splitter" role="separator" aria-orientation="horizontal" aria-label="Изменить высоту окон справа" aria-controls="userlist-wrap more-panel" tabindex="0" title="Потяните мышкой, чтобы изменить высоту"></div>
+
+        <section id="more-panel" class="more-panel" aria-label="Дополнительные команды">
           <h2 class="win-title">Дополнительные команды</h2>
           <div class="more-body">
             <div class="more-line">
@@ -123,6 +125,10 @@
               <button type="button" class="retro-link" data-smile-panel-toggle="more" aria-controls="smile-bar" aria-expanded="true" title="Скрыть панель смайлов">скрыть</button>
               <button type="button" class="retro-link" data-open-smile-gallery="1" title="Основной набор смайлов">Набор</button>
               <button type="button" class="retro-link" data-open-smile-gallery="qip" title="Смайлы QIP">QIP</button>
+            </div>
+            <div class="more-line">
+              <span>Музыка:</span>
+              <button type="button" class="retro-link" data-open-smile-gallery="music" title="Открыть музыкальную библиотеку">Библиотека</button>
             </div>
             <div class="more-line">
               <label for="status-select">Статус:</label>
@@ -259,12 +265,105 @@
         <button type="button" class="win-close" aria-label="Закрыть смайлы" data-close-dialog>×</button>
       </div>
       <div class="modal-body smile-modal-body">
-        <div class="smile-tabs" role="tablist" aria-label="Наборы смайлов">
+        <div class="smile-tabs" role="tablist" aria-label="Смайлы и музыка">
           <button type="button" id="smile-tab-1" class="smile-tab" role="tab" aria-selected="true" aria-controls="smile-gallery-1" data-smile-tab="1">Набор</button>
           <button type="button" id="smile-tab-qip" class="smile-tab" role="tab" aria-selected="false" aria-controls="smile-gallery-qip" data-smile-tab="qip">QIP</button>
+          <button type="button" id="smile-tab-music" class="smile-tab" role="tab" aria-selected="false" aria-controls="smile-panel-music" data-smile-tab="music">Музыка</button>
         </div>
         <section id="smile-gallery-1" class="smile-gallery" role="tabpanel" aria-labelledby="smile-tab-1"></section>
         <section id="smile-gallery-qip" class="smile-gallery" role="tabpanel" aria-labelledby="smile-tab-qip" hidden></section>
+        <section id="smile-panel-music" class="music-panel" role="tabpanel" aria-labelledby="smile-tab-music" hidden>
+          <div class="music-tabs" role="tablist" aria-label="Музыка">
+            <button type="button" id="music-tab-library" class="music-tab" role="tab" aria-selected="true" aria-controls="music-pane-library" data-music-tab="library">Библиотека</button>
+            <button type="button" id="music-tab-requests" class="music-tab" role="tab" aria-selected="false" aria-controls="music-pane-requests" data-music-tab="requests" data-admin-only hidden>Заказы</button>
+            <button type="button" id="music-tab-suggestions" class="music-tab" role="tab" aria-selected="false" aria-controls="music-pane-suggestions" data-music-tab="suggestions" data-admin-only hidden>Заявки</button>
+            <button type="button" id="music-tab-manage" class="music-tab" role="tab" aria-selected="false" aria-controls="music-pane-manage" data-music-tab="manage" data-admin-only hidden>Управление</button>
+            <button type="button" id="music-tab-suggest" class="music-tab" role="tab" aria-selected="false" aria-controls="music-pane-suggest" data-music-tab="suggest">Предложить песню</button>
+          </div>
+          <div id="music-error" class="music-notice music-notice-error" role="alert" hidden></div>
+          <div id="music-status" class="music-notice" role="status" hidden></div>
+          <div id="music-pane-library" class="music-pane" role="tabpanel" aria-labelledby="music-tab-library">
+            <div id="music-summary" class="music-summary"></div>
+            <div id="music-library" class="music-library"></div>
+          </div>
+          <div id="music-pane-requests" class="music-pane" role="tabpanel" aria-labelledby="music-tab-requests" hidden>
+            <div id="music-requests" class="music-list"></div>
+          </div>
+          <div id="music-pane-suggestions" class="music-pane" role="tabpanel" aria-labelledby="music-tab-suggestions" hidden>
+            <div id="music-suggestions" class="music-list"></div>
+          </div>
+          <div id="music-pane-manage" class="music-pane" role="tabpanel" aria-labelledby="music-tab-manage" hidden>
+            <h3 class="music-heading">Загрузить трек</h3>
+            <form id="music-upload-form" class="music-form" enctype="multipart/form-data">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <div class="music-form-row">
+                <label for="music-upload-title">Название:</label>
+                <input id="music-upload-title" class="isel music-input" type="text" name="title" maxlength="200" required>
+              </div>
+              <div class="music-form-row">
+                <label for="music-upload-artist">Исполнитель:</label>
+                <input id="music-upload-artist" class="isel music-input" type="text" name="artist" maxlength="200">
+              </div>
+              <div class="music-form-row">
+                <label for="music-upload-section">Раздел:</label>
+                <select id="music-upload-section" class="isel music-input" name="section_id"></select>
+              </div>
+              <div class="music-form-row">
+                <label for="music-upload-file">Файл:</label>
+                <input id="music-upload-file" class="music-file-input" type="file" name="file" accept=".mp3,.ogg,.m4a,.wav,audio/*" required>
+              </div>
+              <div class="music-form-note">MP3, OGG, M4A или WAV, до 50 МБ.</div>
+              <div class="music-form-actions"><button type="submit" class="retro-button">Загрузить</button></div>
+            </form>
+            <h3 class="music-heading">Редактировать трек</h3>
+            <form id="music-edit-form" class="music-form">
+              <div class="music-form-note">Нажмите «Изменить» у трека в библиотеке, затем сохраните изменения здесь.</div>
+              <input id="music-edit-id" type="hidden">
+              <div class="music-form-row">
+                <label for="music-edit-title">Название:</label>
+                <input id="music-edit-title" class="isel music-input" type="text" maxlength="200" required>
+              </div>
+              <div class="music-form-row">
+                <label for="music-edit-artist">Исполнитель:</label>
+                <input id="music-edit-artist" class="isel music-input" type="text" maxlength="200">
+              </div>
+              <div class="music-form-row">
+                <label for="music-edit-section">Раздел:</label>
+                <select id="music-edit-section" class="isel music-input"></select>
+              </div>
+              <div class="music-form-actions"><button type="submit" class="retro-button">Сохранить</button></div>
+            </form>
+            <h3 class="music-heading">Разделы</h3>
+            <form id="music-section-add-form" class="music-form music-inline-form">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <label for="music-section-name">Новый раздел:</label>
+              <input id="music-section-name" class="isel music-input" type="text" name="name" maxlength="80" required>
+              <button type="submit" class="retro-button">Добавить</button>
+            </form>
+            <div id="music-sections" class="music-sections"></div>
+          </div>
+          <div id="music-pane-suggest" class="music-pane" role="tabpanel" aria-labelledby="music-tab-suggest" hidden>
+            <h3 class="music-heading">Нет нужной песни?</h3>
+            <p class="music-help">Оставьте заявку со ссылкой, где можно скачать песню. Администратор увидит её в разделе «Заявки».</p>
+            <form id="music-suggest-form" class="music-form">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <div class="music-form-row">
+                <label for="music-suggest-title">Название:</label>
+                <input id="music-suggest-title" class="isel music-input" type="text" name="title" maxlength="200" required>
+              </div>
+              <div class="music-form-row">
+                <label for="music-suggest-artist">Исполнитель:</label>
+                <input id="music-suggest-artist" class="isel music-input" type="text" name="artist" maxlength="200">
+              </div>
+              <div class="music-form-row">
+                <label for="music-suggest-url">Ссылка:</label>
+                <input id="music-suggest-url" class="isel music-input" type="url" name="url" maxlength="1000" placeholder="https://..." required>
+              </div>
+              <div class="music-form-actions"><button type="submit" class="retro-button">Отправить заявку</button></div>
+            </form>
+            <div id="music-suggest-note" class="music-help"></div>
+          </div>
+        </section>
       </div>
       <div class="modal-foot">
         <a class="smile-source" href="/static/smiles/qip/SOURCE.md" target="_blank" rel="noopener">QIP-смайлы: тема QIP-pidgin, GPL-2.0+</a>

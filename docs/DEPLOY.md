@@ -63,6 +63,7 @@ sudo chmod 750 /var/lib/chat.php.spb
 - `/opt/chat.php.spb/chat.php.spb` — бинарник.
 - `/etc/chat.php.spb/config.toml` — конфигурация.
 - `/var/lib/chat.php.spb/chat.php.spb.db` — база.
+- `/var/lib/chat.php.spb/music/` — загруженные аудиофайлы (создаётся автоматически).
 
 ## 3. Конфигурация
 
@@ -145,6 +146,9 @@ sudo nginx -t && sudo systemctl reload nginx
 Заготовка уже содержит WebSocket-заголовки (`Upgrade`, `Connection`) и
 увеличенные таймауты чтения/записи. Certbot с nginx-плагином добавит
 TLS-блок. Готовый TLS-пример для справки — `deploy/nginx.conf.example`.
+В обеих заготовках уже стоит `client_max_body_size 55m;` — это нужно для
+загрузки треков до 50 МБ. Если используете собственный конфиг nginx, добавьте
+эту директиву в `server` вручную.
 
 Не публикуйте порт 8080 напрямую; в firewall оставьте только 22/80/443:
 
@@ -189,6 +193,19 @@ sudo sqlite3 /var/lib/chat.php.spb/chat.php.spb.db \
 Добавьте это в cron (например, каждый час/день) и храните копии вне сервера.
 Файлы `chat.php.spb.db-wal` и `chat.php.spb.db-shm` отдельно копировать не нужно, если
 используется `.backup`. Не копируйте живой `.db` простым `cp` без остановки.
+
+Загруженные треки лежат в `/var/lib/chat.php.spb/music/`; их тоже стоит
+копировать в резервные копии, например:
+
+```bash
+if [ -d /var/lib/chat.php.spb/music ]; then
+  sudo tar -C /var/lib/chat.php.spb -czf \
+    "/var/backups/chat.php.spb/music-$(date +%F-%H%M).tar.gz" music
+fi
+```
+
+В Docker-варианте база и музыка находятся в volume `/data`; копируйте его
+средствами Docker или останавливайте контейнер перед копированием.
 
 Восстановление: остановить сервис, заменить файл базы, запустить сервис.
 

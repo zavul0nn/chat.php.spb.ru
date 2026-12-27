@@ -338,7 +338,8 @@ func defaultStatuses() []string {
 func defaultRights() map[string]int {
 	return map[string]int{
 		"msgmaxsmile": 10, "/deop": 10,
-		"/who": 100, "/pingall": 100, "viewpingall": 100, "userlist": 100,
+		"music": 300,
+		"/who":  100, "/pingall": 100, "viewpingall": 100, "userlist": 100,
 		"alertmsg": 100, "/ignore": 100, "/unignore": 100, "/clear": 100,
 		"noidlekick": 100, "admin": 100, "adminview": 100,
 		"/topic": 200, "ip": 200, "viewaddban": 200, "viewkick": 200,

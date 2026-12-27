@@ -17,9 +17,10 @@ smiley theme from the Debian source package `gaim-themes` 0.2-3, built as
 ## Original chat modules
 
 The main-page chat feed is adapted from the module «Вывод сообщений на
-Главную страницу» for the original chat. The future music section is informed
-by the module «Музыка для чата» (`mod_music_kng_ver2.1`). Both were written by
-Sergey Sergeevich Pechkarev (Sergey_KNG):
+Главную страницу» for the original chat. The music section is informed by the
+module «Музыка для чата» (`mod_music_kng_ver2.1`), implemented anew in Go,
+WebSocket and HTML5 without the original PHP/ActiveX code. Both modules were
+written by Sergey Sergeevich Pechkarev (Sergey_KNG):
 
 - Website: http://www.kenigs.info
 - Contact from the original modules: admin@kenigs.info
