@@ -315,8 +315,8 @@ func Defaults() Settings {
 			MentionRepeat: EventPref{Notify: false, Sound: false, Save: true, CooldownSeconds: 60},
 			PrivateFirst:  EventPref{Notify: true, Sound: true, Save: true, CooldownSeconds: 60},
 			PrivateRepeat: EventPref{Notify: false, Sound: false, Save: true, CooldownSeconds: 60},
-			Join:          EventPref{Save: false, CooldownSeconds: 0},
-			Notice:        EventPref{Save: true, CooldownSeconds: 0},
+			Join:          EventPref{CooldownSeconds: 60},
+			Notice:        EventPref{CooldownSeconds: 60},
 		},
 	}
 }

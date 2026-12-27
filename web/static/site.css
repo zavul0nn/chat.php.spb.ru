@@ -329,6 +329,9 @@ input:disabled, select:disabled, textarea:disabled { background: #dddddd; color:
   vertical-align: top;
 }
 .table tbody tr:nth-child(even) td { background: #eeeeee; }
+.event-table td { vertical-align: top; }
+.event-table select { width: auto; min-width: 115px; }
+.event-table input[type="number"] { width: 90px; }
 [hidden] { display: none !important; }
 
 @media (max-width: 760px) {

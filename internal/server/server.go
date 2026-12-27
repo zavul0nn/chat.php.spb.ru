@@ -102,6 +102,7 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /profile", s.handleProfileGet)
 	mux.HandleFunc("POST /profile", s.handleProfilePost)
 	mux.HandleFunc("POST /profile/settings", s.handleProfileSettingsPost)
+	mux.HandleFunc("POST /profile/events", s.handleProfileEventsPost)
 	mux.HandleFunc("POST /profile/password", s.handleProfilePasswordPost)
 	mux.HandleFunc("POST /profile/delete", s.handleProfileDeletePost)
 	mux.HandleFunc("POST /profile/ignore/remove", s.handleProfileIgnoreRemove)

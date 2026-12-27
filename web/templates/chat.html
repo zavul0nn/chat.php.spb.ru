@@ -98,6 +98,7 @@
               <button type="button" id="open-help" class="retro-link">&lt;<b>Команды</b>&gt;</button>
               <button type="button" id="sound-toggle" class="retro-link" aria-pressed="true">Звук: вкл</button>
               <button type="button" id="notify-toggle" class="retro-link">Уведомления: выкл</button>
+              <button type="button" id="open-events" class="retro-link">События</button>
             </div>
             <div class="more-line">
               <label for="status-select">Статус:</label>
@@ -194,11 +195,29 @@
           <li>«Уведомления» запрашивают разрешение браузера. Они показываются, когда вкладка скрыта.</li>
           <li>«Звук» включает и выключает короткий сигнал для личных сообщений и упоминаний.</li>
           <li>Личные сообщения и упоминания увеличивают счётчик в заголовке вкладки, если вы не смотрите на чат.</li>
+          <li>Кнопка «События» открывает историю важных событий; матрица уведомлений и звука настраивается в профиле.</li>
         </ul>
       </div>
       <div class="modal-foot">
         <a class="text-link" href="/help">Полная справка</a>
         <button type="button" class="retro-button" data-close-dialog>Понятно</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="events-dialog" class="retro-window" aria-labelledby="events-dialog-title">
+    <div class="window-inner">
+      <div class="modal-titlebar">
+        <h2 id="events-dialog-title">История событий</h2>
+        <button type="button" class="win-close" aria-label="Закрыть историю событий" data-close-dialog>×</button>
+      </div>
+      <div class="modal-body">
+        <div id="event-history" class="event-history"></div>
+      </div>
+      <div class="modal-foot">
+        <a class="text-link" href="/profile#events">Настроить события</a>
+        <button type="button" id="events-clear" class="retro-button">Очистить</button>
+        <button type="button" class="retro-button" data-close-dialog>Закрыть</button>
       </div>
     </div>
   </dialog>

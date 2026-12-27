@@ -13,6 +13,14 @@
   const CONTENT_KINDS = new Set(['public', 'action', 'private', 'big']);
   const HTML_KINDS = new Set(['public', 'action', 'private', 'big', 'notice', 'mode']);
   const JOIN_PART_KINDS = new Set(['join', 'part']);
+  const EVENT_LABELS = {
+    mention_first: 'Первое упоминание',
+    mention_repeat: 'Повторное упоминание',
+    private_first: 'Первое личное сообщение',
+    private_repeat: 'Повторное личное сообщение',
+    join: 'Вход в чат',
+    notice: 'Служебное сообщение',
+  };
 
   const INPUT_HISTORY_KEY = 'spchat.input-history.v1';
   const SOUND_PREF_KEY = 'spchat.sound.v1';
@@ -135,6 +143,7 @@
     onlineClose: byId('online-close'),
     onlineList: byId('online-list'),
     openHelp: byId('open-help'),
+    openEvents: byId('open-events'),
     soundToggle: byId('sound-toggle'),
     notifyToggle: byId('notify-toggle'),
     statusSelect: byId('status-select'),
@@ -148,6 +157,9 @@
     sendButton: byId('send-button'),
     clearButton: byId('clear-button'),
     helpDialog: byId('help-dialog'),
+    eventsDialog: byId('events-dialog'),
+    eventHistory: byId('event-history'),
+    eventsClear: byId('events-clear'),
     errorDialog: byId('error-dialog'),
     errorMessage: byId('error-dialog-message'),
     errorHint: byId('error-dialog-hint'),
@@ -188,6 +200,9 @@
     maxText: 1000,
     title: initialTitle,
     unread: 0,
+    eventHistory: [],
+    eventSeen: { mention: new Set(), private: new Set() },
+    eventLastEffect: new Map(),
     privateTo: '',
     atBottom: true,
     unseen: 0,
@@ -1162,6 +1177,120 @@
     return !!(globalEvents && globalEvents.enabled === true && selfSettings().events_enabled === true);
   }
 
+  function eventsActive() {
+    const globalEvents = state.config && state.config.events;
+    return !!(globalEvents && globalEvents.enabled === true && selfSettings().events_enabled === true);
+  }
+
+  function eventPref(name) {
+    const globalEvents = (state.config && state.config.events) || {};
+    const base = globalEvents[name] && typeof globalEvents[name] === 'object' ? globalEvents[name] : {};
+    const overrides = selfSettings().events;
+    const override = overrides && typeof overrides === 'object' &&
+      overrides[name] && typeof overrides[name] === 'object' ? overrides[name] : {};
+    const pick = (key, fallback) => {
+      if (Object.prototype.hasOwnProperty.call(override, key) && typeof override[key] === typeof fallback) {
+        return override[key];
+      }
+      return fallback;
+    };
+    const cooldown = pick('cooldown_seconds', Number(base.cooldown_seconds) || 0);
+    return {
+      notify: pick('notify', base.notify === true),
+      sound: pick('sound', base.sound === true),
+      save: pick('save', base.save === true),
+      cooldown: Math.max(0, Number(cooldown) || 0),
+    };
+  }
+
+  function eventHistoryLimit() {
+    const raw = state.config && state.config.events && state.config.events.history_size;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return 50;
+    return Math.max(0, Math.min(100, Math.trunc(n)));
+  }
+
+  function messageEventText(view) {
+    let text = '';
+    if (view && typeof view.text === 'string') text = view.text;
+    if (!text && view && typeof view.phrase === 'string') text = view.phrase;
+    return truncateText(text.replace(/\s+/g, ' ').trim(), 500);
+  }
+
+  function pushEventHistory(name, nick, text, now) {
+    if (!eventPref(name).save) return;
+    const limit = eventHistoryLimit();
+    if (limit <= 0) return;
+    state.eventHistory.push({
+      type: name,
+      label: EVENT_LABELS[name] || name,
+      time: now,
+      nick: String(nick || ''),
+      text: String(text || ''),
+    });
+    if (state.eventHistory.length > limit) {
+      state.eventHistory.splice(0, state.eventHistory.length - limit);
+    }
+    if (els.eventsDialog && els.eventsDialog.open) renderEventHistory();
+  }
+
+  function renderEventHistory() {
+    if (!els.eventHistory) return;
+    els.eventHistory.replaceChildren();
+    if (!state.eventHistory.length) {
+      els.eventHistory.append(makeEl('p', 'modal-note', 'Важных событий пока нет.'));
+      return;
+    }
+    const list = makeEl('div', 'event-list');
+    const items = state.eventHistory.slice().reverse();
+    for (const ev of items) {
+      const item = makeEl('div', 'event-item');
+      const meta = makeEl('div', 'event-meta');
+      meta.append(makeEl('span', 'event-type', ev.label || ev.type || 'Событие'));
+      meta.append(document.createTextNode(' · '));
+      meta.append(makeEl('time', 'event-time', formatDateTime(Number(ev.time) / 1000)));
+      const body = makeEl('div', 'event-body');
+      if (ev.nick) {
+        body.append(makeEl('b', 'event-nick', ev.nick));
+        body.append(document.createTextNode(': '));
+      }
+      body.append(makeEl('span', 'event-text', ev.text));
+      item.append(meta, body);
+      list.append(item);
+    }
+    els.eventHistory.append(list);
+  }
+
+  function processEvent(name, info) {
+    if (!eventsActive()) return;
+    const prefs = eventPref(name);
+    const now = Date.now();
+    if (prefs.save) pushEventHistory(name, info.nick, info.text, now);
+    if (prefs.cooldown > 0) {
+      const last = state.eventLastEffect.get(name) || 0;
+      if (now - last < prefs.cooldown * 1000) return;
+    }
+    let effected = false;
+    if (prefs.notify) {
+      if (!info.suppressToast && info.message) {
+        addToast(info.message, info.toastKind || 'info', 7000);
+      }
+      if (info.countUnread && !isUserAttending()) {
+        state.unread += 1;
+        updateTitle();
+      }
+      if (info.message) {
+        showBrowserNotification(state.title || 'Чат', info.message);
+      }
+      effected = true;
+    }
+    if (prefs.sound) {
+      playNotificationSound();
+      effected = true;
+    }
+    if (effected) state.eventLastEffect.set(name, now);
+  }
+
   function ensureAudio() {
     if (state.audioCtx) {
       if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
@@ -1238,29 +1367,54 @@
 
   function notifyForMessage(view) {
     const from = view && view.from;
-    if (!from || !from.nick || isSelfNick(from.nick)) return;
+    if (!from || !from.nick) return;
     const kind = typeof view.kind === 'string' ? view.kind : '';
+    const nick = String(from.nick);
+    const self = isSelfNick(nick);
+
+    if (kind === 'join') {
+      if (self) return;
+      const text = messageEventText(view) || 'входит в чат';
+      processEvent('join', {
+        nick,
+        text,
+        message: nick + ' вошёл в чат',
+        toastKind: 'info',
+        countUnread: false,
+      });
+      return;
+    }
+    if (self) return;
+
     let category = '';
-    if (kind === 'private') category = 'private';
-    else if (kind === 'public' || kind === 'action' || kind === 'big') {
-      if (mentionsSelf(view.text)) category = 'mention';
+    let seen = null;
+    if (kind === 'private') {
+      category = 'private';
+      seen = state.eventSeen.private;
+    } else if (kind === 'public' || kind === 'action' || kind === 'big') {
+      if (mentionsSelf(view.text)) {
+        category = 'mention';
+        seen = state.eventSeen.mention;
+      }
     }
     if (!category) return;
 
-    const nick = String(from.nick);
+    const key = nick.toLowerCase();
+    const repeated = !!(seen && seen.has(key));
+    if (seen) seen.add(key);
+    const eventName = category === 'private'
+      ? (repeated ? 'private_repeat' : 'private_first')
+      : (repeated ? 'mention_repeat' : 'mention_first');
     const preview = messagePreview(view);
     const heading = category === 'private' ? 'Лично от ' + nick : nick + ' упоминает вас';
     const message = preview ? heading + ': ' + preview : heading;
-
-    if (!isUserAttending()) {
-      state.unread += 1;
-      updateTitle();
-    }
-    addToast(message, category === 'private' ? 'private' : 'mention', 7000);
-    playNotificationSound();
-    if (document.hidden && notificationsSupported() && Notification.permission === 'granted') {
-      showBrowserNotification(state.title || 'Чат', message);
-    }
+    processEvent(eventName, {
+      nick,
+      text: messageEventText(view),
+      message,
+      toastKind: category === 'private' ? 'private' : 'mention',
+      countUnread: true,
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -1876,9 +2030,11 @@
   function handleMessageEvent(payload) {
     const view = payload && payload.message;
     if (!view || typeof view !== 'object') return;
-    if (view.room && state.room && !sameName(view.room, state.room)) return;
     const kind = typeof view.kind === 'string' && view.kind ? view.kind : 'public';
     const own = !!(view.from && view.from.nick && isSelfNick(view.from.nick));
+    // Public room traffic only belongs to the current room; private messages
+    // are addressed to the recipient regardless of which room they are in.
+    if (kind !== 'private' && view.room && state.room && !sameName(view.room, state.room)) return;
     const row = createMessageRow(view);
     addFeedRow(row, { forceScroll: own && CONTENT_KINDS.has(kind) });
     notifyForMessage(view);
@@ -1906,6 +2062,14 @@
     const mode = /^\s*\*\*\*/.test(text);
     addFeedRow(createNoticeRow(payload, mode));
     if (payload.admin) addToast(text || 'Уведомление администратора', 'admin', 7000);
+    processEvent('notice', {
+      nick: payload.admin ? 'Администратор' : 'Сервер',
+      text,
+      message: text || (payload.admin ? 'Уведомление администратора' : 'Служебное сообщение'),
+      toastKind: payload.admin ? 'admin' : 'info',
+      suppressToast: !!payload.admin,
+      countUnread: false,
+    });
   }
 
   function handleSelfUpdateEvent(payload) {
@@ -2137,6 +2301,18 @@
     els.roomSelect.addEventListener('change', handleRoomSelectChange);
     els.statusSelect.addEventListener('change', handleStatusSelectChange);
     els.openHelp.addEventListener('click', () => openDialog(els.helpDialog));
+    if (els.openEvents) {
+      els.openEvents.addEventListener('click', () => {
+        renderEventHistory();
+        openDialog(els.eventsDialog);
+      });
+    }
+    if (els.eventsClear) {
+      els.eventsClear.addEventListener('click', () => {
+        state.eventHistory = [];
+        renderEventHistory();
+      });
+    }
     els.soundToggle.addEventListener('click', handleSoundToggle);
     els.notifyToggle.addEventListener('click', handleNotifyToggle);
     els.onlineToggle.addEventListener('click', () => {
@@ -2153,6 +2329,11 @@
     els.helpDialog.addEventListener('click', (event) => {
       if (event.target === els.helpDialog) els.helpDialog.close();
     });
+    if (els.eventsDialog) {
+      els.eventsDialog.addEventListener('click', (event) => {
+        if (event.target === els.eventsDialog) els.eventsDialog.close();
+      });
+    }
     els.errorDialog.addEventListener('click', (event) => {
       if (event.target === els.errorDialog) els.errorDialog.close();
     });

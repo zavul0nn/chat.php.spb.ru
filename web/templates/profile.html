@@ -162,6 +162,56 @@
     </form>
   </section>
 
+  <section class="card" id="events">
+    <h2>События и уведомления</h2>
+    <p class="muted small">Матрица событий: «по умолчанию» — значения администратора чата. Уведомления и звук дополнительно зависят от общих переключателей выше. История событий хранится в текущей вкладке чата.</p>
+    <form method="post" action="/profile/events" class="stack-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <div class="table-wrap">
+        <table class="table event-table">
+          <thead>
+            <tr><th>Событие</th><th>Уведомлять</th><th>Звук</th><th>В историю</th><th>Пауза, с</th></tr>
+          </thead>
+          <tbody>
+            {{range .EventRows}}
+            <tr>
+              <td>
+                <b>{{.Label}}</b><br>
+                <span class="muted small">{{.Description}}<br>По умолчанию: {{.DefaultSummary}}.</span>
+              </td>
+              <td>
+                <select name="event_{{.Key}}_notify" aria-label="Уведомлять: {{.Label}}">
+                  <option value="" {{if eq .Notify ""}}selected{{end}}>по умолчанию</option>
+                  <option value="1" {{if eq .Notify "1"}}selected{{end}}>включить</option>
+                  <option value="0" {{if eq .Notify "0"}}selected{{end}}>выключить</option>
+                </select>
+              </td>
+              <td>
+                <select name="event_{{.Key}}_sound" aria-label="Звук: {{.Label}}">
+                  <option value="" {{if eq .Sound ""}}selected{{end}}>по умолчанию</option>
+                  <option value="1" {{if eq .Sound "1"}}selected{{end}}>включить</option>
+                  <option value="0" {{if eq .Sound "0"}}selected{{end}}>выключить</option>
+                </select>
+              </td>
+              <td>
+                <select name="event_{{.Key}}_save" aria-label="В историю: {{.Label}}">
+                  <option value="" {{if eq .Save ""}}selected{{end}}>по умолчанию</option>
+                  <option value="1" {{if eq .Save "1"}}selected{{end}}>включить</option>
+                  <option value="0" {{if eq .Save "0"}}selected{{end}}>выключить</option>
+                </select>
+              </td>
+              <td>
+                <input type="number" name="event_{{.Key}}_cooldown" value="{{.Cooldown}}" min="0" max="86400" placeholder="{{.DefaultCooldown}}" aria-label="Пауза в секундах: {{.Label}}">
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      <button class="btn" type="submit">Сохранить события</button>
+    </form>
+  </section>
+
   <section class="card">
     <h2>Игнор-лист</h2>
     {{if .Ignores}}

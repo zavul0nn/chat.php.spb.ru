@@ -1383,3 +1383,51 @@ h2.win-title {
     max-width: none;
   }
 }
+
+/* Event history window */
+.event-history {
+  min-height: 80px;
+  font: 8pt Verdana;
+}
+
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.event-item {
+  padding: 4px 6px;
+  border: 1px solid #999999;
+  background: #ffffee;
+}
+
+.event-meta {
+  margin-bottom: 2px;
+  color: #555555;
+  font: 7pt Verdana;
+}
+
+.event-type {
+  color: #333366;
+  font-weight: bold;
+}
+
+.event-time {
+  color: #666699;
+}
+
+.event-body {
+  color: #000000;
+  font: 9pt Verdana;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.event-nick {
+  color: #3333cc;
+}
+
+.event-text {
+  color: #000000;
+}

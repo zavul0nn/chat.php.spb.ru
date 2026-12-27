@@ -49,6 +49,7 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 		"Ignores":     ignoreNicks,
 		"Years":       years,
 		"PasswordMin": cfg.PasswordMinLength,
+		"EventRows":   buildProfileEventRows(us, cfg),
 	})
 }
 
