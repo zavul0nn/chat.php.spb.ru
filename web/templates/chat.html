@@ -40,6 +40,8 @@
         </select>
         <span class="nav-sep">|</span>
         {{if .User}}<a href="/profile">Профиль</a><span class="nav-sep">|</span>{{end}}
+        <a href="/people">Люди</a>
+        <span class="nav-sep">|</span>
         <a href="/help">Справка</a>
         {{if ge .Access (index .Rights "admin")}}<span class="nav-sep">|</span><a href="/admin">Админка</a>{{end}}
         <span class="nav-sep">|</span>
@@ -104,7 +106,9 @@
               </select>
             </div>
             <div class="more-line">
-              <a href="/profile">Настройки</a> |
+              {{if .User}}<a href="/profile">Настройки</a> | {{end}}
+              <a href="/my-messages" target="_blank" rel="noopener">Мои сообщения</a> |
+              <a href="/people">Люди</a> |
               <a href="/help">Справка по чату</a>
             </div>
             <div class="more-note">Команды: /me, /away, /ping, /msg, /join, /help…</div>

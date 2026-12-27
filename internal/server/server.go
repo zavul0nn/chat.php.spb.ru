@@ -106,6 +106,9 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /profile/delete", s.handleProfileDeletePost)
 	mux.HandleFunc("POST /profile/ignore/remove", s.handleProfileIgnoreRemove)
 	mux.HandleFunc("GET /help", s.handleHelp)
+	mux.HandleFunc("GET /people", s.handlePeople)
+	mux.HandleFunc("GET /user", s.handlePublicProfile)
+	mux.HandleFunc("GET /my-messages", s.handleMyMessages)
 	mux.HandleFunc("GET /api/public/online", s.handlePublicOnline)
 	mux.HandleFunc("GET /api/public/last", s.handlePublicLast)
 

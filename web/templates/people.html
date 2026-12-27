@@ -1,0 +1,36 @@
+{{define "content"}}
+<section class="card">
+  <h2>Люди</h2>
+  <p class="muted">Зарегистрированные пользователи чата.</p>
+  <form method="get" action="/people" class="actions">
+    <label class="field"><span>Поиск по нику</span>
+      <input type="text" name="q" value="{{.Query}}" maxlength="16">
+    </label>
+    <button class="btn" type="submit">Найти</button>
+    {{if .Query}}<a class="btn btn-ghost" href="/people">Сбросить</a>{{end}}
+  </form>
+  <p class="muted small">Всего пользователей: {{.Total}}</p>
+  {{if .Users}}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Ник</th><th>Имя</th><th>В чате</th><th>Зарегистрирован</th></tr>
+      </thead>
+      <tbody>
+        {{range .Users}}
+        <tr>
+          <td><a href="{{.URL}}">{{.Nick}}</a></td>
+          <td>{{.Name}}</td>
+          <td>{{if .Online}}да{{else}}—{{end}}</td>
+          <td>{{fmtunix .CreatedAt}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{template "admin_pager" .Pager}}
+  {{else}}
+  <p class="muted">Никого не найдено.</p>
+  {{end}}
+</section>
+{{end}}

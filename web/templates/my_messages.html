@@ -1,0 +1,31 @@
+{{define "content"}}
+<section class="card">
+  <h2>Мои сообщения</h2>
+  <p class="muted">Ваши последние 50 сообщений в общий чат. Личные сообщения здесь не показываются.</p>
+  {{if .Messages}}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Время</th><th>Комната</th><th>Тип</th><th>Сообщение</th></tr>
+      </thead>
+      <tbody>
+        {{range .Messages}}
+        <tr>
+          <td>{{.TimeText}}</td>
+          <td>{{.Room}}</td>
+          <td>{{.KindLabel}}</td>
+          <td>{{.HTML}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Вы ещё не отправляли сообщений.</p>
+  {{end}}
+  <div class="actions">
+    <a class="btn" href="/chat">Вернуться в чат</a>
+    <a class="btn" href="/profile">Профиль</a>
+  </div>
+</section>
+{{end}}

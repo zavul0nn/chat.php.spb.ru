@@ -3,6 +3,8 @@
   <h1>Профиль: {{.Nick}}</h1>
   <div class="actions">
     <a class="btn" href="/chat">Вернуться в чат</a>
+    <a class="btn" href="/my-messages" target="_blank" rel="noopener">Мои сообщения</a>
+    <a class="btn" href="/people">Люди</a>
     {{if ge .Access (index .Rights "admin")}}<a class="btn" href="/admin">Админка</a>{{end}}
   </div>
 </section>

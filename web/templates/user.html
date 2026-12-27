@@ -1,0 +1,37 @@
+{{define "content"}}
+<section class="card">
+  <h2>Анкета: {{.Target.Nick}}</h2>
+  <p class="muted">
+    {{if .Target.Online}}сейчас в чате{{else}}не в чате{{end}}
+    · зарегистрирован: {{fmtunix .Target.CreatedAt}}
+    {{if .Target.LastLoginAt}}· последний вход: {{fmtunix .Target.LastLoginAt}}{{end}}
+  </p>
+  {{if .Target.HasProfile}}
+  <div class="table-wrap">
+    <table class="table">
+      <tbody>
+        {{if .Target.Profile.Name}}<tr><td><b>Имя:</b></td><td>{{.Target.Profile.Name}}</td></tr>{{end}}
+        {{if .Target.SexLabel}}<tr><td><b>Пол:</b></td><td>{{.Target.SexLabel}}</td></tr>{{end}}
+        {{if .Target.Profile.BirthYear}}<tr><td><b>Год рождения:</b></td><td>{{.Target.Profile.BirthYear}}</td></tr>{{end}}
+        {{if .Target.Profile.Location}}<tr><td><b>Город / страна:</b></td><td>{{.Target.Profile.Location}}</td></tr>{{end}}
+        {{if .Target.Profile.PublicEmail}}<tr><td><b>E-mail:</b></td><td><a href="mailto:{{.Target.Profile.PublicEmail}}">{{.Target.Profile.PublicEmail}}</a></td></tr>{{end}}
+        {{if .Target.Profile.ICQ}}<tr><td><b>ICQ:</b></td><td>{{.Target.Profile.ICQ}}</td></tr>{{end}}
+        {{if .Target.Profile.URL}}<tr><td><b>Сайт:</b></td><td><a href="{{.Target.Profile.URL}}" rel="nofollow noopener noreferrer" target="_blank">{{.Target.Profile.URL}}</a></td></tr>{{end}}
+        {{if .Target.Profile.Eye}}<tr><td><b>Глаза:</b></td><td>{{.Target.Profile.Eye}}</td></tr>{{end}}
+        {{if .Target.Profile.Hair}}<tr><td><b>Волосы:</b></td><td>{{.Target.Profile.Hair}}</td></tr>{{end}}
+        {{if .Target.Profile.Height}}<tr><td><b>Рост:</b></td><td>{{.Target.Profile.Height}}</td></tr>{{end}}
+        {{if .Target.Profile.About}}<tr><td><b>О себе:</b></td><td class="message-text">{{.Target.Profile.About}}</td></tr>{{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Пользователь не заполнил анкету.</p>
+  {{end}}
+  <div class="actions">
+    <a class="btn" href="/people">К списку людей</a>
+    {{if ge .Access (index .Rights "adminview")}}
+    <a class="btn" href="/admin/users/{{.Target.ID}}">Админская карточка</a>
+    {{end}}
+  </div>
+</section>
+{{end}}
