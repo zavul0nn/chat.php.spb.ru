@@ -2,6 +2,7 @@ package domain
 
 import (
 	"testing"
+	"time"
 
 	"chat.php.spb/internal/settings"
 )
@@ -61,5 +62,30 @@ func TestStylePermissions(t *testing.T) {
 	}
 	if us.TextStyle.Font != "Arial" {
 		t.Fatal("normal users must not change text font")
+	}
+}
+
+func TestLegacyPaletteExtensions(t *testing.T) {
+	for _, font := range []string{"Georgia", "Impact", "Courier", "Courier New"} {
+		if !contains(AllowedFonts, font) {
+			t.Fatalf("font %q missing from allowed palette", font)
+		}
+	}
+	for _, color := range []string{"#000000", "#ff8800", "#0088ff"} {
+		if !contains(AllowedColors, color) {
+			t.Fatalf("color %q missing from allowed palette", color)
+		}
+	}
+	if !contains(AllowedTextBackgrounds, "#dddddd") {
+		t.Fatal("legacy text background missing")
+	}
+}
+
+func TestHolidayForDate(t *testing.T) {
+	if got := HolidayForDate(time.Date(2026, time.January, 1, 12, 0, 0, 0, time.UTC)); got != "1 Января - Новый Год" {
+		t.Fatalf("new year holiday = %q", got)
+	}
+	if got := HolidayForDate(time.Date(2026, time.January, 2, 12, 0, 0, 0, time.UTC)); got != "" {
+		t.Fatalf("unexpected holiday: %q", got)
 	}
 }

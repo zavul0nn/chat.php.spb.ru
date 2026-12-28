@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"chat.php.spb/internal/domain"
 	"chat.php.spb/internal/store"
 )
 
@@ -39,11 +40,12 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.render(w, r, http.StatusOK, "chat", map[string]any{
-		"Title":  cfg.Title,
-		"Page":   "chat",
-		"Nick":   nick,
-		"Access": access,
-		"Room":   room,
+		"Title":   cfg.Title,
+		"Page":    "chat",
+		"Nick":    nick,
+		"Access":  access,
+		"Room":    room,
+		"Holiday": domain.HolidayForDate(time.Now()),
 	})
 }
 

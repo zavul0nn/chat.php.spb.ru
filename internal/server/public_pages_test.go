@@ -87,3 +87,30 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 		}
 	}
 }
+
+func TestChatTemplateRendersFormatBarAndHoliday(t *testing.T) {
+	templates, err := loadTemplates()
+	if err != nil {
+		t.Fatalf("loadTemplates: %v", err)
+	}
+	tmpl, ok := templates["chat"]
+	if !ok {
+		t.Fatal("chat template was not loaded")
+	}
+	data := adminTestBase("chat", "", settings.Defaults().Rights)
+	data["Title"] = "CHAT.PHP.SPB.RU"
+	data["Nick"] = "Алиса"
+	data["Access"] = 0
+	data["Room"] = "main"
+	data["Holiday"] = "1 Января - Новый Год"
+	var buf bytes.Buffer
+	if err := tmpl.ExecuteTemplate(&buf, "chat", data); err != nil {
+		t.Fatalf("render chat: %v", err)
+	}
+	out := buf.String()
+	for _, want := range []string{"holiday-banner", "1 Января - Новый Год", "format-bar", "Транслит"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("chat output does not contain %q", want)
+		}
+	}
+}

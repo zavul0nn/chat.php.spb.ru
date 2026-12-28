@@ -96,6 +96,35 @@ func FakeConfigNoSkip() FormatConfig {
 	return c
 }
 
+func TestFormatLegacyTags(t *testing.T) {
+	f, err := FormatMessage("[b]жирный[/b] [i]курсив[/i] [u]подчёркнутый[/u]", testConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "<b>жирный</b> <i>курсив</i> <u>подчёркнутый</u>"
+	if f.HTML != want {
+		t.Fatalf("formatted tags = %q, want %q", f.HTML, want)
+	}
+
+	cfg := testConfig()
+	cfg.Transliterate = true
+	f2, err := FormatMessage("[b]Privet[/b]", cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f2.HTML != "<b>Привет</b>" {
+		t.Fatalf("transliteration mangled tags: %q", f2.HTML)
+	}
+
+	f3, err := FormatMessage("[b onclick=x]текст[/b]", testConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(f3.HTML, "<b onclick") {
+		t.Fatalf("unsupported tag attributes leaked: %q", f3.HTML)
+	}
+}
+
 func TestMat(t *testing.T) {
 	n, _ := MatCount("ну и хуй")
 	if n == 0 {

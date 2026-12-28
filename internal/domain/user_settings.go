@@ -73,12 +73,63 @@ type GuestSessionData struct {
 	Ignore   []string      `json:"ignore,omitempty"`
 }
 
+// paletteUnion keeps the existing values first, so styles already selected by
+// users remain valid, then appends additional values from a legacy palette.
+func paletteUnion(base []string, extra string) []string {
+	out := make([]string, 0, len(base))
+	seen := make(map[string]bool, len(base))
+	add := func(value string) {
+		key := strings.ToLower(value)
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		out = append(out, value)
+	}
+	for _, value := range base {
+		add(value)
+	}
+	for _, value := range strings.Split(extra, ",") {
+		value = strings.TrimSpace(value)
+		if value != "" {
+			add(value)
+		}
+	}
+	return out
+}
+
+// Extra palette values from the legacy KNG "Шрифты и цвета" module.
+const (
+	kngFonts = "Courier,Impact,Lucida Console,Wingdings,Algerian,Baskerville Old Face," +
+		"Comic Sans MS,Georgia,Franklin Gothic Demi,Lucida Sans Unicode,Mistral," +
+		"Monotype Corsiva,Arial Black,Franklin Gothic Medium Cond"
+	kngColors = "#111111,#222222,#333333,#444444,#555555,#666666,#777777,#888888,#999999,#aaaaaa," +
+		"#bbbbbb,#cccccc,#dddddd,#eeeeee,#ffffff,#110000,#220000,#330000,#440000,#550000," +
+		"#660000,#770000,#880000,#990000,#aa0000,#bb0000,#cc0000,#dd0000,#ee0000,#ff0000," +
+		"#001100,#002200,#003300,#004400,#005500,#006600,#007700,#008800,#009900,#00aa00," +
+		"#00bb00,#00cc00,#00dd00,#00ee00,#00ff00,#000011,#000022,#000033,#000044,#000055," +
+		"#000066,#000077,#000088,#000099,#0000aa,#0000bb,#0000cc,#0000dd,#0000ee,#0000ff," +
+		"#111100,#222200,#333300,#444400,#555500,#666600,#777700,#888800,#999900,#aaaa00," +
+		"#bbbb00,#cccc00,#dddd00,#eeee00,#ffff00,#110011,#220022,#330033,#440044,#550055," +
+		"#660066,#770077,#880088,#990099,#aa00aa,#bb00bb,#cc00cc,#dd00dd,#ee00ee,#ff00ff," +
+		"#001111,#002222,#003333,#004444,#005555,#006666,#007777,#008888,#009999,#00aaaa," +
+		"#00bbbb,#00cccc,#00dddd,#00eeee,#00ffff,#221100,#442200,#663300,#884400,#aa5500," +
+		"#cc6600,#ee7700,#ff8800,#220011,#440022,#660033,#880044,#aa0055,#cc0066,#ee0077," +
+		"#ff0088,#002211,#004422,#006633,#008844,#00aa55,#00cc66,#00ee77,#00ff88,#112200," +
+		"#224400,#336600,#448800,#55aa00,#66cc00,#77ee00,#88ff00,#110022,#220044,#330066," +
+		"#440088,#5500aa,#6600cc,#7700ee,#8800ff,#001122,#002244,#003366,#004488,#0055aa," +
+		"#0066cc,#0077ee,#0088ff"
+	kngBackgrounds = "#ffffff,#eeeeee,#dddddd,#ffeeee,#eeffee,#eeeeff,#ffffee,#ffeeff,#eeffff," +
+		"#ffdddd,#ddffdd,#ddddff,#ffffdd,#ffddff,#ddffff,#ddeeee,#eeddee,#eeeedd,#ddddee," +
+		"#ddeedd,#eedddd"
+)
+
 // AllowedFonts, AllowedColors and AllowedBackgrounds mirror the old skin
-// palettes from __skin0.php.
-var AllowedFonts = []string{
+// palettes from __skin0.php, extended with the KNG module's palette.
+var AllowedFonts = paletteUnion([]string{
 	"Arial", "Times New Roman", "MS Sans Serif", "MS Serif", "Tahoma",
 	"Verdana", "System", "Fixedsys", "Courier New",
-}
+}, kngFonts)
 
 // AllowedThemes are the CSS themes implemented by the frontend.
 var AllowedThemes = []string{"def"}
@@ -96,12 +147,12 @@ func NormalizeTheme(theme, fallback string) string {
 	return "def"
 }
 
-var AllowedColors = []string{
+var AllowedColors = paletteUnion([]string{
 	"#000000", "#444444", "#777777", "#aaaaaa", "#880000", "#aa0000", "#aa0055",
 	"#bb6677", "#aa5500", "#bb7722", "#aa9900", "#aa9955", "#667700", "#006600",
 	"#006655", "#337733", "#009900", "#559955", "#669988", "#5599aa", "#0088aa",
 	"#0055aa", "#000099", "#0000bb", "#5500aa", "#665588", "#aa55aa", "#772277",
-}
+}, kngColors)
 
 var AllowedNickBackgrounds = []string{
 	"", "#ffffff", "#eeeeee", "#dddddd", "#ffeeee", "#eeffee", "#eeeeff", "#ffffee",
@@ -109,9 +160,9 @@ var AllowedNickBackgrounds = []string{
 	"#ddffff", "#ddeeee", "#eeddee", "#eeeedd", "#ddddee", "#ddeedd", "#eedddd",
 }
 
-var AllowedTextBackgrounds = []string{
+var AllowedTextBackgrounds = paletteUnion([]string{
 	"", "#ffffff", "#ffeeee", "#eeffee", "#eeeeff", "#ffffee", "#ffeeff", "#eeffff", "#eeeeee",
-}
+}, kngBackgrounds)
 
 func contains(list []string, v string) bool {
 	for _, x := range list {

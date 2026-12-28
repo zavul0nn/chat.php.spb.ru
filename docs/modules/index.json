@@ -1,0 +1,1878 @@
+{
+  "source": "D:\\deepseek\\chat-php-spb-ru-04\\modules",
+  "module_count": 22,
+  "file_count": 140,
+  "modules": [
+    {
+      "id": "01",
+      "name": "Фото в анкету 4.2",
+      "path": "01 Фото в анкету 4.2",
+      "files": 15,
+      "total_bytes": 71034,
+      "languages": {
+        ".html": 11,
+        ".php": 4
+      },
+      "counts": {
+        "php": 4,
+        "js": 0,
+        "html": 11,
+        "text": 0,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": true,
+        "admin": true,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": true
+      },
+      "license": [
+        "GPL"
+      ],
+      "documents": [
+        {
+          "path": "readme.html",
+          "title": "Документация к модулю \"Фото в анкету\"",
+          "excerpt": "Документация к модулю \"Фото в анкету\" Документация к модулю \"Фото в анкету\", 4.2.1 beta (12.05.2006) Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: PHP Файлы: fotogal.php foto.php foto_functions.php foto_conf.php HTML шаблоны foto_add_comments.html foto_add_msg.html foto_comment.html fotog_head.html foto_info_body.html foto_info_end.html foto_info_head.html foto_info_separation.html foto_show.html readme.html 3. Установка 3.1. Откройте…",
+          "priority": 0,
+          "meaningful_length": 2821
+        }
+      ],
+      "primary_document": "readme.html",
+      "doc_files": [
+        "readme.html"
+      ],
+      "code_files": [
+        "html/foto_add_comments.html",
+        "html/foto_add_msg.html",
+        "html/foto_comment.html",
+        "html/foto_info_body.html",
+        "html/foto_info_end.html",
+        "html/foto_info_head.html",
+        "html/foto_info_main.html",
+        "html/foto_info_separation.html",
+        "html/foto_show.html",
+        "html/fotog_head.html",
+        "php/foto.php",
+        "php/foto_conf.php",
+        "php/foto_functions.php",
+        "php/fotogal.php",
+        "readme.html"
+      ],
+      "text_file_count": 15,
+      "tables": [
+        "chat_modfoto",
+        "chat_modfoto_comm",
+        "chat_modfoto_vote"
+      ],
+      "hooks": {
+        "access": 5,
+        "admin": 20,
+        "chat_core": 6,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 1,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 107,
+        "session": 0,
+        "skin": 3,
+        "z_channel": 0
+      },
+      "emails": [
+        "sergey@buryatia.net"
+      ],
+      "urls": [
+        "http://chatmod.net.ru/",
+        "http://www.gnu.org/licenses/gpl.html"
+      ],
+      "summary": "Документация к модулю \"Фото в анкету\" Документация к модулю \"Фото в анкету\", 4.2.1 beta (12.05.2006) Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: PHP Файлы: fo"
+    },
+    {
+      "id": "05",
+      "name": "Кто смотрел анкету",
+      "path": "05 Кто смотрел анкету",
+      "files": 9,
+      "total_bytes": 24855,
+      "languages": {
+        ".txt": 5,
+        ".php": 3,
+        "(без расширения)": 1
+      },
+      "counts": {
+        "php": 3,
+        "js": 0,
+        "html": 0,
+        "text": 5,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": true,
+        "admin": false,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "42_view_useranket_/Readme.txt",
+          "title": "#",
+          "excerpt": "# # # CHAT.PHP.SPB.RU viewanket # # (c)2006 CopyRights # # Tomshin Artem (TwEaKeR) # # thetwek@gmail.com # # WesTweB.net.ru # # # // !! Распространение данного скрипта строго запрещено !! #======== Установка мода =========# 1) Скопируйте view_useranket.php и папку view_useranket_twek в директорию чата, и выставите на папку view_useranket_twek chmod 777 (Это важно!). 2) Добавте в __other.php над строчкой: if ($conf['statgo3'] && count(@$info[11]['st']['mjoin'])) { следущий код: echo \" Смотрели анкету: \"; include_once 'view_useranket.php'; echo \" \"; #====Всё мод установлен====#",
+          "priority": 0,
+          "meaningful_length": 582
+        },
+        {
+          "path": "55___/Readme.txt",
+          "title": "=======================================================================",
+          "excerpt": "# ======================================================================= # (C) 2006 - Томшин Артём (TwEaKeR) # CHAT.PHP.SPB.RU view_useranket_2_Beta_2 # thetwek@gmail.com # icq: 447149 # ======================================================================= # ======================================================================= # Распространения данного (строго) скрипта запрещено !!! Кроме (TwEaKeR) # ======================================================================= Установка 1 В __other.php после кода: if (@intval($info[11]['reg_time'])>1) { $xtitle=\"Регистрация\"; $xbody=date(\"d.m.Y H:i:s\",$info[11]['reg_time']).\" (\". duration(time()-$info[11]['reg_time']).\" назад) \". ($s[3]>=$ad…",
+          "priority": 0,
+          "meaningful_length": 3116
+        },
+        {
+          "path": "view_anket/Readme.txt",
+          "title": "Установка",
+          "excerpt": "Установка 1 В __other.php после кода: if (@intval($info[11]['reg_time'])>1) { $xtitle=\"Регистрация\"; $xbody=date(\"d.m.Y H:i:s\",$info[11]['reg_time']).\" (\". duration(time()-$info[11]['reg_time']).\" назад) \". ($s[3]>=$admcmd['ip']?\" Host=\".@$info[11]['reg_ip']:\"\"); $xmain.=xparse(\"\",$xtd,get_defined_vars()); } Добавить код и настроить данные БД Mysql: include_once('classes/class.mysql.php'); $db = new mysql_db(); $dbhost='localhost'; // сервер БД $dbname='dbname'; // Имя базы данных $dbuser='dblogin'; // Логин к базе $dbpass='*******'; // Пароль к базе $db->getConnect($dbhost,$dbname,$dbuser,$dbpass); $view_a_user = $s['nick']; $view_a_time = time(); $view_a_date = date(\"d.m.Y\"); if (!$s[2] |…",
+          "priority": 0,
+          "meaningful_length": 2738
+        },
+        {
+          "path": "42_view_useranket_/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        },
+        {
+          "path": "55___/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "55___/Readme.txt",
+      "doc_files": [
+        "42_view_useranket_/help.txt",
+        "42_view_useranket_/Readme.txt",
+        "55___/help.txt",
+        "55___/Readme.txt",
+        "view_anket/Readme.txt"
+      ],
+      "code_files": [
+        "42_view_useranket_/view_useranket.php",
+        "42_view_useranket_/view_useranket_twek/.htaccess",
+        "55___/classes/class.mysql.php",
+        "view_anket/classes/class.mysql.php"
+      ],
+      "text_file_count": 9,
+      "tables": [
+        "ankets_allv",
+        "ankets_view"
+      ],
+      "hooks": {
+        "access": 0,
+        "admin": 0,
+        "chat_core": 7,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 52,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "thetwek@gmail.com"
+      ],
+      "urls": [
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "# ======================================================================= # (C) 2006 - Томшин Артём (TwEaKeR) # CHAT.PHP.SPB.RU view_useranket_2_Beta_2 # thetwek@gmail.com # icq: 447149 # ======================================================================= # ======================================================================= # Распространения данного (строго) скрипта запрещено !!! Кроме (TwEaKeR) # ==========="
+    },
+    {
+      "id": "06",
+      "name": "Графические ники",
+      "path": "06 Графические ники",
+      "files": 7,
+      "total_bytes": 45588,
+      "languages": {
+        ".html": 3,
+        ".php": 3,
+        ".js": 1
+      },
+      "counts": {
+        "php": 3,
+        "js": 1,
+        "html": 3,
+        "text": 0,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": true,
+        "admin": true,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": true
+      },
+      "license": [
+        "GPL"
+      ],
+      "documents": [
+        {
+          "path": "3) anim_nicks_4_0 Beta/readme.html",
+          "title": "Документация к модулю \"Графические ники\",",
+          "excerpt": "Документация к модулю \"Графические ники\", Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: img_as_nick.php img_as_nick_conf.php img_as_nick_inc.php img_as_nick_add.html img_as_nick_add_admin.html chat_irc_main.js данный файл img_as_nick.php Это основной файл, он содержит основной код, необходимый для работы модуля. Изменение данного файла воспрещается (см 1.3). img_as_nick_inc.php Основной файл функции. необходимых для работы…",
+          "priority": 0,
+          "meaningful_length": 4774
+        }
+      ],
+      "primary_document": "3) anim_nicks_4_0 Beta/readme.html",
+      "doc_files": [
+        "3) anim_nicks_4_0 Beta/readme.html"
+      ],
+      "code_files": [
+        "3) anim_nicks_4_0 Beta/chat_irc_main.js",
+        "3) anim_nicks_4_0 Beta/img_as_nick.php",
+        "3) anim_nicks_4_0 Beta/img_as_nick_add.html",
+        "3) anim_nicks_4_0 Beta/img_as_nick_add_admin.html",
+        "3) anim_nicks_4_0 Beta/img_as_nick_conf.php",
+        "3) anim_nicks_4_0 Beta/img_as_nick_inc.php",
+        "3) anim_nicks_4_0 Beta/readme.html"
+      ],
+      "text_file_count": 7,
+      "tables": [
+        "if"
+      ],
+      "hooks": {
+        "access": 6,
+        "admin": 14,
+        "chat_core": 7,
+        "chat_js": 5,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 1,
+        "msgpost": 0,
+        "mysql": 36,
+        "session": 0,
+        "skin": 1,
+        "z_channel": 0
+      },
+      "emails": [
+        "sergey@buryatia.net"
+      ],
+      "urls": [
+        "http://chatmod.net.ru/",
+        "http://chatmod.net.ru/forum/",
+        "http://www.gnu.org/licenses/gpl.html"
+      ],
+      "summary": "Документация к модулю \"Графические ники\", Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: img_as_nick.php img_as_nick_conf.php img_as_nick_inc.php im"
+    },
+    {
+      "id": "08",
+      "name": "Градиентные эффекты",
+      "path": "08 Градиентные эффекты",
+      "files": 9,
+      "total_bytes": 105112,
+      "languages": {
+        ".html": 3,
+        ".js": 2,
+        ".php": 2,
+        ".htm": 1,
+        ".txt": 1
+      },
+      "counts": {
+        "php": 2,
+        "js": 2,
+        "html": 4,
+        "text": 1,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": true,
+        "admin": true,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "gd_e_v1.0b1/readme.htm",
+          "title": "Инструкция",
+          "excerpt": "Инструкция Модуль: эффекты, версия 1.0 BETA 1 1) Выполнить sql-запрос: CREATE TABLE `gd_e_stat` ( `user` varchar(25) NOT NULL default '', `gard_stat1` text NOT NULL, `gard_stat2` text NOT NULL, `gard_stat3` text NOT NULL, `gard_msg` text NOT NULL, `kursiv` int(2) NOT NULL default '0', `zirniy` int(2) NOT NULL default '0', `podchercnutiy` int(2) NOT NULL default '0', `do_img` text NOT NULL, `posl_img` text NOT NULL, `graf_stat` text NOT NULL, `vkl` int(2) NOT NULL default '1', `list_color1` text NOT NULL, `list_color2` text NOT NULL, `list_color3` text NOT NULL, `list_do_img` text NOT NULL, `list_posle_img` text NOT NULL, `graf_list` text NOT NULL, `list_vkl` int(2) NOT NULL default '0', `te…",
+          "priority": 0,
+          "meaningful_length": 11128
+        },
+        {
+          "path": "gd_e_v1.0b1/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "gd_e_v1.0b1/readme.htm",
+      "doc_files": [
+        "gd_e_v1.0b1/help.txt",
+        "gd_e_v1.0b1/readme.htm"
+      ],
+      "code_files": [
+        "gd_e_v1.0b1/readme.htm",
+        "gd_e_v1.0b1/www/classes/class.mysql.php",
+        "gd_e_v1.0b1/www/gd_e.php",
+        "gd_e_v1.0b1/www/gd_e/api.js",
+        "gd_e_v1.0b1/www/gd_e/gd_e.js",
+        "gd_e_v1.0b1/www/skin/frame_list_iam.html",
+        "gd_e_v1.0b1/www/skin/frame_list_nick(BigChat).html",
+        "gd_e_v1.0b1/www/skin/frame_list_nick.html"
+      ],
+      "text_file_count": 9,
+      "tables": [
+        "gd_e_stat"
+      ],
+      "hooks": {
+        "access": 3,
+        "admin": 11,
+        "chat_core": 4,
+        "chat_js": 2,
+        "cmd": 1,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 3,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 69,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [
+        "http://$wwwhost/gd_e/upload/status/$gradnick-",
+        "http://$wwwhost/gd_e/upload/status/$load_base-",
+        "http://$wwwhost/gd_e/upload/status/$load_vkl_base_on-",
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "Инструкция Модуль: эффекты, версия 1.0 BETA 1 1) Выполнить sql-запрос: CREATE TABLE `gd_e_stat` ( `user` varchar(25) NOT NULL default '', `gard_stat1` text NOT NULL, `gard_stat2` text NOT NULL, `gard_stat3` text NOT NULL, `gard_msg` text NOT NULL, `kursiv` int(2) NOT NULL default '0', `zirniy` int(2) NOT NULL default '0', `podchercnutiy` int(2) NOT NULL default '0', `do_img` text NOT NULL, `posl_img` text NOT NULL, `"
+    },
+    {
+      "id": "10",
+      "name": "Шрифты и цвета KNG",
+      "path": "10 Шрифты и цвета KNG",
+      "files": 3,
+      "total_bytes": 6149,
+      "languages": {
+        ".txt": 2,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": true,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "new_01_kng/README.txt",
+          "title": "Автор модуля: Печкарёв Сергей Сергеевич or Sergey_KNG ####",
+          "excerpt": "#### Автор модуля: Печкарёв Сергей Сергеевич or Sergey_KNG #### #### Название модуля: --- #### #### E-mail: admin@kenigs.info #### #### ICQ: 5345571 #### #### Home pages: http://www.kenigs.info #### #### Версия скрипта: --- #### #### --------------------------------------------------------------------- #### Установка: 1) Распаковываем архив. 2) Заходим в директорию, где лежат файлы __dima.php, admin.php и тд. 3) Удаляем файл __skin0.php . 4) Вставляем новый __skin0.php . #### Всё установка завершена! ####",
+          "priority": 0,
+          "meaningful_length": 510
+        },
+        {
+          "path": "new_01_kng/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "new_01_kng/README.txt",
+      "doc_files": [
+        "new_01_kng/help.txt",
+        "new_01_kng/README.txt"
+      ],
+      "code_files": [
+        "new_01_kng/__skin0.php"
+      ],
+      "text_file_count": 3,
+      "tables": [],
+      "hooks": {
+        "access": 0,
+        "admin": 1,
+        "chat_core": 1,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 16,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "admin@kenigs.info"
+      ],
+      "urls": [
+        "http://php-spb.3dn.ru",
+        "http://www.kenigs.info"
+      ],
+      "summary": "#### Автор модуля: Печкарёв Сергей Сергеевич or Sergey_KNG #### #### Название модуля: --- #### #### E-mail: admin@kenigs.info #### #### ICQ: 5345571 #### #### Home pages: http://www.kenigs.info #### #### Версия скрипта: --- #### #### --------------------------------------------------------------------- #### Установка: 1) Распаковываем архив. 2) Заходим в директорию, где лежат файлы __dima.php, admin.php и тд. 3) Удал"
+    },
+    {
+      "id": "11",
+      "name": "Личные смайлы",
+      "path": "11 Личные смайлы",
+      "files": 3,
+      "total_bytes": 10957,
+      "languages": {
+        ".txt": 2,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "Readme.txt",
+          "title": "Закачать mysmile.php на сервер,",
+          "excerpt": "Закачать mysmile.php на сервер, Для личных смайлов добавить в skin/def/frame_more.html Личная галерея",
+          "priority": 0,
+          "meaningful_length": 101
+        },
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "Readme.txt",
+      "doc_files": [
+        "help.txt",
+        "Readme.txt"
+      ],
+      "code_files": [
+        "mysmile.php"
+      ],
+      "text_file_count": 3,
+      "tables": [],
+      "hooks": {
+        "access": 2,
+        "admin": 0,
+        "chat_core": 1,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 2,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 1,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [
+        "http://php-spb.3dn.ru",
+        "http://php.spb.ru/chat/smile.html"
+      ],
+      "summary": "Закачать mysmile.php на сервер, Для личных смайлов добавить в skin/def/frame_more.html Личная галерея"
+    },
+    {
+      "id": "24",
+      "name": "Дополнительные команды",
+      "path": "24 Дополнительные команды",
+      "files": 4,
+      "total_bytes": 8773,
+      "languages": {
+        ".txt": 3,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 3,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "команды/Установка.txt",
+          "title": "\\\\\\ NEO Артур ////",
+          "excerpt": "\\\\\\ NEO Артур //// Файл \"Команды чата\" к модулю \"ТЭГИ\" модуль тэги переделан, оставлены только команды пользователей. Установка: Скопируйте или перенесите полученный файл komands.php в директорию чата в папку WWW, где лежат файлы _dima.php, __main.php, и т.д., Добавьте ссылку типа: http://адрес_вашего_чата/komands.php в удобное для вас место... можно и чуток иначе) Установка на этом закончена)) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Если вы не смогли установить этот файл обращайтесь..помогу! Помощь в установке этого файла БЕСПЛАТНАЯ Успехов вам и всего доброго. ICQ 497271150 neo-online@mail.ru ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+          "priority": 1,
+          "meaningful_length": 685
+        },
+        {
+          "path": "команды/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        },
+        {
+          "path": "команды/tegi.txt",
+          "title": "case \"/bye\":",
+          "excerpt": "case \"/bye\": if ($s[3] И С Ч Е З А Е Т \"; cmsg_all($s['nick'],\"$html\",0); myexit(); break; case \"/мороженное\": if ($s[3] каждому отмороженному по мороженному ... \"; cmsg_all($s['nick'],\"$html\",0); myexit(); break; case \"/мысля\": if ($s[3] моя мысля убежалa, хлопнув дверью, аж штукатурка посыпалась... \"; cmsg_all($s['nick'],\"$html\",0); myexit(); break; case \"/вены\": if ($s[3] Лучше Вскрыть на <выреЗАНО цензурОЙ> ВеНЫ чем дАждатьСЯ преЗЕМЛЕНЬЯ \"; cmsg_all($s['nick'],\"$html\",0); myexit(); break; case \"/уход\": if ($s[3] ..говори кратко , проси мало, уходи быстро.. \"; cmsg_all($s['nick'],\"$html\",0); myexit(); break; case \"/nosex\": if ($s[3] ..Нет сегодня день явно не для секс а \"; cmsg_all($s['n…",
+          "priority": 3,
+          "meaningful_length": 2073
+        }
+      ],
+      "primary_document": "команды/Установка.txt",
+      "doc_files": [
+        "команды/help.txt",
+        "команды/tegi.txt",
+        "команды/Установка.txt"
+      ],
+      "code_files": [
+        "команды/komands.php"
+      ],
+      "text_file_count": 4,
+      "tables": [],
+      "hooks": {
+        "access": 15,
+        "admin": 0,
+        "chat_core": 1,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "neo-online@mail.ru"
+      ],
+      "urls": [
+        "http://php-spb.3dn.ru",
+        "http://адрес_вашего_чата/komands.php"
+      ],
+      "summary": "\\\\\\ NEO Артур //// Файл \"Команды чата\" к модулю \"ТЭГИ\" модуль тэги переделан, оставлены только команды пользователей. Установка: Скопируйте или перенесите полученный файл komands.php в директорию чата в папку WWW, где лежат файлы _dima.php, __main.php, и т.д., Добавьте ссылку типа: http://адрес_вашего_чата/komands.php в удобное для вас место... можно и чуток иначе) Установка на этом закончена)) ~~~~~~~~~~~~~~~~~~~~~~"
+    },
+    {
+      "id": "26",
+      "name": "Меню ника",
+      "path": "26 Меню ника",
+      "files": 9,
+      "total_bytes": 85822,
+      "languages": {
+        ".php": 4,
+        ".txt": 3,
+        ".chm": 1,
+        ".html": 1
+      },
+      "counts": {
+        "php": 4,
+        "js": 0,
+        "html": 1,
+        "text": 3,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": true,
+        "admin": false,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "MySQL/readme.txt",
+          "title": "// js_menu v 00.3",
+          "excerpt": "// js_menu v 00.3 1. залить папку classes и файл js_menu.php в директорию с чатом в js_menu.php настротиь переменные БД MYSQL: $dbhost $dbname $dbuser $dbpass 2. В cmd.php добавить блок и настротить переменные БД MYSQL: $dbhost $dbname $dbuser $dbpass case \"menu\": if(!$s[authnick]) exit(\"Вы должны быть зарегистрированны в чате, чтобы использовать дополнительное меню!\"); include(skn(\"__skin1.php\")); include_once(\"classes/class.mysql.php\"); $db = new mysql_db(); $dbhost = \"localhost\"; $dbname = \"база\"; $dbuser = \"логин\"; $dbpass = \"пароль\"; $db->getConnect($dbhost,$dbname,$dbuser,$dbpass); echo frame1().\"Настройка/добавление/изменение/удаление своего меню\".frame2(); if($_GET[com]==\"del\" && is…",
+          "priority": 0,
+          "meaningful_length": 5991
+        },
+        {
+          "path": "MySQL/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        },
+        {
+          "path": "Без MySQL/js_menu_v0.0.4b2(no_mysql)/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "MySQL/readme.txt",
+      "doc_files": [
+        "MySQL/help.txt",
+        "MySQL/readme.txt",
+        "Без MySQL/js_menu_v0.0.4b2(no_mysql)/help.txt"
+      ],
+      "code_files": [
+        "MySQL/classes/class.mysql.php",
+        "MySQL/js_menu.php",
+        "Без MySQL/js_menu_v0.0.4b2(no_mysql)/www/js_menu.php",
+        "Без MySQL/js_menu_v0.0.4b2(no_mysql)/www/mymenu.php",
+        "Без MySQL/js_menu_v0.0.4b2(no_mysql)/www/z-channel.html"
+      ],
+      "text_file_count": 8,
+      "tables": [
+        "js_menu"
+      ],
+      "hooks": {
+        "access": 0,
+        "admin": 0,
+        "chat_core": 3,
+        "chat_js": 0,
+        "cmd": 7,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 1,
+        "mysql": 30,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 1
+      },
+      "emails": [
+        "thetwek@gmail.com",
+        "tweaker3@mail.ru"
+      ],
+      "urls": [
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "// js_menu v 00.3 1. залить папку classes и файл js_menu.php в директорию с чатом в js_menu.php настротиь переменные БД MYSQL: $dbhost $dbname $dbuser $dbpass 2. В cmd.php добавить блок и настротить переменные БД MYSQL: $dbhost $dbname $dbuser $dbpass case \"menu\": if(!$s[authnick]) exit(\"Вы должны быть зарегистрированны в чате, чтобы использовать дополнительное меню!\"); include(skn(\"__skin1.php\")); include_once(\"clas"
+    },
+    {
+      "id": "27",
+      "name": "Панель форматирования",
+      "path": "27 Панель форматирования",
+      "files": 5,
+      "total_bytes": 5374,
+      "languages": {
+        ".gif": 4,
+        ".txt": 1
+      },
+      "counts": {
+        "php": 0,
+        "js": 0,
+        "html": 0,
+        "text": 1,
+        "images": 4,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": true,
+        "images": true,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "kbd/readme!!!.txt",
+          "title": "Кнопочки в frame_kbd",
+          "excerpt": "Кнопочки в frame_kbd 1. Открываем Chat_kbd.js и в конце его вставляем: function msgdecode(){ var strTable1=\"qwertyuiop[]asdfghjklzxcvbnm,.QWERTYUIOP{}ASDFGHJKL:ZXCVBNM<>~йцукенгшщзхъфывапролдячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЯЧСМИТЬБЮЁ'\\\";эЭж\"; var strTable2=\"йцукенгшщзхъфывапролдячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЯЧСМИТЬБЮЁqwertyuiop[]asdfghjklzxcvbnm,.QWERTYUIOP{}ASDFGHJKL:ZXCVBNM<>~эЭж'\\\";\"; var strRet = \"\"; var Src = document.getElementById('msgname'); var strSrc = Src.value; var cTmp, nTmp; for (var i=0 ; i = 0) cTmp = strTable2.charAt(nTmp); strRet += cTmp; } Src.value = strRet; Src.focus(); } function zir() { var nameData = \"\"; nameData=prompt(\"Жирный текст\",\"\") if(nameData) document.getEle…",
+          "priority": 0,
+          "meaningful_length": 1673
+        }
+      ],
+      "primary_document": "kbd/readme!!!.txt",
+      "doc_files": [
+        "kbd/readme!!!.txt"
+      ],
+      "code_files": [],
+      "text_file_count": 1,
+      "tables": [],
+      "hooks": {
+        "access": 0,
+        "admin": 0,
+        "chat_core": 0,
+        "chat_js": 1,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 2,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 1,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [],
+      "summary": "Кнопочки в frame_kbd 1. Открываем Chat_kbd.js и в конце его вставляем: function msgdecode(){ var strTable1=\"qwertyuiop[]asdfghjklzxcvbnm,.QWERTYUIOP{}ASDFGHJKL:ZXCVBNM<>~йцукенгшщзхъфывапролдячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЯЧСМИТЬБЮЁ'\\\";эЭж\"; var strTable2=\"йцукенгшщзхъфывапролдячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЯЧСМИТЬБЮЁqwertyuiop[]asdfghjklzxcvbnm,.QWERTYUIOP{}ASDFGHJKL:ZXCVBNM<>~эЭж'\\\";\"; var strRet = \"\"; var Src = do"
+    },
+    {
+      "id": "38",
+      "name": "Праздничный день",
+      "path": "38 Праздничный день",
+      "files": 3,
+      "total_bytes": 9129,
+      "languages": {
+        ".txt": 2,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "Празничный день/readme.txt",
+          "title": "Праздничный день!!!",
+          "excerpt": "Праздничный день!!! О модуле!!! Данный модуль включает многие известные праздники РФ и выводит их в Топик!!!! Установка: В файле chat.php после: $x=str_replace(\"{@xtime}\",\"\\\"+time+\\\"\",$x); вставте: include(\"sup_day.php\"); $x=str_replace(\"{@day}\",$day,$x); В topic_chat.html в папке со скинов вставте {@day};",
+          "priority": 0,
+          "meaningful_length": 307
+        },
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "Празничный день/readme.txt",
+      "doc_files": [
+        "help.txt",
+        "Празничный день/readme.txt"
+      ],
+      "code_files": [
+        "Празничный день/sup_day.php"
+      ],
+      "text_file_count": 3,
+      "tables": [],
+      "hooks": {
+        "access": 0,
+        "admin": 0,
+        "chat_core": 1,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "Праздничный день!!! О модуле!!! Данный модуль включает многие известные праздники РФ и выводит их в Топик!!!! Установка: В файле chat.php после: $x=str_replace(\"{@xtime}\",\"\\\"+time+\\\"\",$x); вставте: include(\"sup_day.php\"); $x=str_replace(\"{@day}\",$day,$x); В topic_chat.html в папке со скинов вставте {@day};"
+    },
+    {
+      "id": "39",
+      "name": "ЗАГС 2.0",
+      "path": "39 ЗАГС 2.0",
+      "files": 8,
+      "total_bytes": 56967,
+      "languages": {
+        ".php": 4,
+        ".txt": 2,
+        ".gif": 1,
+        ".jpg": 1
+      },
+      "counts": {
+        "php": 4,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 2,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": true,
+        "admin": false,
+        "skin": false,
+        "images": true,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "wed/wed/Readme.txt",
+          "title": "Модуль Загс 2.0(+MySQL) для чата chat.php.spb.ru (Д. Бородина)####",
+          "excerpt": "################Модуль Загс 2.0(+MySQL) для чата chat.php.spb.ru (Д. Бородина)#### ################Данный модуль написан Корнилиным Евгением Владимировичем########## ################mail: moderntehnologic@mail.ru#################################### ################icq: 1731073###################################################### ################url: http://chat-love.org.ru/##################################### ################################################################################## ################################################################################## ################## ВСЕ ПРАВА ПРИНАДЛЕЖАТ РАЗРАБОТЧИКУ ############################ Бесплатная Версия!!!! Отличее от Ве…",
+          "priority": 0,
+          "meaningful_length": 3031
+        },
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "wed/wed/Readme.txt",
+      "doc_files": [
+        "help.txt",
+        "wed/wed/Readme.txt"
+      ],
+      "code_files": [
+        "wed/wed/wed.php",
+        "wed/wed/wed_adm.php",
+        "wed/wed/wed_conf.php",
+        "wed/wed/wed_swid.php"
+      ],
+      "text_file_count": 6,
+      "tables": [
+        "wed"
+      ],
+      "hooks": {
+        "access": 0,
+        "admin": 0,
+        "chat_core": 12,
+        "chat_js": 0,
+        "cmd": 2,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 44,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "moderntehnologic@mail.ru"
+      ],
+      "urls": [
+        "http://chat-love.org.ru/#####################################",
+        "http://php-spb.3dn.ru",
+        "http://php.spb.rui/chat/license.txt.",
+        "http://{$wwwhost}/index.php",
+        "http://{$wwwhost}/superpravila.php",
+        "http://{$wwwhost}/wed.php",
+        "http://{$wwwhost}/wed.php?c=brak",
+        "http://{$wwwhost}/wed.php?c=kill",
+        "http://{$wwwhost}/wed.php?c=list",
+        "http://{$wwwhost}/wed.php?c=pred",
+        "http://{$wwwhost}/wed.php?c=razvod",
+        "http://{$wwwhost}/wed.php?c=save",
+        "http://{$wwwhost}/wed.php?c=skil",
+        "http://{$wwwhost}/wed.php?c=swid"
+      ],
+      "summary": "################Модуль Загс 2.0(+MySQL) для чата chat.php.spb.ru (Д. Бородина)#### ################Данный модуль написан Корнилиным Евгением Владимировичем########## ################mail: moderntehnologic@mail.ru#################################### ################icq: 1731073###################################################### ################url: http://chat-love.org.ru/##################################### #####"
+    },
+    {
+      "id": "44",
+      "name": "Рейтинги пользователей",
+      "path": "44 Рейтинги пользователей",
+      "files": 3,
+      "total_bytes": 7728,
+      "languages": {
+        ".txt": 2,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        },
+        {
+          "path": "реадми.txt",
+          "title": "Установка модуля.",
+          "excerpt": "Установка модуля. ~~~~~~~~~~~~~~~~ 1. Модуль польностью автоматизирван и работает независимо от чата. Вам необ- ходимо просто перепесать файл TOP.PHP в папку chat/www/ (где находнятся файлы __dima.php, chat.php и другие). 2. Установите ссылку в чате, ссылка выглядит примерно так: Рейтинг",
+          "priority": 3,
+          "meaningful_length": 288
+        }
+      ],
+      "primary_document": "реадми.txt",
+      "doc_files": [
+        "help.txt",
+        "реадми.txt"
+      ],
+      "code_files": [
+        "top.php"
+      ],
+      "text_file_count": 3,
+      "tables": [],
+      "hooks": {
+        "access": 0,
+        "admin": 0,
+        "chat_core": 4,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "support@chat-vkontakte.ru"
+      ],
+      "urls": [
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "Установка модуля. ~~~~~~~~~~~~~~~~ 1. Модуль польностью автоматизирван и работает независимо от чата. Вам необ- ходимо просто перепесать файл TOP.PHP в папку chat/www/ (где находнятся файлы __dima.php, chat.php и другие). 2. Установите ссылку в чате, ссылка выглядит примерно так: Рейтинг"
+    },
+    {
+      "id": "45",
+      "name": "Личная статистика",
+      "path": "45 Личная статистика",
+      "files": 4,
+      "total_bytes": 5122,
+      "languages": {
+        ".txt": 2,
+        ".html": 1,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 1,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "readme.txt",
+          "title": "=============================",
+          "excerpt": "# ============================= # BY http://modchat.info/forum/ # ============================= Установка: 1. Залить youstat.php в директорию чата. 2. Залить youstat.html в директорию вашего дефолтного скина. 3. Во frame_more.html добавть ссылку на мод: Статистика 4. Юзать :)",
+          "priority": 0,
+          "meaningful_length": 276
+        },
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "readme.txt",
+      "doc_files": [
+        "help.txt",
+        "readme.txt"
+      ],
+      "code_files": [
+        "youstat.html",
+        "youstsat.php"
+      ],
+      "text_file_count": 4,
+      "tables": [],
+      "hooks": {
+        "access": 2,
+        "admin": 0,
+        "chat_core": 2,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 2,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [
+        "http://modchat.info/forum/",
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "# ============================= # BY http://modchat.info/forum/ # ============================= Установка: 1. Залить youstat.php в директорию чата. 2. Залить youstat.html в директорию вашего дефолтного скина. 3. Во frame_more.html добавть ссылку на мод: Статистика 4. Юзать :)"
+    },
+    {
+      "id": "47",
+      "name": "Новости 2.2",
+      "path": "47 Новости 2.2",
+      "files": 7,
+      "total_bytes": 8558,
+      "languages": {
+        ".php": 3,
+        ".txt": 2,
+        ".inc": 1,
+        ".js": 1
+      },
+      "counts": {
+        "php": 4,
+        "js": 1,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": true,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "Модуль Новости Version 2.2/readme.txt",
+          "title": "МЕЖДУ ЭТИМ",
+          "excerpt": "_\\\\|//_ (` 0-0 ') -----------------------------.oooO-(_)-Oooo.---------------------------- Разработчик программного обеспечения: Артем Сергеевич (Fatal_error ®) Электронная почта: dj-fatalik@inbox.ru Вы можете отблагодарить автора за его труд чисто символической суммой (кто сколько захочет): ++++WEB MONEY ПЕРЕВОДЫ++++ E711186917270 Евро R454637056608 Рубли Z507900923037 Доллары Скрипт представляет собой Вывод новостей в окно чата , а точнее в файл frame_head.html. Вывод новостей как просто, так и в HTML. Открываем файл News.php $right=1000; устанавливаем уровень прав для публикации новостей. $wwwhosts = '127.0.0.1 '; хост на который ставите скрипт. в Файл frame_head.html вставить ##########…",
+          "priority": 0,
+          "meaningful_length": 1294
+        },
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "Модуль Новости Version 2.2/readme.txt",
+      "doc_files": [
+        "help.txt",
+        "Модуль Новости Version 2.2/readme.txt"
+      ],
+      "code_files": [
+        "Модуль Новости Version 2.2/chat_frames.js",
+        "Модуль Новости Version 2.2/inc/bottom.php",
+        "Модуль Новости Version 2.2/inc/news.inc",
+        "Модуль Новости Version 2.2/inc/news_conf.php",
+        "Модуль Новости Version 2.2/news.php"
+      ],
+      "text_file_count": 7,
+      "tables": [],
+      "hooks": {
+        "access": 0,
+        "admin": 4,
+        "chat_core": 1,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 3,
+        "frame_irc": 0,
+        "frame_kbd": 2,
+        "frame_list": 1,
+        "frame_more": 1,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "dj-fatalik@inbox.ru"
+      ],
+      "urls": [
+        "http://Lovekazan.com",
+        "http://lovekazan.com",
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "_\\\\|//_ (` 0-0 ') -----------------------------.oooO-(_)-Oooo.---------------------------- Разработчик программного обеспечения: Артем Сергеевич (Fatal_error ®) Электронная почта: dj-fatalik@inbox.ru Вы можете отблагодарить автора за его труд чисто символической суммой (кто сколько захочет): ++++WEB MONEY ПЕРЕВОДЫ++++ E711186917270 Евро R454637056608 Рубли Z507900923037 Доллары Скрипт представляет собой Вывод новосте"
+    },
+    {
+      "id": "51",
+      "name": "Правила чата",
+      "path": "51 Правила чата",
+      "files": 3,
+      "total_bytes": 11180,
+      "languages": {
+        ".txt": 2,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "Новая папка (2)/README.txt",
+          "title": "$conf[title]",
+          "excerpt": "#### Автор модуля: Печкарёв Сергей Сергеевич or Sergey_KNG #### #### Название модуля: Модуль для чата chat.php.spb.ru \"Правила чата\" #### #### E-mail: admin@kenigs.info #### #### ICQ: 5345571 #### #### Home pages: http://www.kenigs.info #### #### Версия скрипта: 1.4 #### #### Если вы порядочный человек (а не вор), то использовать #### #### этот программный продукт, полученный абсолютно бесплатно, #### #### вы обязаны в соответствии с лицензией. Лицензия этого модуля #### #### запрещает удалять упоминания авторства программы, ведь #### #### не большой копирайт это ведь не так уж и страшно! #### #### Файл README.TXT #### 1) Распаковать архив. 2) Зайти в chat.php Найти: echo \" $conf[title] $co…",
+          "priority": 0,
+          "meaningful_length": 777
+        },
+        {
+          "path": "Новая папка (2)/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "Новая папка (2)/README.txt",
+      "doc_files": [
+        "Новая папка (2)/help.txt",
+        "Новая папка (2)/README.txt"
+      ],
+      "code_files": [
+        "Новая папка (2)/p1.php"
+      ],
+      "text_file_count": 3,
+      "tables": [],
+      "hooks": {
+        "access": 3,
+        "admin": 0,
+        "chat_core": 4,
+        "chat_js": 0,
+        "cmd": 1,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "admin@kenigs.info"
+      ],
+      "urls": [
+        "http://chat2.kenigs.info/p1.php?kng=main\\",
+        "http://php-spb.3dn.ru",
+        "http://www.kenigs.info"
+      ],
+      "summary": "#### Автор модуля: Печкарёв Сергей Сергеевич or Sergey_KNG #### #### Название модуля: Модуль для чата chat.php.spb.ru \"Правила чата\" #### #### E-mail: admin@kenigs.info #### #### ICQ: 5345571 #### #### Home pages: http://www.kenigs.info #### #### Версия скрипта: 1.4 #### #### Если вы порядочный человек (а не вор), то использовать #### #### этот программный продукт, полученный абсолютно бесплатно, #### #### вы обязаны"
+    },
+    {
+      "id": "53",
+      "name": "Список ников",
+      "path": "53 Список ников",
+      "files": 3,
+      "total_bytes": 2888,
+      "languages": {
+        ".txt": 2,
+        ".php": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": true,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        },
+        {
+          "path": "прочти меня.txt",
+          "title": "Список всех ников в чате!",
+          "excerpt": "Список всех ников в чате! 1)закиньте файл test.php в папку www вашего чата!!! 2)создайте ссылку в admin.php(там саме найдёте где создать)",
+          "priority": 3,
+          "meaningful_length": 137
+        }
+      ],
+      "primary_document": "прочти меня.txt",
+      "doc_files": [
+        "help.txt",
+        "прочти меня.txt"
+      ],
+      "code_files": [
+        "test.php"
+      ],
+      "text_file_count": 3,
+      "tables": [],
+      "hooks": {
+        "access": 0,
+        "admin": 1,
+        "chat_core": 2,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [
+        "http://php-spb.3dn.ru",
+        "http://www.poligon-soft.nnov.ru"
+      ],
+      "summary": "Список всех ников в чате! 1)закиньте файл test.php в папку www вашего чата!!! 2)создайте ссылку в admin.php(там саме найдёте где создать)"
+    },
+    {
+      "id": "54",
+      "name": "Сервисы чата",
+      "path": "54 Сервисы чата",
+      "files": 26,
+      "total_bytes": 130723,
+      "languages": {
+        ".gif": 14,
+        ".inc": 6,
+        ".txt": 2,
+        "(без расширения)": 1,
+        ".db": 1,
+        ".html": 1,
+        ".php": 1
+      },
+      "counts": {
+        "php": 7,
+        "js": 0,
+        "html": 1,
+        "text": 2,
+        "images": 14,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": true,
+        "skin": true,
+        "images": true,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "Модуль сервисы/Readme.txt",
+          "title": "$conf[title]",
+          "excerpt": "# ======================================================================= # (C) 2006 - Томшин Артём (TwEaKeR) # CHAT.PHP.SPB.RU Services_v1.1 # thetwek@gmail.com # http://westweb.net.ru # ======================================================================= # ======================================================================= # Распространения данного (строго) скрипта запрещено !!! # ======================================================================= # ======================================================================= # Установка модуля. # ======================================================================= 1. Залить services.php и папку sours в дерикторию чата (www). 2. В…",
+          "priority": 0,
+          "meaningful_length": 1139
+        },
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "Модуль сервисы/Readme.txt",
+      "doc_files": [
+        "help.txt",
+        "Модуль сервисы/Readme.txt"
+      ],
+      "code_files": [
+        "Модуль сервисы/services.php",
+        "Модуль сервисы/sours/.htaccess",
+        "Модуль сервисы/sours/adm1.inc",
+        "Модуль сервисы/sours/adm2.inc",
+        "Модуль сервисы/sours/adm3.inc",
+        "Модуль сервисы/sours/all.inc",
+        "Модуль сервисы/sours/serv.html",
+        "Модуль сервисы/sours/serv.inc",
+        "Модуль сервисы/sours/vlad.inc"
+      ],
+      "text_file_count": 11,
+      "tables": [],
+      "hooks": {
+        "access": 9,
+        "admin": 2,
+        "chat_core": 5,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "thetwek@gmail.com"
+      ],
+      "urls": [
+        "http://$wwwhost/services.php",
+        "http://php-spb.3dn.ru",
+        "http://westweb.net.ru"
+      ],
+      "summary": "# ======================================================================= # (C) 2006 - Томшин Артём (TwEaKeR) # CHAT.PHP.SPB.RU Services_v1.1 # thetwek@gmail.com # http://westweb.net.ru # ======================================================================= # ======================================================================= # Распространения данного (строго) скрипта запрещено !!! # ==========================="
+    },
+    {
+      "id": "58",
+      "name": "Кляп",
+      "path": "58 Кляп",
+      "files": 7,
+      "total_bytes": 11311,
+      "languages": {
+        ".html": 4,
+        ".php": 2,
+        ".txt": 1
+      },
+      "counts": {
+        "php": 2,
+        "js": 0,
+        "html": 4,
+        "text": 1,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": true
+      },
+      "license": [
+        "GPL"
+      ],
+      "documents": [
+        {
+          "path": "a4) Clyap/readme.html",
+          "title": "Документация к модулю \"Кляп\",",
+          "excerpt": "Документация к модулю \"Кляп\", Документация к модулю Clyap 1.0 Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: PHP Файлы: mod_clyap.php mod_clyap_conf.php HTML шаблоны clyap_add.html clyap_lock.html clyap_del.html Данный файл 3. Установка 3.1. Скопируйте файлы с расширением php (*.php) в папку с www частью чата, обчно папка www. Далее скопируйте все файлы с расширением html (*.html), кроме readme.html, в папку вашeго дефултно…",
+          "priority": 0,
+          "meaningful_length": 2250
+        },
+        {
+          "path": "a4) Clyap/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "a4) Clyap/readme.html",
+      "doc_files": [
+        "a4) Clyap/help.txt",
+        "a4) Clyap/readme.html"
+      ],
+      "code_files": [
+        "a4) Clyap/clyap_add.html",
+        "a4) Clyap/clyap_del.html",
+        "a4) Clyap/clyap_lock.html",
+        "a4) Clyap/mod_clyap.php",
+        "a4) Clyap/mod_clyap_conf.php",
+        "a4) Clyap/readme.html"
+      ],
+      "text_file_count": 7,
+      "tables": [],
+      "hooks": {
+        "access": 2,
+        "admin": 0,
+        "chat_core": 0,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 3,
+        "msgpost": 1,
+        "mysql": 0,
+        "session": 0,
+        "skin": 1,
+        "z_channel": 0
+      },
+      "emails": [
+        "sergey@buryatia.net"
+      ],
+      "urls": [
+        "http://chatmod.net.ru/",
+        "http://php-spb.3dn.ru",
+        "http://www.gnu.org/licenses/gpl.html"
+      ],
+      "summary": "Документация к модулю \"Кляп\", Документация к модулю Clyap 1.0 Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: PHP Файлы: mod_clyap.php mod_clyap_conf"
+    },
+    {
+      "id": "59",
+      "name": "Расширенный бан",
+      "path": "59 Расширенный бан",
+      "files": 5,
+      "total_bytes": 11880,
+      "languages": {
+        ".txt": 4,
+        ".rar": 1
+      },
+      "counts": {
+        "php": 0,
+        "js": 0,
+        "html": 0,
+        "text": 4,
+        "images": 0,
+        "archives": 1
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": true,
+        "images": false,
+        "archive": true,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "БАН модули/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        },
+        {
+          "path": "БАН модули/Кляпы/1)_Стандарт.txt",
+          "title": "3.2. Добавте следующий код (выделенный черним) в msgpost.php",
+          "excerpt": "3.2. Добавте следующий код (выделенный черним) в msgpost.php case \"/ignore\": if ($s[3] $GLOBALS['admcmd']['/ignore']) exitnotice(\"Can't ignored chat admins. User \".html($ni).\" have level {$user[$ni]['admin']}.\"); m_add_totalignore($ni); cmsg_admin(10,\"New total ignore for \".html($ni).\" (command by \".html($s['nick']).\")\"); loaduser(1); $user[$ni]['tignore']=1; saveuser(); $ni=sl($ni); trim(sl($conf['tignore'])); if (strpos($conf['tignore'],$ni)===false) { loadconf(1); $conf['tignore'].=\" $ni\"; saveconf(); } myexit(); break; Добавить: case \"/lock\"; include_once(\"mod_clyap.php\"); add_clyap($msg); break; case \"/unlock\"; include_once(\"mod_clyap.php\"); del_clyap($msg); break; case \"/unignore\": if…",
+          "priority": 3,
+          "meaningful_length": 1596
+        },
+        {
+          "path": "БАН модули/Кляпы/2)_Доработать.txt",
+          "title": "Вообщем вот архив clyap.rar, распакуешь, .html файлы скопируешь в",
+          "excerpt": "Вообщем вот архив clyap.rar, распакуешь, .html файлы скопируешь в папку скина skin/def, php файлы в корневик чата. Потом открываешь cmd_op.php и после строк: refresh(\"$PHP_SELF?c=banlist$sess\",0,__FILE__,__LINE__); putlog2(\"DELBAN: by [$s[nick]] ($s[host]), banhost=[$ban]\"); break; добавляешь вот это: // просмотр списка кляпов case \"clyaplist\": include_once(\"mod_clyap_conf.php\"); if ($s[3] Кляпы ] Теперь у Вас есть новый бан и бан Лист!",
+          "priority": 3,
+          "meaningful_length": 440
+        },
+        {
+          "path": "БАН модули/Окно_при_входе_сквозь_бан/BAN_Версия 1.1.txt",
+          "title": "// Модуль \"Бан\" для чата php.spb.ru",
+          "excerpt": "// Модуль \"Бан\" для чата php.spb.ru // Версия: 1.1 // (C) 2006 - Андрей (Maus) // maus@mygomel.com // http://chat.mygomel.com/ // ICQ 307065 ** **** Открываем файл chatgo.php, затем ищем строчку ** $mymask1=mymask(1); ** **** После неё вставляем: ** // ----------- Вывод инфы о банах ---- © 2005 Maus ---------------------- include_once(\"cmd_opfunc.php\"); preg_match(\"/([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)/si\", $mymask1, $maus); preg_match(\"/([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)/si\", $mymask0, $mauss); function ban2list() { global $banlist,$PHP_SELF,$sess,$s,$maus,$ban_content,$ban_off,$mauss; foreach ($banlist as $k=>$v) { $mygomel=preg_replace(\"![*?]!\",\"\\\\0\",$k); preg_match(\"/([^,]+),([^…",
+          "priority": 3,
+          "meaningful_length": 3132
+        }
+      ],
+      "primary_document": "БАН модули/Окно_при_входе_сквозь_бан/BAN_Версия 1.1.txt",
+      "doc_files": [
+        "БАН модули/help.txt",
+        "БАН модули/Кляпы/1)_Стандарт.txt",
+        "БАН модули/Кляпы/2)_Доработать.txt",
+        "БАН модули/Окно_при_входе_сквозь_бан/BAN_Версия 1.1.txt"
+      ],
+      "code_files": [],
+      "text_file_count": 4,
+      "tables": [],
+      "hooks": {
+        "access": 4,
+        "admin": 0,
+        "chat_core": 0,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 1,
+        "globals": 3,
+        "msgpost": 1,
+        "mysql": 0,
+        "session": 0,
+        "skin": 2,
+        "z_channel": 0
+      },
+      "emails": [
+        "maus@mygomel.com"
+      ],
+      "urls": [
+        "http://chat.mygomel.com/",
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "// Модуль \"Бан\" для чата php.spb.ru // Версия: 1.1 // (C) 2006 - Андрей (Maus) // maus@mygomel.com // http://chat.mygomel.com/ // ICQ 307065 ** **** Открываем файл chatgo.php, затем ищем строчку ** $mymask1=mymask(1); ** **** После неё вставляем: ** // ----------- Вывод инфы о банах ---- © 2005 Maus ---------------------- include_once(\"cmd_opfunc.php\"); preg_match(\"/([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)/si\", $mymas"
+    },
+    {
+      "id": "60",
+      "name": "Публичный банлист",
+      "path": "60 Публичный банлист",
+      "files": 2,
+      "total_bytes": 1813,
+      "languages": {
+        ".php": 1,
+        ".txt": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 0,
+        "text": 1,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "BAN/Реадми.txt",
+          "title": "Если вы хотите показывать банлист всем юзерам не только админам.",
+          "excerpt": "Если вы хотите показывать банлист всем юзерам не только админам. Засунте файл BAN.php в каталог www и cделайте ссылку http://ваш чат/BANuser.php эээ...короч реадми было пустое но вроде делал SLIM",
+          "priority": 3,
+          "meaningful_length": 195
+        }
+      ],
+      "primary_document": "BAN/Реадми.txt",
+      "doc_files": [
+        "BAN/Реадми.txt"
+      ],
+      "code_files": [
+        "BAN/banuser.php"
+      ],
+      "text_file_count": 2,
+      "tables": [],
+      "hooks": {
+        "access": 0,
+        "admin": 0,
+        "chat_core": 2,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [
+        "http://ваш"
+      ],
+      "summary": "Если вы хотите показывать банлист всем юзерам не только админам. Засунте файл BAN.php в каталог www и cделайте ссылку http://ваш чат/BANuser.php эээ...короч реадми было пустое но вроде делал SLIM"
+    },
+    {
+      "id": "61",
+      "name": "Невидимка",
+      "path": "61 Невидимка",
+      "files": 2,
+      "total_bytes": 5686,
+      "languages": {
+        ".txt": 2
+      },
+      "counts": {
+        "php": 0,
+        "js": 0,
+        "html": 0,
+        "text": 2,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": true,
+        "skin": false,
+        "images": false,
+        "archive": false,
+        "gpl": false
+      },
+      "license": [],
+      "documents": [
+        {
+          "path": "help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        },
+        {
+          "path": "невидимка).txt",
+          "title": "> > v1.0",
+          "excerpt": "> > v1.0 > > > > > > Введение: > > _______________________ > > > > Невидимость это особый СТАТУС администратора, при котором его ник, отображается только возле > > отправленного им сообщения. Это статус, а значит, что при смене статуса администратор перестаёт > > быть невидимым. Для того чтобы у вас появился статус невидимости слдеует Для редактирования нужны следующие файлы: chatgo.php, chat.php, chat.js, chat_irc_main.js, admin.php, > > cmd.php, index.php (все перечисленные файлы находятся в одной директории с __dima.php) > > _______________________ > > > > Создание: > > > > > > Изменения для chatgo.php: > > Найти строчку: $s['userstat']=1; > > Добавить после: > > > > if(isset($Hd)) $s[my…",
+          "priority": 3,
+          "meaningful_length": 4416
+        }
+      ],
+      "primary_document": "невидимка).txt",
+      "doc_files": [
+        "help.txt",
+        "невидимка).txt"
+      ],
+      "code_files": [],
+      "text_file_count": 2,
+      "tables": [],
+      "hooks": {
+        "access": 1,
+        "admin": 2,
+        "chat_core": 3,
+        "chat_js": 4,
+        "cmd": 2,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 0,
+        "msgpost": 0,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [],
+      "urls": [
+        "http://php-spb.3dn.ru"
+      ],
+      "summary": "> > v1.0 > > > > > > Введение: > > _______________________ > > > > Невидимость это особый СТАТУС администратора, при котором его ник, отображается только возле > > отправленного им сообщения. Это статус, а значит, что при смене статуса администратор перестаёт > > быть невидимым. Для того чтобы у вас появился статус невидимости слдеует Для редактирования нужны следующие файлы: chatgo.php, chat.php, chat.js, chat_irc_m"
+    },
+    {
+      "id": "62",
+      "name": "PrivateViewer 2.0",
+      "path": "62 PrivateViewer 2.0",
+      "files": 3,
+      "total_bytes": 4960,
+      "languages": {
+        ".html": 1,
+        ".php": 1,
+        ".txt": 1
+      },
+      "counts": {
+        "php": 1,
+        "js": 0,
+        "html": 1,
+        "text": 1,
+        "images": 0,
+        "archives": 0
+      },
+      "flags": {
+        "mysql": false,
+        "admin": false,
+        "skin": true,
+        "images": false,
+        "archive": false,
+        "gpl": true
+      },
+      "license": [
+        "GPL"
+      ],
+      "documents": [
+        {
+          "path": "8) PrivateViewer/readme.html",
+          "title": "Документация к модулю \"Чтение приватов\", PrivateViewer",
+          "excerpt": "Документация к модулю \"Чтение приватов\", PrivateViewer Документация к модулю PrivateViever Версия модуля: 2.0 Release Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: readme.html private_viever.php 3. Установка 1. Перепишите файл private_viewer.php в папку WWW части, туда, где находится файл __dima.php 2. Для установки модуля необходимо отредактировать файл n.php который находится в папке с WWW частью (в тойже папке, что и __…",
+          "priority": 0,
+          "meaningful_length": 2239
+        },
+        {
+          "path": "8) PrivateViewer/help.txt",
+          "title": "",
+          "excerpt": "",
+          "priority": 2,
+          "meaningful_length": 0
+        }
+      ],
+      "primary_document": "8) PrivateViewer/readme.html",
+      "doc_files": [
+        "8) PrivateViewer/help.txt",
+        "8) PrivateViewer/readme.html"
+      ],
+      "code_files": [
+        "8) PrivateViewer/private_viewer.php",
+        "8) PrivateViewer/readme.html"
+      ],
+      "text_file_count": 3,
+      "tables": [],
+      "hooks": {
+        "access": 3,
+        "admin": 0,
+        "chat_core": 5,
+        "chat_js": 0,
+        "cmd": 0,
+        "frame_head": 0,
+        "frame_irc": 0,
+        "frame_kbd": 0,
+        "frame_list": 0,
+        "frame_more": 0,
+        "globals": 2,
+        "msgpost": 2,
+        "mysql": 0,
+        "session": 0,
+        "skin": 0,
+        "z_channel": 0
+      },
+      "emails": [
+        "sergey@buryatia.net"
+      ],
+      "urls": [
+        "http://chatmod.net.ru/",
+        "http://php-spb.3dn.ru",
+        "http://www.gnu.org/licenses/gpl.html"
+      ],
+      "summary": "Документация к модулю \"Чтение приватов\", PrivateViewer Документация к модулю PrivateViever Версия модуля: 2.0 Release Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит "
+    }
+  ]
+}

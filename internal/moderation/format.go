@@ -55,8 +55,9 @@ var (
 		`\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|net|org|mil|inc|edu|gov|biz|info|aero|name|pro|coop|museum|arpa|[a-z]{2})\b(?::\d{1,5})?(?:/[^\s<>"']*)?` + `|` +
 		`\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b(?::\d{1,5})?(?:/[^\s<>"']*)?`)
 
-	smileRe  = regexp.MustCompile(`(?i):([a-z0-9_-]{1,32})/([a-z0-9_-]{1,64}):`)
-	markerRe = regexp.MustCompile("\x1e(\\d+)\x1e")
+	smileRe     = regexp.MustCompile(`(?i):([a-z0-9_-]{1,32})/([a-z0-9_-]{1,64}):`)
+	markerRe    = regexp.MustCompile("\x1e(\\d+)\x1e")
+	formatTagRe = regexp.MustCompile(`(?i)\[(/?)([biu])\]`)
 )
 
 // CleanMessage removes control characters, collapses spaces and truncates to
@@ -217,6 +218,21 @@ func FormatMessage(raw string, cfg FormatConfig) (FormattedMessage, error) {
 		work = b.String()
 		out.Smiles = smileCount
 	}
+
+	// Legacy panel formatting: [b], [i] and [u]. Tags are replaced with
+	// markers before transliteration so the transliterator never mangles them.
+	work = formatTagRe.ReplaceAllStringFunc(work, func(tag string) string {
+		match := formatTagRe.FindStringSubmatch(tag)
+		if len(match) < 3 {
+			return tag
+		}
+		name := strings.ToLower(match[2])
+		htmlTag := "<" + name + ">"
+		if match[1] == "/" {
+			htmlTag = "</" + name + ">"
+		}
+		return addRepl(replacement{html: htmlTag, text: tag})
+	})
 
 	if cfg.Transliterate {
 		work = Transliterate(work, cfg.KnownNick)

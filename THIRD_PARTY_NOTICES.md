@@ -28,3 +28,15 @@ written by Sergey Sergeevich Pechkarev (Sergey_KNG):
 
 The original modules ask that their authorship and the kenigs.info attribution
 be retained.
+
+## Legacy chat modules
+
+Several modules from the user-prepared legacy archive (`modules/`) were
+adapted to the Go/HTML5 implementation:
+
+- «Шрифты и цвета KNG» — Сергей Печкарёв (Sergey_KNG), kenigs.info. The
+  original palette values are retained in `internal/domain/user_settings.go`.
+- «Панель форматирования» — author not identified in the archive; formatting
+  tags and the layout-conversion button were reimplemented.
+- «Праздничный день» — автор указан в исходных данных модуля как RooT;
+  календарь праздников адаптирован, авторские шуточные записи исключены.

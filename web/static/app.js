@@ -35,6 +35,9 @@
   const BOOT_LOADING_MIN_MS = 5000;
   const BOOT_LOADING_MAX_MS = 15000;
   const MUSIC_REFRESH_MS = 5000;
+  // Legacy KNG panel formatting: Latin <-> Cyrillic layout conversion.
+  const FORMAT_TRANSLIT_FROM = `qwertyuiop[]asdfghjklzxcvbnm,.QWERTYUIOP{}ASDFGHJKL:ZXCVBNM<>~йцукенгшщзхъфывапролдячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЯЧСМИТЬБЮЁ'";эЭж`;
+  const FORMAT_TRANSLIT_TO = `йцукенгшщзхъфывапролдячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЯЧСМИТЬБЮЁqwertyuiop[]asdfghjklzxcvbnm,.QWERTYUIOP{}ASDFGHJKL:ZXCVBNM<>~эЭж'";`;
 
   const CONNECTION_LABELS = {
     connecting: 'Подключение…',
@@ -273,6 +276,7 @@
     privateCancel: byId('private-cancel'),
     composerForm: byId('composer-form'),
     input: byId('message-input'),
+    formatBar: byId('format-bar'),
     sendButton: byId('send-button'),
     clearButton: byId('clear-button'),
     helpDialog: byId('help-dialog'),
@@ -920,6 +924,11 @@
   function setReadyUi(ready) {
     if (ready) state.everReady = true;
     els.input.disabled = !ready;
+    if (els.formatBar) {
+      els.formatBar.querySelectorAll('button').forEach((button) => {
+        button.disabled = !ready;
+      });
+    }
     els.roomSelect.disabled = !ready || state.rooms.length === 0;
     updateStatusSelectDisabled();
     updateSendButton();
@@ -1030,6 +1039,79 @@
     state.inputDraft = '';
     autoGrowInput();
     updateSendButton();
+  }
+
+  function applyComposerFormatTag(tag) {
+    const input = els.input;
+    if (!input || input.disabled) return;
+    const name = String(tag || '').toLowerCase();
+    if (name !== 'b' && name !== 'i' && name !== 'u') return;
+    const value = input.value;
+    const start = typeof input.selectionStart === 'number' ? input.selectionStart : value.length;
+    const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+    const selected = value.slice(start, end);
+    const open = '[' + name + ']';
+    const close = '[/' + name + ']';
+    const next = value.slice(0, start) + open + selected + close + value.slice(end);
+    if (countChars(next) > (Number(state.maxText) || 1000)) {
+      addToast('Слишком длинное сообщение.', 'warn', 3000);
+      return;
+    }
+    input.value = next;
+    input.focus();
+    if (selected) {
+      input.setSelectionRange(start + open.length, start + open.length + selected.length);
+    } else {
+      input.setSelectionRange(start + open.length, start + open.length);
+    }
+    handleInputChanged();
+  }
+
+  function transliterateComposerText(text) {
+    return String(text).split(/(\[(?:\/?)(?:b|i|u)\])/gi).map((part) => {
+      if (/^\[(?:\/?)(?:b|i|u)\]$/i.test(part)) return part;
+      let out = '';
+      for (const ch of part) {
+        const index = FORMAT_TRANSLIT_FROM.indexOf(ch);
+        out += index >= 0 ? FORMAT_TRANSLIT_TO.charAt(index) : ch;
+      }
+      return out;
+    }).join('');
+  }
+
+  function applyComposerTransliteration() {
+    const input = els.input;
+    if (!input || input.disabled) return;
+    const value = input.value;
+    const start = typeof input.selectionStart === 'number' ? input.selectionStart : value.length;
+    const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+    if (start === end) {
+      const next = transliterateComposerText(value);
+      if (next === value) return;
+      input.value = next;
+      input.focus();
+      input.setSelectionRange(next.length, next.length);
+    } else {
+      const selected = value.slice(start, end);
+      const next = transliterateComposerText(selected);
+      if (next === selected) return;
+      input.value = value.slice(0, start) + next + value.slice(end);
+      input.focus();
+      input.setSelectionRange(start, start + next.length);
+    }
+    handleInputChanged();
+  }
+
+  function handleFormatBarClick(event) {
+    const target = event.target instanceof Element
+      ? event.target.closest('button[data-format-tag],button[data-format-translit]')
+      : null;
+    if (!target || !els.formatBar || !els.formatBar.contains(target)) return;
+    if (target.dataset.formatTag) {
+      applyComposerFormatTag(target.dataset.formatTag);
+      return;
+    }
+    if (target.dataset.formatTranslit) applyComposerTransliteration();
   }
 
   function handleHistoryKey(event) {
@@ -3474,6 +3556,7 @@
     });
     els.input.addEventListener('input', handleInputChanged);
     els.input.addEventListener('keydown', handleInputKeyDown);
+    if (els.formatBar) els.formatBar.addEventListener('click', handleFormatBarClick);
     els.privateCancel.addEventListener('click', () => clearPrivateRecipient());
     els.clearButton.addEventListener('click', handleClearButton);
     els.smileBar.addEventListener('click', handleSmileClick);

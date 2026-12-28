@@ -57,6 +57,7 @@
 
     <div class="main">
       <section id="chat-window" class="irc-frame" aria-label="Чат" aria-busy="true">
+        {{if .Holiday}}<div id="holiday-banner" class="holiday-banner" role="status"><span class="holiday-star" aria-hidden="true">★</span><span>{{.Holiday}}</span></div>{{end}}
         <div id="topic-banner" class="topic-outer" role="region" aria-label="Топик комнаты" hidden>
           <div class="topic-inner">
             <div id="topic-body" class="topic-text"></div>
@@ -162,6 +163,14 @@
 
       <div class="kbd-hint" id="composer-hint">Enter — отправить, Shift+Enter — новая строка, ↑/↓ — история ввода. Клик по нику подставит «ник: ».</div>
 
+      <div id="format-bar" class="format-bar" role="toolbar" aria-label="Форматирование сообщения">
+        <span class="format-label">Формат:</span>
+        <button type="button" class="retro-button format-button format-button-bold" data-format-tag="b" title="Жирный текст: [b]текст[/b]" aria-label="Жирный текст" disabled>Ж</button>
+        <button type="button" class="retro-button format-button format-button-italic" data-format-tag="i" title="Курсив: [i]текст[/i]" aria-label="Курсив" disabled>К</button>
+        <button type="button" class="retro-button format-button format-button-underline" data-format-tag="u" title="Подчёркнутый текст: [u]текст[/u]" aria-label="Подчёркнутый текст" disabled>Ч</button>
+        <button type="button" class="retro-button format-button format-button-translit" data-format-translit="1" title="Преобразовать текст: латиница ↔ кириллица" aria-label="Преобразовать текст" disabled>Транслит</button>
+      </div>
+
       <div id="private-chip" class="private-chip" hidden>
         <span class="priv-chip-title">Приват:</span>
         <b id="private-nick"></b>
@@ -197,6 +206,7 @@
           <li><kbd>↑</kbd> / <kbd>↓</kbd> — история введённых сообщений (до 100).</li>
           <li>Кнопка «&lt;» в юзерлисте или клик по нику подставит <code>ник: </code> в поле ввода.</li>
           <li>Кнопка «ЛС» включает личный режим. Отменить его можно крестиком в строке «Приват» или клавишей <kbd>Esc</kbd>.</li>
+          <li>Панель «Формат» кнопками «Ж», «К», «Ч» оборачивает выделенный текст в <code>[b]…[/b]</code>, <code>[i]…[/i]</code>, <code>[u]…[/u]</code>. Кнопка «Транслит» переводит введённый текст между латиницей и кириллицей.</li>
           <li>Команда <code>/ping</code> измеряет задержку прямо в браузере.</li>
         </ul>
         <h3>Команды</h3>
