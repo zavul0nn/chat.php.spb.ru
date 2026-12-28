@@ -291,12 +291,13 @@ def write_inventory(index: dict[str, object], out_dir: Path) -> None:
     (out_dir / "index.json").write_text(
         json.dumps(index, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     modules = index["modules"]
     lines = [
         "# Каталог legacy-модулей",
         "",
-        f"Источник: `{index['source']}`  ",
+        f"Источник: `{index['source']}`",
         f"Модулей: **{index['module_count']}**, файлов: **{index['file_count']}**.",
         "",
         "Файл сгенерирован `tools/module_inventory.py`. Это индекс для отбора",
@@ -371,7 +372,11 @@ def write_inventory(index: dict[str, object], out_dir: Path) -> None:
                 bits.append("url: " + ", ".join(module["urls"][:3]))
             lines.append("- Контакты: " + "; ".join(bits) + ".")
         lines.append("")
-    (out_dir / "INVENTORY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out_dir / "INVENTORY.md").write_text(
+        "\n".join(line.rstrip() for line in lines) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def grep_modules(modules_dir: Path, pattern: str, limit: int, context: int) -> int:

@@ -1,6 +1,6 @@
 # Каталог legacy-модулей
 
-Источник: `D:\deepseek\chat-php-spb-ru-04\modules`  
+Источник: `D:\deepseek\chat-php-spb-ru-04\modules`
 Модулей: **22**, файлов: **140**.
 
 Файл сгенерирован `tools/module_inventory.py`. Это индекс для отбора
@@ -82,7 +82,7 @@
 - Таблицы БД: gd_e_stat.
 - Точки входа/файлы: gd_e_v1.0b1/readme.htm, gd_e_v1.0b1/www/classes/class.mysql.php, gd_e_v1.0b1/www/gd_e.php, gd_e_v1.0b1/www/gd_e/api.js, gd_e_v1.0b1/www/gd_e/gd_e.js, gd_e_v1.0b1/www/skin/frame_list_iam.html, gd_e_v1.0b1/www/skin/frame_list_nick(BigChat).html, gd_e_v1.0b1/www/skin/frame_list_nick.html.
 - Упоминания движка: `access`×3, `admin`×11, `chat_core`×4, `chat_js`×2, `cmd`×1, `frame_list`×3, `mysql`×69.
-- Документ `gd_e_v1.0b1/readme.htm`: Инструкция Модуль: эффекты, версия 1.0 BETA 1 1) Выполнить sql-запрос: CREATE TABLE `gd_e_stat` ( `user` varchar(25) NOT NULL default '', `gard_stat1` text NOT NULL, `gard_stat2` text NOT NULL, `gard_stat3` text NOT NULL, `gard_msg` text NOT NULL, `kursiv` int(2) NOT NULL default '0', `zirniy` int(2) NOT NULL default '0', `podchercnutiy` int(2) NOT NULL default '0', `do_img` text NOT NULL, `posl_img` text NOT NULL, `graf_stat` text NOT NULL, `vkl` int(2) NOT NULL default '1', `list_color1` text 
+- Документ `gd_e_v1.0b1/readme.htm`: Инструкция Модуль: эффекты, версия 1.0 BETA 1 1) Выполнить sql-запрос: CREATE TABLE `gd_e_stat` ( `user` varchar(25) NOT NULL default '', `gard_stat1` text NOT NULL, `gard_stat2` text NOT NULL, `gard_stat3` text NOT NULL, `gard_msg` text NOT NULL, `kursiv` int(2) NOT NULL default '0', `zirniy` int(2) NOT NULL default '0', `podchercnutiy` int(2) NOT NULL default '0', `do_img` text NOT NULL, `posl_img` text NOT NULL, `graf_stat` text NOT NULL, `vkl` int(2) NOT NULL default '1', `list_color1` text
 - Контакты: url: http://$wwwhost/gd_e/upload/status/$gradnick-, http://$wwwhost/gd_e/upload/status/$load_base-, http://$wwwhost/gd_e/upload/status/$load_vkl_base_on-.
 
 ### 10. Шрифты и цвета KNG
@@ -202,7 +202,7 @@
 - Таблицы БД: —.
 - Точки входа/файлы: Модуль Новости Version 2.2/chat_frames.js, Модуль Новости Version 2.2/inc/bottom.php, Модуль Новости Version 2.2/inc/news.inc, Модуль Новости Version 2.2/inc/news_conf.php, Модуль Новости Version 2.2/news.php.
 - Упоминания движка: `admin`×4, `chat_core`×1, `frame_head`×3, `frame_kbd`×2, `frame_list`×1, `frame_more`×1.
-- Документ `Модуль Новости Version 2.2/readme.txt`: _\\|//_ (` 0-0 ') -----------------------------.oooO-(_)-Oooo.---------------------------- Разработчик программного обеспечения: Артем Сергеевич (Fatal_error ®) Электронная почта: dj-fatalik@inbox.ru Вы можете отблагодарить автора за его труд чисто символической суммой (кто сколько захочет): ++++WEB MONEY ПЕРЕВОДЫ++++ E711186917270 Евро R454637056608 Рубли Z507900923037 Доллары Скрипт представляет собой Вывод новостей в окно чата , а точнее в файл frame_head.html. Вывод новостей как просто, так 
+- Документ `Модуль Новости Version 2.2/readme.txt`: _\\|//_ (` 0-0 ') -----------------------------.oooO-(_)-Oooo.---------------------------- Разработчик программного обеспечения: Артем Сергеевич (Fatal_error ®) Электронная почта: dj-fatalik@inbox.ru Вы можете отблагодарить автора за его труд чисто символической суммой (кто сколько захочет): ++++WEB MONEY ПЕРЕВОДЫ++++ E711186917270 Евро R454637056608 Рубли Z507900923037 Доллары Скрипт представляет собой Вывод новостей в окно чата , а точнее в файл frame_head.html. Вывод новостей как просто, так
 - Контакты: mail: dj-fatalik@inbox.ru; url: http://Lovekazan.com, http://lovekazan.com, http://php-spb.3dn.ru.
 
 ### 51. Правила чата
@@ -262,7 +262,7 @@
 - Таблицы БД: —.
 - Точки входа/файлы: —.
 - Упоминания движка: `access`×4, `frame_more`×1, `globals`×3, `msgpost`×1, `skin`×2.
-- Документ `БАН модули/Окно_при_входе_сквозь_бан/BAN_Версия 1.1.txt`: // Модуль "Бан" для чата php.spb.ru // Версия: 1.1 // (C) 2006 - Андрей (Maus) // maus@mygomel.com // http://chat.mygomel.com/ // ICQ 307065 ** **** Открываем файл chatgo.php, затем ищем строчку ** $mymask1=mymask(1); ** **** После неё вставляем: ** // ----------- Вывод инфы о банах ---- © 2005 Maus ---------------------- include_once("cmd_opfunc.php"); preg_match("/([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)/si", $mymask1, $maus); preg_match("/([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)/si", $mymask0, 
+- Документ `БАН модули/Окно_при_входе_сквозь_бан/BAN_Версия 1.1.txt`: // Модуль "Бан" для чата php.spb.ru // Версия: 1.1 // (C) 2006 - Андрей (Maus) // maus@mygomel.com // http://chat.mygomel.com/ // ICQ 307065 ** **** Открываем файл chatgo.php, затем ищем строчку ** $mymask1=mymask(1); ** **** После неё вставляем: ** // ----------- Вывод инфы о банах ---- © 2005 Maus ---------------------- include_once("cmd_opfunc.php"); preg_match("/([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)/si", $mymask1, $maus); preg_match("/([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)/si", $mymask0,
 - Документ `БАН модули/Кляпы/1)_Стандарт.txt`: 3.2. Добавте следующий код (выделенный черним) в msgpost.php case "/ignore": if ($s[3] $GLOBALS['admcmd']['/ignore']) exitnotice("Can't ignored chat admins. User ".html($ni)." have level {$user[$ni]['admin']}."); m_add_totalignore($ni); cmsg_admin(10,"New total ignore for ".html($ni)." (command by ".html($s['nick']).")"); loaduser(1); $user[$ni]['tignore']=1; saveuser(); $ni=sl($ni); trim(sl($conf['tignore'])); if (strpos($conf['tignore'],$ni)===false) { loadconf(1); $conf['tignore'].=" $ni"; sa
 - Контакты: mail: maus@mygomel.com; url: http://chat.mygomel.com/, http://php-spb.3dn.ru.
 
@@ -299,6 +299,6 @@
 - Таблицы БД: —.
 - Точки входа/файлы: 8) PrivateViewer/private_viewer.php, 8) PrivateViewer/readme.html.
 - Упоминания движка: `access`×3, `chat_core`×5, `globals`×2, `msgpost`×2.
-- Документ `8) PrivateViewer/readme.html`: Документация к модулю "Чтение приватов", PrivateViewer Документация к модулю PrivateViever Версия модуля: 2.0 Release Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: readme.html private_viever.php 3. Установка 1. Перепишите файл 
+- Документ `8) PrivateViewer/readme.html`: Документация к модулю "Чтение приватов", PrivateViewer Документация к модулю PrivateViever Версия модуля: 2.0 Release Скрипт создал: Оскорбин Сергей Александрович (Хранитель) e-mail: sergey@buryatia.net http://chatmod.net.ru/ ICQ: 1866666 2004-2005 год. 1. Лицензия на использование Распрастраняется на основании GNU GENERAL PUBLIC LICENSE http://www.gnu.org/licenses/gpl.html 2. Состав Модуля Пакет данного ПО содержит следующие файлы: readme.html private_viever.php 3. Установка 1. Перепишите файл
 - Контакты: mail: sergey@buryatia.net; url: http://chatmod.net.ru/, http://php-spb.3dn.ru, http://www.gnu.org/licenses/gpl.html.
 
