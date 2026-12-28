@@ -330,6 +330,14 @@ func (h *Hub) ServeConn(reqCtx context.Context, conn *websocket.Conn, sess *stor
 	p.Access = access
 	p.TempAccess = 0
 	p.Sex = profile.Sex
+	p.GraphicNick = ""
+	if auth && user != nil {
+		if gn, err := h.st.GetGraphicNick(reqCtx, user.ID); err == nil {
+			p.GraphicNick = GraphicNickURL(user.ID, gn.UpdatedAt)
+		} else if !errors.Is(err, store.ErrNotFound) {
+			h.log.Warn("load graphic nick", "nick", nick, "err", err)
+		}
+	}
 	p.Settings = us
 	p.Profile = profile
 	p.Ignore = ignores

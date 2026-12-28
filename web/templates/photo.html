@@ -1,0 +1,84 @@
+{{define "content"}}
+<section class="card">
+  <h1>Фото: {{.Photo.Nick}}</h1>
+  <div class="actions">
+    <a class="btn" href="/photos?nick={{urlquery .Photo.Nick}}">Все фото пользователя</a>
+    {{if .PhotoOwner}}<a class="btn" href="/user?nick={{urlquery .PhotoOwner.Nick}}">Анкета</a>{{end}}
+  </div>
+  <div class="photo-detail">
+    <img class="photo-detail-image" src="{{.Photo.ImageURL}}" alt="Фото пользователя {{.Photo.Nick}}">
+    <div class="photo-detail-info">
+      <p><strong>Оценка:</strong> {{.Photo.RatingText}}{{if gt .Photo.VoteUsers 0}} ({{.Photo.VoteUsers}} голосов){{end}}</p>
+      <p><strong>Просмотров:</strong> {{.Photo.Views}}</p>
+      <p><strong>Добавлено:</strong> {{.Photo.CreatedText}}</p>
+      {{if .CanDeletePhoto}}
+      <form method="post" action="/photo/delete" class="inline-form">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <input type="hidden" name="photo_id" value="{{.Photo.ID}}">
+        <button class="btn btn-danger" type="submit">Удалить фото</button>
+      </form>
+      {{end}}
+      {{if .CanVote}}
+      <form method="post" action="/photo/vote" class="photo-vote-form">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <input type="hidden" name="photo_id" value="{{.Photo.ID}}">
+        {{if .MyVote}}<p class="muted">Ваша оценка: {{.MyVote}}.</p>{{end}}
+        <label class="field">
+          <span>Оценить фото</span>
+          <select name="mark" required>
+            <option value="">выберите оценку</option>
+            <option value="1" {{if eq .MyVote 1}}selected{{end}}>1</option>
+            <option value="2" {{if eq .MyVote 2}}selected{{end}}>2</option>
+            <option value="3" {{if eq .MyVote 3}}selected{{end}}>3</option>
+            <option value="4" {{if eq .MyVote 4}}selected{{end}}>4</option>
+            <option value="5" {{if eq .MyVote 5}}selected{{end}}>5</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">Поставить оценку</button>
+      </form>
+      {{else}}
+      <p class="muted"><a href="/">Войдите</a>, чтобы оценивать и комментировать фото.</p>
+      {{end}}
+    </div>
+  </div>
+</section>
+
+{{if .CanComment}}
+<section class="card">
+  <h2>Оставить комментарий</h2>
+  <form method="post" action="/photo/comment" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="photo_id" value="{{.Photo.ID}}">
+    <label class="field">
+      <span>Комментарий</span>
+      <textarea name="body" rows="3" maxlength="600" required></textarea>
+    </label>
+    <button class="btn btn-primary" type="submit">Отправить</button>
+  </form>
+</section>
+{{end}}
+
+<section class="card" id="comments">
+  <h2>Комментарии ({{len .Comments}})</h2>
+  {{if .Comments}}
+  <div class="photo-comments">
+    {{range .Comments}}
+    <article class="photo-comment">
+      <header><strong>{{.Nick}}</strong> <span class="muted">{{.TimeText}}{{if .IsOwn}} · ваш комментарий{{end}}</span></header>
+      <div class="photo-comment-body">{{.Body}}</div>
+      {{if .CanDelete}}
+      <form method="post" action="/photo/comment/delete" class="inline-form">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="comment_id" value="{{.ID}}">
+        <input type="hidden" name="photo_id" value="{{$.Photo.ID}}">
+        <button class="btn btn-danger" type="submit">Удалить комментарий</button>
+      </form>
+      {{end}}
+    </article>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="muted">Комментариев пока нет.</p>
+  {{end}}
+</section>
+{{end}}

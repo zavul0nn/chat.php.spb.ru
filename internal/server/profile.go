@@ -22,6 +22,11 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 	profile := domain.LoadProfile(user.ProfileJSON)
 	us := domain.LoadUserSettings(user.SettingsJSON, cfg)
 	domain.SanitizeUserSettings(&us, 1000, cfg)
+	photos, err := s.st.ListProfilePhotosByUser(r.Context(), user.ID)
+	if err != nil {
+		s.log.Warn("list own profile photos", "err", err)
+	}
+	viewers, totalViews, uniqueViewers := s.loadProfileViews(r.Context(), user.ID)
 	ignores, err := s.st.ListIgnores(r.Context(), user.ID)
 	if err != nil {
 		s.log.Warn("list ignores", "err", err)
@@ -36,18 +41,24 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 		years = append(years, y)
 	}
 	s.render(w, r, http.StatusOK, "profile", map[string]any{
-		"Title":       "Профиль",
-		"Profile":     profile,
-		"Settings":    us,
-		"Themes":      domain.AllowedThemes,
-		"Fonts":       domain.AllowedFonts,
-		"Colors":      domain.AllowedColors,
-		"NickBGs":     domain.AllowedNickBackgrounds,
-		"TextBGs":     domain.AllowedTextBackgrounds,
-		"Ignores":     ignoreNicks,
-		"Years":       years,
-		"PasswordMin": cfg.PasswordMinLength,
-		"EventRows":   buildProfileEventRows(us, cfg),
+		"Title":              "Профиль",
+		"Profile":            profile,
+		"Settings":           us,
+		"Themes":             domain.AllowedThemes,
+		"Fonts":              domain.AllowedFonts,
+		"Colors":             domain.AllowedColors,
+		"NickBGs":            domain.AllowedNickBackgrounds,
+		"TextBGs":            domain.AllowedTextBackgrounds,
+		"Ignores":            ignoreNicks,
+		"Years":              years,
+		"PasswordMin":        cfg.PasswordMinLength,
+		"EventRows":          buildProfileEventRows(us, cfg),
+		"Photos":             profilePhotoViews(photos),
+		"PhotoTarget":        photoTargetFromUser(user),
+		"CanUploadPhotos":    true,
+		"ProfileViewers":     viewers,
+		"ProfileViewsTotal":  totalViews,
+		"ProfileViewsUnique": uniqueViewers,
 	})
 }
 
@@ -125,6 +136,9 @@ func (s *Server) handleProfilePost(w http.ResponseWriter, r *http.Request) {
 		s.log.Error("update profile", "err", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
+	}
+	if err := s.st.UpdateProfilePhotoSex(r.Context(), user.ID, profile.Sex); err != nil {
+		s.log.Warn("sync profile photo sex", "err", err)
 	}
 	s.hub.RefreshUser(r.Context(), user.ID)
 	s.redirectWithFlash(w, r, "/profile", "ok", "Анкета сохранена.")
@@ -285,10 +299,17 @@ func (s *Server) handleProfileDeletePost(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	uid := user.ID
+	photoFiles, nickFile := s.loadUserMediaFiles(r.Context(), uid)
 	if err := s.st.DeleteUser(r.Context(), uid); err != nil {
 		s.log.Error("delete user", "err", err)
 		s.redirectWithFlash(w, r, "/profile", "error", "Не удалось удалить аккаунт.")
 		return
+	}
+	for _, name := range photoFiles {
+		s.removeMediaFile("photos", name)
+	}
+	if nickFile != "" {
+		s.removeMediaFile("nicks", nickFile)
 	}
 	s.hub.RefreshUser(r.Context(), uid)
 	if _, err := s.rotateSession(w, r, nil); err != nil {

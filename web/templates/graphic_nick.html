@@ -1,0 +1,57 @@
+{{define "content"}}
+<section class="card">
+  <h1>Графический ник: {{.TargetNick}}</h1>
+  <p class="muted">Картинка показывается вместо ника в сообщениях и списке онлайн. Нужен JPEG, PNG или GIF до {{.MaxFileKB}} КБ и не больше {{.MaxWidth}}×{{.MaxHeight}} px.</p>
+  {{if .IsAdmin}}
+  <form method="get" action="/graphic-nick" class="inline-form">
+    <label>Ник для настройки: <input type="text" name="nick" value="{{.TargetNick}}" maxlength="64"></label>
+    <button class="btn" type="submit">Открыть</button>
+  </form>
+  {{end}}
+  {{if .Current}}
+  <div class="graphic-nick-preview">
+    <img src="{{.CurrentURL}}" alt="Графический ник {{.TargetNick}}">
+    <span class="muted">{{.Current.Width}}×{{.Current.Height}} px · {{.Current.Size}} байт</span>
+  </div>
+  {{else}}
+  <p class="muted">Графический ник не установлен.</p>
+  {{end}}
+  <form method="post" action="/graphic-nick" enctype="multipart/form-data" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="nick" value="{{.TargetNick}}">
+    <label class="field">
+      <span>Изображение ника</span>
+      <input type="file" name="file" accept="image/jpeg,image/png,image/gif">
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" name="action" value="save">Установить</button>
+      {{if .Current}}<button class="btn btn-danger" type="submit" name="action" value="remove">Удалить</button>{{end}}
+    </div>
+  </form>
+</section>
+
+{{if .IsAdmin}}
+<section class="card">
+  <h2>Все графические ники</h2>
+  {{if .GraphicNicks}}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Ник</th><th>Размер</th><th>Обновлён</th><th></th></tr></thead>
+      <tbody>
+        {{range .GraphicNicks}}
+        <tr>
+          <td>{{.Nick}}</td>
+          <td>{{.Width}}×{{.Height}} px · {{.Size}} байт</td>
+          <td>{{fmtdate .UpdatedAt}}</td>
+          <td><a class="btn" href="/graphic-nick?nick={{urlquery .Nick}}">Настроить</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Графических ников пока нет.</p>
+  {{end}}
+</section>
+{{end}}
+{{end}}

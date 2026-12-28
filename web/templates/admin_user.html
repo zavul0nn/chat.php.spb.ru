@@ -4,6 +4,8 @@
   <h1>Пользователь: {{.Target.Nick}}</h1>
   <div class="actions">
     <a class="btn" href="/admin/users">К списку</a>
+    <a class="btn" href="/photos?nick={{urlquery .Target.Nick}}">Фото</a>
+    {{if ge .Access 1000}}<a class="btn" href="/graphic-nick?nick={{urlquery .Target.Nick}}">Графический ник</a>{{end}}
     {{if .CanSettings}}<a class="btn" href="/admin/users/{{.Target.ID}}/settings">Персональные настройки</a>{{end}}
     {{if .CanBan}}<a class="btn btn-danger" href="{{.BanURL}}">Создать бан</a>{{end}}
   </div>

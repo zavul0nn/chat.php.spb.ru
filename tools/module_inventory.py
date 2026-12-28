@@ -434,7 +434,9 @@ def main() -> int:
     cat_parser = subparsers.add_parser("cat", help="print one text file from modules")
     cat_parser.add_argument("modules_dir", type=Path)
     cat_parser.add_argument("file", help="path relative to modules_dir")
+    cat_parser.add_argument("--start", type=int, default=1, help="first line (1-based)")
     cat_parser.add_argument("--limit", type=int, default=400, help="maximum lines")
+    cat_parser.add_argument("--numbered", action="store_true", help="prefix lines with numbers")
 
     args = parser.parse_args()
     modules_dir = args.modules_dir.resolve()
@@ -510,10 +512,12 @@ def main() -> int:
             return 2
         text = read_text_file(path)
         lines = text.splitlines()
-        for line in lines[: args.limit]:
-            print(line)
-        if len(lines) > args.limit:
-            print(f"\n… ещё {len(lines) - args.limit} строк(и)")
+        start = max(0, args.start - 1)
+        end = min(len(lines), start + args.limit)
+        for number, line in enumerate(lines[start:end], start + 1):
+            print(f"{number:4d} {line}" if args.numbered else line)
+        if len(lines) > end:
+            print(f"\n… ещё {len(lines) - end} строк(и)")
         return 0
 
     return 2

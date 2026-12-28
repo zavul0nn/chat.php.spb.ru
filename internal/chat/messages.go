@@ -718,12 +718,13 @@ func (h *Hub) deliverPublicLocked(p *Presence, kind string, fm moderation.Format
 		h.stats.RecordMessage(time.Now(), false, len(clean), p.UserID, p.Auth)
 	}
 	meta := messageMeta{
-		HTML:      fm.HTML,
-		NickStyle: p.Settings.NickStyle,
-		TextStyle: p.Settings.TextStyle,
-		Sex:       p.Sex,
-		Auth:      p.Auth,
-		Smiles:    fm.Smiles,
+		HTML:        fm.HTML,
+		GraphicNick: p.GraphicNick,
+		NickStyle:   p.Settings.NickStyle,
+		TextStyle:   p.Settings.TextStyle,
+		Sex:         p.Sex,
+		Auth:        p.Auth,
+		Smiles:      fm.Smiles,
 	}
 	mb, _ := json.Marshal(meta)
 	m := &store.Message{
@@ -755,12 +756,13 @@ func (h *Hub) deliverPrivateLocked(p, target *Presence, fm moderation.FormattedM
 		h.stats.RecordMessage(time.Now(), true, len(clean), p.UserID, p.Auth)
 	}
 	meta := messageMeta{
-		HTML:      fm.HTML,
-		NickStyle: p.Settings.NickStyle,
-		TextStyle: p.Settings.TextStyle,
-		Sex:       p.Sex,
-		Auth:      p.Auth,
-		Smiles:    fm.Smiles,
+		HTML:        fm.HTML,
+		GraphicNick: p.GraphicNick,
+		NickStyle:   p.Settings.NickStyle,
+		TextStyle:   p.Settings.TextStyle,
+		Sex:         p.Sex,
+		Auth:        p.Auth,
+		Smiles:      fm.Smiles,
 	}
 	mb, _ := json.Marshal(meta)
 	m := &store.Message{

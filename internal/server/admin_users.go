@@ -259,6 +259,9 @@ func (s *Server) handleAdminUserProfilePost(w http.ResponseWriter, r *http.Reque
 		s.redirectWithFlash(w, r, adminUserURL(target.ID), "error", "Не удалось сохранить анкету.")
 		return
 	}
+	if err := s.st.UpdateProfilePhotoSex(r.Context(), target.ID, profile.Sex); err != nil {
+		s.log.Warn("sync admin profile photo sex", "err", err)
+	}
 	s.hub.RefreshUser(r.Context(), target.ID)
 	s.adminLogAction(r.Context(), actor, "useredit", target.Nick, "изменена анкета", s.clientIP(r))
 	s.redirectWithFlash(w, r, adminUserURL(target.ID), "ok", "Анкета сохранена.")
@@ -359,10 +362,17 @@ func (s *Server) handleAdminUserDeletePost(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	nick := target.Nick
+	photoFiles, nickFile := s.loadUserMediaFiles(r.Context(), target.ID)
 	if err := s.st.DeleteUser(r.Context(), target.ID); err != nil {
 		s.log.Error("delete user", "id", target.ID, "err", err)
 		s.redirectWithFlash(w, r, adminUserURL(target.ID), "error", "Не удалось удалить пользователя.")
 		return
+	}
+	for _, name := range photoFiles {
+		s.removeMediaFile("photos", name)
+	}
+	if nickFile != "" {
+		s.removeMediaFile("nicks", nickFile)
 	}
 	s.hub.RefreshUser(r.Context(), target.ID)
 	s.adminLogAction(r.Context(), actor, "userdelete", nick, "аккаунт удалён", s.clientIP(r))

@@ -13,6 +13,8 @@ import (
 var contentPages = []string{
 	"login", "register", "forgot", "reset", "profile", "help", "message",
 	"people", "user", "my_messages",
+	"photos", "photo",
+	"graphic_nick",
 	"admin", "admin_users", "admin_user", "admin_bans", "admin_admins",
 	"admin_rights", "admin_settings", "admin_stats", "admin_log", "admin_rooms",
 	"admin_user_settings",
@@ -45,6 +47,11 @@ func loadTemplates() (map[string]*template.Template, error) {
 	if _, err := fs.Stat(webui.FS, "templates/admin_nav.html"); err == nil {
 		if _, err := base.ParseFS(webui.FS, "templates/admin_nav.html"); err != nil {
 			return nil, fmt.Errorf("parse admin nav: %w", err)
+		}
+	}
+	if _, err := fs.Stat(webui.FS, "templates/photo_grid.html"); err == nil {
+		if _, err := base.ParseFS(webui.FS, "templates/photo_grid.html"); err != nil {
+			return nil, fmt.Errorf("parse photo grid: %w", err)
 		}
 	}
 	for _, page := range contentPages {

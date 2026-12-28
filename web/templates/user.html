@@ -29,9 +29,32 @@
   {{end}}
   <div class="actions">
     <a class="btn" href="/people">К списку людей</a>
+    <a class="btn" href="{{.PhotoTarget.GalleryURL}}">Все фото</a>
     {{if ge .Access (index .Rights "adminview")}}
     <a class="btn" href="/admin/users/{{.Target.ID}}">Админская карточка</a>
     {{end}}
   </div>
+</section>
+
+<section class="card">
+  <h2>Фото</h2>
+  {{template "photo_grid" .}}
+  <div class="actions">
+    <a class="btn" href="{{.PhotoTarget.GalleryURL}}">{{if .CanUploadPhotos}}Добавить или посмотреть все фото{{else}}Все фото пользователя{{end}}</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Кто смотрел анкету</h2>
+  <p class="muted">Всего просмотров: {{.ProfileViewsTotal}} · уникальных посетителей: {{.ProfileViewsUnique}}. Показаны посетители за последние 7 дней.</p>
+  {{if .ProfileViewers}}
+  <ul class="profile-viewers">
+    {{range .ProfileViewers}}
+    <li><strong>{{.ViewerNick}}</strong> <span class="muted">{{fmtdate .LastViewedAt}}</span></li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="muted">За последние 7 дней анкету никто не смотрел.</p>
+  {{end}}
 </section>
 {{end}}

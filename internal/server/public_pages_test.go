@@ -8,6 +8,7 @@ import (
 
 	"chat.php.spb/internal/domain"
 	"chat.php.spb/internal/settings"
+	"chat.php.spb/internal/store"
 )
 
 func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
@@ -52,6 +53,12 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 					},
 					SexLabel: "женский", HasProfile: true,
 				},
+				"Photos":             []profilePhotoView{},
+				"PhotoTarget":        photoTargetView{ID: 1, Nick: "Алиса", GalleryURL: "/photos?nick=%D0%90%D0%BB%D0%B8%D1%81%D0%B0"},
+				"CanUploadPhotos":    false,
+				"ProfileViewers":     []store.ProfileView{{ViewerNick: "Боб", Views: 1, LastViewedAt: 1700000000}},
+				"ProfileViewsTotal":  2,
+				"ProfileViewsUnique": 1,
 			},
 			contain: []string{"Анкета: Алиса", "женский", "alice@example.com", "/admin/users/1"},
 		},
@@ -64,6 +71,43 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 				}},
 			},
 			contain: []string{"Мои сообщения", "Привет <b>мир</b>", "27.12.2026 11:00"},
+		},
+		"photos": {
+			data: map[string]any{
+				"Title": "Фото в анкетах", "Mode": "gallery", "Sort": "all",
+				"Photos": []profilePhotoView{{
+					ProfilePhoto: store.ProfilePhoto{ID: 7, Nick: "Алиса", Comments: 1, Views: 2},
+					ImageURL:     "/media/photo/7", LinkURL: "/photo?id=7", RatingText: "5.0",
+				}},
+				"PhotoStats":   store.PhotoGalleryStats{All: 1, Male: 1},
+				"GalleryUsers": []store.PhotoGalleryUser{{UserID: 1, Nick: "Алиса", Count: 1}},
+				"Pager":        newPhotoPager("all", 1, profilePhotoPerPage, 1),
+			},
+			contain: []string{"Фото в анкетах", "Алиса", "Топ"},
+		},
+		"photo": {
+			data: map[string]any{
+				"Title": "Фото Алиса",
+				"Photo": profilePhotoView{
+					ProfilePhoto: store.ProfilePhoto{ID: 7, Nick: "Алиса", VoteUsers: 1, VoteScore: 5, Views: 2},
+					ImageURL:     "/media/photo/7", RatingText: "5.0", CreatedText: "27.12.2026",
+				},
+				"Comments":       []profilePhotoCommentView{},
+				"MyVote":         0,
+				"CanDeletePhoto": false,
+				"CanComment":     false,
+				"CanVote":        false,
+				"PhotoOwner":     photoTargetView{ID: 1, Nick: "Алиса"},
+			},
+			contain: []string{"Фото: Алиса", "Оценка", "Комментарии"},
+		},
+		"graphic_nick": {
+			data: map[string]any{
+				"Title": "Графический ник", "Target": &store.User{ID: 1, Nick: "Алиса"},
+				"TargetNick": "Алиса", "IsAdmin": false,
+				"MaxFileKB": 20, "MaxWidth": 100, "MaxHeight": 20,
+			},
+			contain: []string{"Графический ник: Алиса", "Установить", "100×20"},
 		},
 	}
 	for name, tc := range cases {

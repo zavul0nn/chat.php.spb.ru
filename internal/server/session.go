@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"chat.php.spb/internal/auth"
@@ -169,10 +170,28 @@ func (s *Server) withCSRF(next http.Handler) http.Handler {
 		}
 		token := r.Header.Get("X-CSRF-Token")
 		if token == "" {
-			_ = r.ParseForm()
-			token = r.PostFormValue("csrf")
+			if strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "multipart/form-data") {
+				r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
+				if err := r.ParseMultipartForm(8 << 20); err != nil {
+					if r.MultipartForm != nil {
+						_ = r.MultipartForm.RemoveAll()
+					}
+					http.Error(w, "invalid multipart form", http.StatusBadRequest)
+					return
+				}
+				if r.MultipartForm != nil {
+					defer r.MultipartForm.RemoveAll()
+				}
+				token = r.FormValue("csrf")
+			} else {
+				_ = r.ParseForm()
+				token = r.PostFormValue("csrf")
+			}
 		}
 		if token == "" || subtle.ConstantTimeCompare([]byte(token), []byte(rs.Sess.CSRF)) != 1 {
+			if r.MultipartForm != nil {
+				_ = r.MultipartForm.RemoveAll()
+			}
 			http.Error(w, "invalid csrf token", http.StatusForbidden)
 			return
 		}

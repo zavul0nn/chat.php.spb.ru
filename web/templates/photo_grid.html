@@ -1,0 +1,15 @@
+{{define "photo_grid"}}
+{{if .Photos}}
+<div class="photo-grid">
+  {{range .Photos}}
+  <a class="photo-card" href="{{.LinkURL}}" title="Открыть фото {{.Nick}}">
+    <img src="{{.ImageURL}}" alt="Фото пользователя {{.Nick}}" loading="lazy">
+    <span class="photo-card-nick">{{.Nick}}</span>
+    <span class="photo-card-meta">{{.RatingText}} · {{.Comments}} комм. · {{.Views}} просм.</span>
+  </a>
+  {{end}}
+</div>
+{{else}}
+<p class="muted">Фотографий пока нет.</p>
+{{end}}
+{{end}}

@@ -10,6 +10,7 @@ import (
 // UserInfo is the public/online representation of a chat participant.
 type UserInfo struct {
 	Nick        string       `json:"nick"`
+	GraphicNick string       `json:"graphic_nick,omitempty"`
 	Auth        bool         `json:"auth"`
 	Sex         int          `json:"sex"`
 	Access      int          `json:"access"`
@@ -102,11 +103,12 @@ func buildClientConfig(cfg *settings.Settings) ClientConfig {
 }
 
 type UserBrief struct {
-	Nick      string       `json:"nick"`
-	Sex       int          `json:"sex,omitempty"`
-	Auth      bool         `json:"auth,omitempty"`
-	NickStyle domain.Style `json:"nick_style"`
-	TextStyle domain.Style `json:"text_style"`
+	Nick        string       `json:"nick"`
+	GraphicNick string       `json:"graphic_nick,omitempty"`
+	Sex         int          `json:"sex,omitempty"`
+	Auth        bool         `json:"auth,omitempty"`
+	NickStyle   domain.Style `json:"nick_style"`
+	TextStyle   domain.Style `json:"text_style"`
 }
 
 // MessageView is a ready-to-render chat line sent to the browser.
@@ -144,16 +146,17 @@ type InitPayload struct {
 }
 
 type messageMeta struct {
-	HTML      string       `json:"html,omitempty"`
-	NickStyle domain.Style `json:"nick_style,omitempty"`
-	TextStyle domain.Style `json:"text_style,omitempty"`
-	Host      string       `json:"host,omitempty"`
-	Sex       int          `json:"sex,omitempty"`
-	Auth      bool         `json:"auth,omitempty"`
-	Reason    string       `json:"reason,omitempty"`
-	Smiles    int          `json:"smiles,omitempty"`
-	Mat       int          `json:"mat,omitempty"`
-	Music     *MusicView   `json:"music,omitempty"`
+	HTML        string       `json:"html,omitempty"`
+	GraphicNick string       `json:"graphic_nick,omitempty"`
+	NickStyle   domain.Style `json:"nick_style,omitempty"`
+	TextStyle   domain.Style `json:"text_style,omitempty"`
+	Host        string       `json:"host,omitempty"`
+	Sex         int          `json:"sex,omitempty"`
+	Auth        bool         `json:"auth,omitempty"`
+	Reason      string       `json:"reason,omitempty"`
+	Smiles      int          `json:"smiles,omitempty"`
+	Mat         int          `json:"mat,omitempty"`
+	Music       *MusicView   `json:"music,omitempty"`
 }
 
 // incoming is the client -> server JSON protocol.

@@ -534,8 +534,10 @@
     button.title = 'Вставить ник <' + nick + '> в поле ввода';
     button.setAttribute('aria-label', 'Вставить ник ' + nick + ' в поле ввода');
 
-    const name = makeEl('span', 'nick-name', String(nick));
-    if (style) applyUserStyle(name, style, 'nick', own);
+    const name = opts.graphic
+      ? createGraphicNickImage(opts.graphic, nick)
+      : makeEl('span', 'nick-name', String(nick));
+    if (style && !opts.graphic) applyUserStyle(name, style, 'nick', own);
 
     if (opts.brackets !== false) {
       button.append(makeEl('span', 'nick-br', '<'), name, makeEl('span', 'nick-br', '>'));
@@ -543,6 +545,20 @@
       button.append(name);
     }
     return button;
+  }
+
+  function createGraphicNickImage(url, nick) {
+    const img = document.createElement('img');
+    img.className = 'graphic-nick';
+    img.src = String(url);
+    img.alt = String(nick);
+    img.title = String(nick);
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      img.replaceWith(makeEl('span', 'nick-name', String(nick)));
+    });
+    return img;
   }
 
   function createPrivateLabel(view, from, to) {
@@ -574,6 +590,7 @@
     const phrase = typeof view.phrase === 'string' && view.phrase ? view.phrase : '';
     const nick = from && from.nick ? String(from.nick) : '';
     const nickClass = kind === 'join' ? 'join-nick' : 'part-nick';
+    const graphic = from && from.graphic_nick ? from.graphic_nick : '';
 
     if (phrase) {
       const pieces = phrase.split('{@nick}');
@@ -581,7 +598,7 @@
         if (piece) body.append(document.createTextNode(piece));
         if (index < pieces.length - 1) {
           if (nick) {
-            body.append(createNickButton(nick, null, false, { brackets: true, className: nickClass }));
+            body.append(createNickButton(nick, null, false, { brackets: true, className: nickClass, graphic }));
           } else {
             body.append(document.createTextNode('{@nick}'));
           }
@@ -590,7 +607,7 @@
     } else if (typeof view.text === 'string' && view.text) {
       body.append(document.createTextNode(view.text));
     } else if (nick) {
-      body.append(createNickButton(nick, null, false, { brackets: true, className: nickClass }));
+      body.append(createNickButton(nick, null, false, { brackets: true, className: nickClass, graphic }));
     }
 
     if (kind === 'part' && view.reason) {
@@ -649,7 +666,10 @@
     if (kind === 'music') {
       row.classList.add('msg-music');
       if (from && from.nick) {
-        body.append(createNickButton(String(from.nick), from.nick_style, own, { brackets: true }));
+        body.append(createNickButton(String(from.nick), from.nick_style, own, {
+          brackets: true,
+          graphic: from.graphic_nick || '',
+        }));
         body.append(document.createTextNode(' '));
       }
       appendMusicMessage(body, view);
@@ -693,6 +713,7 @@
         body.append(createNickButton(String(from.nick), from.nick_style, own, {
           brackets: kind !== 'action',
           className: kind === 'action' ? 'nickme' : '',
+          graphic: from.graphic_nick || '',
         }));
         body.append(document.createTextNode(' '));
       }
@@ -2211,6 +2232,11 @@
     nickButton.className = 'user-nick ' + (self ? 'is-self' : (nick.length > 12 ? 'long' : 'nicklist'));
     nickButton.title = 'Подставить «' + nick + ': » в поле ввода';
     nickButton.setAttribute('aria-label', 'Вставить ник ' + nick + ' в поле ввода');
+    if (user.graphic_nick) {
+      nickButton.textContent = '';
+      nickButton.append(createGraphicNickImage(user.graphic_nick, nick));
+      nickButton.classList.add('has-graphic-nick');
+    }
     tdNick.append(nickButton);
 
     if (!self) {

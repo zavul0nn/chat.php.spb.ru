@@ -1,0 +1,51 @@
+{{define "content"}}
+<section class="card">
+  {{if eq .Mode "gallery"}}
+  <h1>Фото в анкетах</h1>
+  <div class="photo-tabs" role="navigation" aria-label="Разделы галереи">
+    <a class="btn{{if eq .Sort "all"}} is-active{{end}}" href="/photos">Все ({{.PhotoStats.All}})</a>
+    <a class="btn{{if eq .Sort "m"}} is-active{{end}}" href="/photos?sort=m">М ({{.PhotoStats.Male}})</a>
+    <a class="btn{{if eq .Sort "f"}} is-active{{end}}" href="/photos?sort=f">Ж ({{.PhotoStats.Female}})</a>
+    <a class="btn{{if eq .Sort "top"}} is-active{{end}}" href="/photos?sort=top">Топ</a>
+  </div>
+  <div class="photo-gallery-layout">
+    <aside class="photo-gallery-users">
+      <h2>Участники</h2>
+      {{if .GalleryUsers}}
+      <ul>
+        {{range .GalleryUsers}}
+        <li><a href="/photos?nick={{urlquery .Nick}}">{{if .Nick}}{{.Nick}}{{else}}пользователь{{end}}</a> <span class="muted">({{.Count}})</span></li>
+        {{end}}
+      </ul>
+      {{else}}
+      <p class="muted">Пока нет участников с фото.</p>
+      {{end}}
+    </aside>
+    <div class="photo-gallery-main">
+      {{template "photo_grid" .}}
+      {{template "admin_pager" .Pager}}
+    </div>
+  </div>
+  {{else}}
+  <h1>Фото: {{.Target.Nick}}</h1>
+  <div class="actions">
+    <a class="btn" href="/photos">Все фото</a>
+    <a class="btn" href="/user?nick={{urlquery .TargetNick}}">Анкета</a>
+  </div>
+  {{if .CanUpload}}
+  <form id="upload-photo" method="post" action="/photos/upload" enctype="multipart/form-data" class="stack-form photo-upload-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="nick" value="{{.UploadTargetNick}}">
+    <h2>Добавить фото</h2>
+    <label class="field">
+      <span>Изображение</span>
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required>
+    </label>
+    <p class="muted small">JPEG, PNG или GIF; до {{.PhotoMaxFileKB}} КБ, до {{.PhotoMaxWidth}}×{{.PhotoMaxHeight}} px; весь альбом — до {{.PhotoQuotaMB}} МБ.</p>
+    <button class="btn btn-primary" type="submit">Загрузить фото</button>
+  </form>
+  {{end}}
+  {{template "photo_grid" .}}
+  {{end}}
+</section>
+{{end}}

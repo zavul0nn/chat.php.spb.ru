@@ -69,16 +69,20 @@ func (h *Hub) PublishMusic(ctx context.Context, admin *store.User, track *store.
 		text += " — " + artist
 	}
 	meta := messageMeta{
-		NickStyle: nickStyle,
-		TextStyle: textStyle,
-		Sex:       sex,
-		Auth:      true,
+		NickStyle:   nickStyle,
+		TextStyle:   textStyle,
+		GraphicNick: "",
+		Sex:         sex,
+		Auth:        true,
 		Music: &MusicView{
 			TrackID: track.ID,
 			Title:   title,
 			Artist:  artist,
 			Section: track.SectionName,
 		},
+	}
+	if adminPresence != nil {
+		meta.GraphicNick = adminPresence.GraphicNick
 	}
 	metaJSON, err := json.Marshal(meta)
 	if err != nil {

@@ -5,8 +5,32 @@
     <a class="btn" href="/chat">Вернуться в чат</a>
     <a class="btn" href="/my-messages" target="_blank" rel="noopener">Мои сообщения</a>
     <a class="btn" href="/people">Люди</a>
+    <a class="btn" href="{{.PhotoTarget.GalleryURL}}">Мои фото</a>
+    <a class="btn" href="/graphic-nick">Графический ник</a>
     {{if ge .Access (index .Rights "admin")}}<a class="btn" href="/admin">Админка</a>{{end}}
   </div>
+</section>
+
+<section class="card">
+  <h2>Фото в анкете</h2>
+  {{template "photo_grid" .}}
+  <div class="actions">
+    <a class="btn" href="{{.PhotoTarget.GalleryURL}}">Добавить или посмотреть все фото</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Кто смотрел анкету</h2>
+  <p class="muted">Всего просмотров: {{.ProfileViewsTotal}} · уникальных посетителей: {{.ProfileViewsUnique}}. Показаны посетители за последние 7 дней.</p>
+  {{if .ProfileViewers}}
+  <ul class="profile-viewers">
+    {{range .ProfileViewers}}
+    <li><strong>{{.ViewerNick}}</strong> <span class="muted">{{fmtdate .LastViewedAt}}</span></li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="muted">За последние 7 дней анкету никто не смотрел.</p>
+  {{end}}
 </section>
 
 <div class="profile-grid">

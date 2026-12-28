@@ -133,6 +133,13 @@ func (s *Server) handlePublicProfile(w http.ResponseWriter, r *http.Request) {
 		profile.URL != "" || profile.Eye != "" || profile.Hair != "" ||
 		profile.Height != "" || profile.About != ""
 	online := s.onlineNickSet()[strings.ToLower(user.Nick)]
+	s.recordProfileView(r.Context(), r, user.ID)
+	photos, err := s.st.ListProfilePhotosByUser(r.Context(), user.ID)
+	if err != nil {
+		s.log.Warn("list public profile photos", "err", err)
+	}
+	viewers, totalViews, uniqueViewers := s.loadProfileViews(r.Context(), user.ID)
+	viewer := currentUser(r)
 	s.render(w, r, http.StatusOK, "user", map[string]any{
 		"Title": "Анкета: " + user.Nick,
 		"Target": publicProfileView{
@@ -140,6 +147,12 @@ func (s *Server) handlePublicProfile(w http.ResponseWriter, r *http.Request) {
 			CreatedAt: user.CreatedAt, LastLoginAt: user.LastLoginAt,
 			Profile: profile, SexLabel: sexLabel(profile.Sex), HasProfile: hasProfile,
 		},
+		"Photos":             profilePhotoViews(photos),
+		"PhotoTarget":        photoTargetFromUser(user),
+		"CanUploadPhotos":    s.canUploadPhotoFor(viewer, user.ID),
+		"ProfileViewers":     viewers,
+		"ProfileViewsTotal":  totalViews,
+		"ProfileViewsUnique": uniqueViewers,
 	})
 }
 

@@ -54,6 +54,7 @@ type Presence struct {
 
 	Key         string
 	Nick        string
+	GraphicNick string
 	UserID      *int64
 	Auth        bool
 	Good        int
@@ -128,17 +129,19 @@ func (p *Presence) statusText(cfg *settings.Settings) string {
 
 func (p *Presence) brief() UserBrief {
 	return UserBrief{
-		Nick:      p.Nick,
-		Sex:       p.Sex,
-		Auth:      p.Auth,
-		NickStyle: p.Settings.NickStyle,
-		TextStyle: p.Settings.TextStyle,
+		Nick:        p.Nick,
+		GraphicNick: p.GraphicNick,
+		Sex:         p.Sex,
+		Auth:        p.Auth,
+		NickStyle:   p.Settings.NickStyle,
+		TextStyle:   p.Settings.TextStyle,
 	}
 }
 
 func (p *Presence) userInfo(cfg *settings.Settings, includeSensitive bool) UserInfo {
 	ui := UserInfo{
 		Nick:        p.Nick,
+		GraphicNick: p.GraphicNick,
 		Auth:        p.Auth,
 		Sex:         p.Sex,
 		Access:      p.effectiveAccess(),
@@ -314,11 +317,12 @@ func messageViewFromStored(m store.Message, includeHost bool) *MessageView {
 	}
 	if m.FromNick != "" {
 		v.From = &UserBrief{
-			Nick:      m.FromNick,
-			Sex:       meta.Sex,
-			Auth:      meta.Auth,
-			NickStyle: meta.NickStyle,
-			TextStyle: meta.TextStyle,
+			Nick:        m.FromNick,
+			GraphicNick: meta.GraphicNick,
+			Sex:         meta.Sex,
+			Auth:        meta.Auth,
+			NickStyle:   meta.NickStyle,
+			TextStyle:   meta.TextStyle,
 		}
 	}
 	if m.Kind == "private" && m.ToNick != "" {
@@ -427,12 +431,13 @@ func (h *Hub) publishJoinPartLocked(p *Presence, room, kind, reason string, cfg 
 		phrase = partPhrase(cfg, p)
 	}
 	meta := messageMeta{
-		NickStyle: p.Settings.NickStyle,
-		TextStyle: p.Settings.TextStyle,
-		Host:      p.Host,
-		Sex:       p.Sex,
-		Auth:      p.Auth,
-		Reason:    reason,
+		NickStyle:   p.Settings.NickStyle,
+		TextStyle:   p.Settings.TextStyle,
+		GraphicNick: p.GraphicNick,
+		Host:        p.Host,
+		Sex:         p.Sex,
+		Auth:        p.Auth,
+		Reason:      reason,
 	}
 	mb, _ := json.Marshal(meta)
 	m := &store.Message{
