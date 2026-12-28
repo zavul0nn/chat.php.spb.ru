@@ -175,6 +175,16 @@ type Settings struct {
 	PartPhrasesFemale  []string `json:"part_phrases_female"`
 	PartPhrasesUser    []string `json:"part_phrases_user"`
 
+	// Photos and graphic nicks
+	PhotoMaxFileMB       int `json:"photo_max_file_mb"`
+	PhotoAlbumQuotaMB    int `json:"photo_album_quota_mb"`
+	PhotoMaxWidth        int `json:"photo_max_width"`
+	PhotoMaxHeight       int `json:"photo_max_height"`
+	PhotoPerPage         int `json:"photo_per_page"`
+	GraphicNickMaxFileKB int `json:"graphic_nick_max_file_kb"`
+	GraphicNickMaxWidth  int `json:"graphic_nick_max_width"`
+	GraphicNickMaxHeight int `json:"graphic_nick_max_height"`
+
 	// Statistics
 	StatEnabled     bool `json:"stat_enabled"`
 	StatDynamics    bool `json:"stat_dynamics"`
@@ -240,29 +250,37 @@ func Defaults() Settings {
 		IgnoreMax:           20,
 		IgnoreTTLDays:       10,
 
-		MsgMaxText:         1000,
-		MsgMaxHTML:         1300,
-		MsgMaxSmiles:       4,
-		MsgMaxURLs:         3,
-		ParseSmiles:        true,
-		ParseURLs:          true,
-		PutLastNick:        true,
-		AwayShow:           true,
-		AwayTimeMinutes:    15,
-		AwaySize:           50,
-		ShowTime:           1,
-		TimeType:           2,
-		TimezoneOffsetSecs: 0,
-		Statuses:           defaultStatuses(),
-		TopicTimeMinutes:   90,
-		TopicOld:           1,
-		EventsEnabled:      true,
-		JoinPhrasesMale:    []string{"к нам пришел {@nick}", "в чат вошел {@nick}"},
-		JoinPhrasesFemale:  []string{"к нам пришла {@nick}", "в чат вошла {@nick}"},
-		JoinPhrasesUser:    []string{"к нам приходит {@nick}", "в чат входит {@nick}"},
-		PartPhrasesMale:    []string{"{@nick} ушел", "{@nick} вышел", "{@nick} покинул чат"},
-		PartPhrasesFemale:  []string{"{@nick} ушла", "{@nick} вышла", "{@nick} покинула чат"},
-		PartPhrasesUser:    []string{"{@nick} уходит", "{@nick} выходит", "{@nick} покидает чат"},
+		MsgMaxText:           1000,
+		MsgMaxHTML:           1300,
+		MsgMaxSmiles:         4,
+		MsgMaxURLs:           3,
+		ParseSmiles:          true,
+		ParseURLs:            true,
+		PutLastNick:          true,
+		AwayShow:             true,
+		AwayTimeMinutes:      15,
+		AwaySize:             50,
+		ShowTime:             1,
+		TimeType:             2,
+		TimezoneOffsetSecs:   0,
+		Statuses:             defaultStatuses(),
+		TopicTimeMinutes:     90,
+		TopicOld:             1,
+		EventsEnabled:        true,
+		JoinPhrasesMale:      []string{"к нам пришел {@nick}", "в чат вошел {@nick}"},
+		JoinPhrasesFemale:    []string{"к нам пришла {@nick}", "в чат вошла {@nick}"},
+		JoinPhrasesUser:      []string{"к нам приходит {@nick}", "в чат входит {@nick}"},
+		PartPhrasesMale:      []string{"{@nick} ушел", "{@nick} вышел", "{@nick} покинул чат"},
+		PartPhrasesFemale:    []string{"{@nick} ушла", "{@nick} вышла", "{@nick} покинула чат"},
+		PartPhrasesUser:      []string{"{@nick} уходит", "{@nick} выходит", "{@nick} покидает чат"},
+		PhotoMaxFileMB:       25,
+		PhotoAlbumQuotaMB:    500,
+		PhotoMaxWidth:        8000,
+		PhotoMaxHeight:       8000,
+		PhotoPerPage:         30,
+		GraphicNickMaxFileKB: 50,
+		GraphicNickMaxWidth:  100,
+		GraphicNickMaxHeight: 20,
 
 		StatEnabled:     true,
 		StatDynamics:    true,
@@ -369,6 +387,18 @@ func (s *Settings) HasRight(access int, name string) bool {
 	return access >= s.AccessLevel(name)
 }
 
+func (s Settings) PhotoMaxFileBytes() int64 {
+	return int64(s.PhotoMaxFileMB) << 20
+}
+
+func (s Settings) PhotoAlbumQuotaBytes() int64 {
+	return int64(s.PhotoAlbumQuotaMB) << 20
+}
+
+func (s Settings) GraphicNickMaxFileBytes() int64 {
+	return int64(s.GraphicNickMaxFileKB) << 10
+}
+
 // Normalize fixes out-of-range values after loading from disk.
 func (s *Settings) Normalize() {
 	if s.HistorySize < 1 {
@@ -444,6 +474,57 @@ func (s *Settings) Normalize() {
 	}
 	if s.AwaySize < 0 {
 		s.AwaySize = 0
+	}
+	if s.PhotoMaxFileMB < 1 {
+		s.PhotoMaxFileMB = 25
+	}
+	if s.PhotoMaxFileMB > 50 {
+		s.PhotoMaxFileMB = 50
+	}
+	if s.PhotoAlbumQuotaMB < 1 {
+		s.PhotoAlbumQuotaMB = 500
+	}
+	if s.PhotoAlbumQuotaMB > 102400 {
+		s.PhotoAlbumQuotaMB = 102400
+	}
+	if s.PhotoAlbumQuotaMB < s.PhotoMaxFileMB {
+		s.PhotoAlbumQuotaMB = s.PhotoMaxFileMB
+	}
+	if s.PhotoMaxWidth < 100 {
+		s.PhotoMaxWidth = 8000
+	}
+	if s.PhotoMaxWidth > 30000 {
+		s.PhotoMaxWidth = 30000
+	}
+	if s.PhotoMaxHeight < 100 {
+		s.PhotoMaxHeight = 8000
+	}
+	if s.PhotoMaxHeight > 30000 {
+		s.PhotoMaxHeight = 30000
+	}
+	if s.PhotoPerPage < 1 {
+		s.PhotoPerPage = 30
+	}
+	if s.PhotoPerPage > 200 {
+		s.PhotoPerPage = 200
+	}
+	if s.GraphicNickMaxFileKB < 1 {
+		s.GraphicNickMaxFileKB = 50
+	}
+	if s.GraphicNickMaxFileKB > 2048 {
+		s.GraphicNickMaxFileKB = 2048
+	}
+	if s.GraphicNickMaxWidth < 16 {
+		s.GraphicNickMaxWidth = 100
+	}
+	if s.GraphicNickMaxWidth > 2000 {
+		s.GraphicNickMaxWidth = 2000
+	}
+	if s.GraphicNickMaxHeight < 8 {
+		s.GraphicNickMaxHeight = 20
+	}
+	if s.GraphicNickMaxHeight > 2000 {
+		s.GraphicNickMaxHeight = 2000
 	}
 	if s.ShowTime < 0 || s.ShowTime > 2 {
 		s.ShowTime = 1

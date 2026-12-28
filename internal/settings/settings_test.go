@@ -16,6 +16,19 @@ func TestDefaultsValid(t *testing.T) {
 	}
 }
 
+func TestMediaDefaultsAreModern(t *testing.T) {
+	s := Defaults()
+	if s.PhotoMaxFileMB != 25 || s.PhotoAlbumQuotaMB != 500 ||
+		s.PhotoMaxWidth != 8000 || s.PhotoMaxHeight != 8000 ||
+		s.PhotoPerPage != 30 || s.GraphicNickMaxFileKB != 50 {
+		t.Fatalf("unexpected media defaults: %+v", s)
+	}
+	if s.PhotoMaxFileBytes() != 25<<20 || s.PhotoAlbumQuotaBytes() != 500<<20 ||
+		s.GraphicNickMaxFileBytes() != 50<<10 {
+		t.Fatalf("unexpected media byte sizes")
+	}
+}
+
 func TestManagerRoundTrip(t *testing.T) {
 	st, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {

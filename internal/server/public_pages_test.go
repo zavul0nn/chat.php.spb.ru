@@ -81,7 +81,7 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 				}},
 				"PhotoStats":   store.PhotoGalleryStats{All: 1, Male: 1},
 				"GalleryUsers": []store.PhotoGalleryUser{{UserID: 1, Nick: "Алиса", Count: 1}},
-				"Pager":        newPhotoPager("all", 1, profilePhotoPerPage, 1),
+				"Pager":        newPhotoPager("all", 1, settings.Defaults().PhotoPerPage, 1),
 			},
 			contain: []string{"Фото в анкетах", "Алиса", "Топ"},
 		},

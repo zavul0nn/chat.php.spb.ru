@@ -37,6 +37,21 @@ func (s *Server) mediaDir(name string) string {
 	return filepath.Join(filepath.Dir(db), name)
 }
 
+func (s *Server) multipartBodyLimit() int64 {
+	limit := int64(64 << 20)
+	if s.set == nil {
+		return limit
+	}
+	cfg := s.set.Get()
+	if n := cfg.PhotoMaxFileBytes() + (4 << 20); n > limit {
+		limit = n
+	}
+	if n := cfg.GraphicNickMaxFileBytes() + (4 << 20); n > limit {
+		limit = n
+	}
+	return limit
+}
+
 func randomMediaFilename(prefix, ext string) (string, error) {
 	var b [16]byte
 	if _, err := rand.Read(b[:]); err != nil {
@@ -45,19 +60,29 @@ func randomMediaFilename(prefix, ext string) (string, error) {
 	return prefix + "-" + hex.EncodeToString(b[:]) + ext, nil
 }
 
+func uploadSizeLabel(maxBytes int64) string {
+	if maxBytes >= 1<<20 && maxBytes%(1<<20) == 0 {
+		return fmt.Sprintf("%d МБ", maxBytes>>20)
+	}
+	if maxBytes >= 1<<10 && maxBytes%(1<<10) == 0 {
+		return fmt.Sprintf("%d КБ", maxBytes>>10)
+	}
+	return fmt.Sprintf("%d байт", maxBytes)
+}
+
 func readUploadedImage(file multipart.File, header *multipart.FileHeader, maxBytes int64, maxWidth, maxHeight int) (*uploadedImage, error) {
 	if header == nil || file == nil {
 		return nil, errors.New("файл не выбран")
 	}
 	if header.Size > maxBytes {
-		return nil, fmt.Errorf("файл больше %d КБ", maxBytes/1024)
+		return nil, fmt.Errorf("файл больше %s", uploadSizeLabel(maxBytes))
 	}
 	data, err := io.ReadAll(io.LimitReader(file, maxBytes+1))
 	if err != nil {
 		return nil, errors.New("не удалось прочитать файл")
 	}
 	if int64(len(data)) > maxBytes {
-		return nil, fmt.Errorf("файл больше %d КБ", maxBytes/1024)
+		return nil, fmt.Errorf("файл больше %s", uploadSizeLabel(maxBytes))
 	}
 	config, format, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil {

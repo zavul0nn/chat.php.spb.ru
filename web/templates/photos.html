@@ -41,7 +41,7 @@
       <span>Изображение</span>
       <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required>
     </label>
-    <p class="muted small">JPEG, PNG или GIF; до {{.PhotoMaxFileKB}} КБ, до {{.PhotoMaxWidth}}×{{.PhotoMaxHeight}} px; весь альбом — до {{.PhotoQuotaMB}} МБ.</p>
+    <p class="muted small">JPEG, PNG или GIF; до {{.PhotoMaxFileMB}} МБ, до {{.PhotoMaxWidth}}×{{.PhotoMaxHeight}} px; весь альбом — до {{.PhotoAlbumQuotaMB}} МБ.</p>
     <button class="btn btn-primary" type="submit">Загрузить фото</button>
   </form>
   {{end}}

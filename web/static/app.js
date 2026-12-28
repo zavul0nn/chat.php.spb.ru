@@ -33,7 +33,10 @@
   const RECONNECT_BASE_MS = 1000;
   const RECONNECT_MAX_MS = 30000;
   const BOOT_LOADING_MIN_MS = 5000;
+  const BOOT_LOADING_FAST_MS = 400;
   const BOOT_LOADING_MAX_MS = 15000;
+  const CHAT_BOOT_COOKIE = 'chat_booted';
+  const CHAT_BOOT_COOKIE_MAX_AGE = 2 * 60 * 60;
   const MUSIC_REFRESH_MS = 5000;
   // Legacy KNG panel formatting: Latin <-> Cyrillic layout conversion.
   const FORMAT_TRANSLIT_FROM = `qwertyuiop[]asdfghjklzxcvbnm,.QWERTYUIOP{}ASDFGHJKL:ZXCVBNM<>~йцукенгшщзхъфывапролдячсмитьбюЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЯЧСМИТЬБЮЁ'";эЭж`;
@@ -111,6 +114,24 @@
       window.localStorage.setItem(key, value);
     } catch (err) {
       // localStorage may be disabled — the chat still works without it.
+    }
+  }
+
+  function hasChatBootCookie() {
+    try {
+      return document.cookie.split(';').some((part) => part.trim().startsWith(CHAT_BOOT_COOKIE + '='));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function issueChatBootCookie() {
+    try {
+      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = CHAT_BOOT_COOKIE + '=1; Max-Age=' + CHAT_BOOT_COOKIE_MAX_AGE +
+        '; Path=/; SameSite=Lax' + secure;
+    } catch (err) {
+      // Cookies may be disabled — in that case the boot animation stays long.
     }
   }
 
@@ -345,6 +366,8 @@
     kickedTimer: 0,
     kickedCountdownTimer: 0,
     bootStartedAt: 0,
+    bootNeedsCookie: false,
+    bootMinMs: BOOT_LOADING_MIN_MS,
     bootInitSeen: false,
     bootHidden: false,
     bootInterval: null,
@@ -1824,7 +1847,7 @@
   function updateBootLoading() {
     if (!els.chatLoading || state.bootHidden) return;
     const elapsed = Date.now() - state.bootStartedAt;
-    const percent = Math.min(100, Math.floor((elapsed * 100) / BOOT_LOADING_MIN_MS));
+    const percent = Math.min(100, Math.floor((elapsed * 100) / state.bootMinMs));
     if (els.chatLoadingFill) els.chatLoadingFill.style.width = percent + '%';
     if (els.chatLoadingPercent) els.chatLoadingPercent.textContent = percent + '%';
     if (els.chatLoadingBar) els.chatLoadingBar.setAttribute('aria-valuenow', String(percent));
@@ -1834,7 +1857,7 @@
         els.chatLoadingNote.textContent = 'Сервер пока не отвечает. Пожалуйста, подождите…';
       }
     }
-    if (state.bootInitSeen && elapsed >= BOOT_LOADING_MIN_MS) {
+    if (state.bootInitSeen && elapsed >= state.bootMinMs) {
       hideBootLoading();
     }
   }
@@ -1849,7 +1872,10 @@
 
   function startBootLoading() {
     if (!els.chatLoading) return;
+    const fast = hasChatBootCookie();
     state.bootStartedAt = Date.now();
+    state.bootNeedsCookie = !fast;
+    state.bootMinMs = fast ? BOOT_LOADING_FAST_MS : BOOT_LOADING_MIN_MS;
     state.bootInitSeen = false;
     state.bootHidden = false;
     els.chatLoading.hidden = false;
@@ -1876,6 +1902,10 @@
     }
     if (els.chatWindow) els.chatWindow.removeAttribute('aria-busy');
     if (els.chatLoading) els.chatLoading.hidden = true;
+    if (state.bootInitSeen && state.bootNeedsCookie) {
+      issueChatBootCookie();
+      state.bootNeedsCookie = false;
+    }
     if (state.ready && state.ws && state.ws.readyState === WebSocket.OPEN) {
       setConnectionState('online');
     }

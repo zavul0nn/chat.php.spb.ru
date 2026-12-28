@@ -171,7 +171,7 @@ func (s *Server) withCSRF(next http.Handler) http.Handler {
 		token := r.Header.Get("X-CSRF-Token")
 		if token == "" {
 			if strings.HasPrefix(strings.ToLower(r.Header.Get("Content-Type")), "multipart/form-data") {
-				r.Body = http.MaxBytesReader(w, r.Body, 64<<20)
+				r.Body = http.MaxBytesReader(w, r.Body, s.multipartBodyLimit())
 				if err := r.ParseMultipartForm(8 << 20); err != nil {
 					if r.MultipartForm != nil {
 						_ = r.MultipartForm.RemoveAll()

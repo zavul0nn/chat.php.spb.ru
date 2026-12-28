@@ -36,6 +36,7 @@ const (
 	adminSettingsSecGeneral  = "Общие"
 	adminSettingsSecEntry    = "Регистрация, вход и ники"
 	adminSettingsSecMessages = "Сообщения, оформление и топик"
+	adminSettingsSecMedia    = "Фото и графические ники"
 	adminSettingsSecStats    = "Статистика"
 )
 
@@ -232,6 +233,16 @@ var adminSettingsSpecs = []adminSettingsSpec{
 	{Section: adminSettingsSecMessages, Kind: adminSettingKindLines, Name: "part_phrases_male", Field: "PartPhrasesMale", Label: "Фразы выхода (мужской род)", MaxItems: 500, MaxLine: 500, Rows: 4, Hint: "По одной фразе в строке; {@nick} — ник."},
 	{Section: adminSettingsSecMessages, Kind: adminSettingKindLines, Name: "part_phrases_female", Field: "PartPhrasesFemale", Label: "Фразы выхода (женский род)", MaxItems: 500, MaxLine: 500, Rows: 4, Hint: "По одной фразе в строке; {@nick} — ник."},
 	{Section: adminSettingsSecMessages, Kind: adminSettingKindLines, Name: "part_phrases_user", Field: "PartPhrasesUser", Label: "Фразы выхода (универсальные)", MaxItems: 500, MaxLine: 500, Rows: 4, Hint: "По одной фразе в строке; {@nick} — ник."},
+
+	// Фото и графические ники.
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "photo_max_file_mb", Field: "PhotoMaxFileMB", Label: "Максимум одного фото, МБ", Min: 1, Max: 50, Hint: "Файлы больше этого размера не загружаются."},
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "photo_album_quota_mb", Field: "PhotoAlbumQuotaMB", Label: "Лимит альбома пользователя, МБ", Min: 1, Max: 102400, Hint: "Суммарный размер всех фото одного пользователя."},
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "photo_max_width", Field: "PhotoMaxWidth", Label: "Максимальная ширина фото, px", Min: 100, Max: 30000},
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "photo_max_height", Field: "PhotoMaxHeight", Label: "Максимальная высота фото, px", Min: 100, Max: 30000},
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "photo_per_page", Field: "PhotoPerPage", Label: "Фото на странице галереи", Min: 1, Max: 200},
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "graphic_nick_max_file_kb", Field: "GraphicNickMaxFileKB", Label: "Максимум графического ника, КБ", Min: 1, Max: 2048},
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "graphic_nick_max_width", Field: "GraphicNickMaxWidth", Label: "Ширина графического ника, px", Min: 16, Max: 2000},
+	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "graphic_nick_max_height", Field: "GraphicNickMaxHeight", Label: "Высота графического ника, px", Min: 8, Max: 2000},
 
 	// Статистика.
 	{Section: adminSettingsSecStats, Kind: adminSettingKindBool, Name: "stat_enabled", Field: "StatEnabled", Label: "Вести статистику"},

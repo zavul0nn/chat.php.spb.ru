@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -12,9 +13,6 @@ import (
 )
 
 const (
-	graphicNickMaxFile     = 20 << 10
-	graphicNickMaxWidth    = 100
-	graphicNickMaxHeight   = 20
 	graphicNickAdminAccess = 1000
 )
 
@@ -32,6 +30,7 @@ func (s *Server) handleGraphicNick(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	admin := s.userAccess(user) >= graphicNickAdminAccess
+	cfg := s.set.Get()
 	target := user
 	targetNick := strings.TrimSpace(r.URL.Query().Get("nick"))
 	if targetNick != "" && !strings.EqualFold(targetNick, user.Nick) {
@@ -66,9 +65,9 @@ func (s *Server) handleGraphicNick(w http.ResponseWriter, r *http.Request) {
 		"TargetURL":  graphicNickTargetURL(target.Nick),
 		"Current":    current,
 		"IsAdmin":    admin,
-		"MaxFileKB":  graphicNickMaxFile / 1024,
-		"MaxWidth":   graphicNickMaxWidth,
-		"MaxHeight":  graphicNickMaxHeight,
+		"MaxFileKB":  cfg.GraphicNickMaxFileKB,
+		"MaxWidth":   cfg.GraphicNickMaxWidth,
+		"MaxHeight":  cfg.GraphicNickMaxHeight,
 	}
 	if current != nil {
 		data["CurrentURL"] = chat.GraphicNickURL(target.ID, current.UpdatedAt)
@@ -90,11 +89,13 @@ func (s *Server) handleGraphicNickPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	admin := s.userAccess(user) >= graphicNickAdminAccess
-	r.Body = http.MaxBytesReader(w, r.Body, graphicNickMaxFile+(1<<20))
+	cfg := s.set.Get()
+	r.Body = http.MaxBytesReader(w, r.Body, cfg.GraphicNickMaxFileBytes()+(1<<20))
 	if err := r.ParseMultipartForm(2 << 20); err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
-			s.redirectWithFlash(w, r, "/graphic-nick", "error", "Файл больше 20 КБ.")
+			s.redirectWithFlash(w, r, "/graphic-nick", "error",
+				fmt.Sprintf("Файл больше %d КБ.", cfg.GraphicNickMaxFileKB))
 			return
 		}
 		s.redirectWithFlash(w, r, "/graphic-nick", "error", "Не удалось разобрать форму загрузки.")
@@ -150,7 +151,7 @@ func (s *Server) handleGraphicNickPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer file.Close()
-	img, err := readUploadedImage(file, header, graphicNickMaxFile, graphicNickMaxWidth, graphicNickMaxHeight)
+	img, err := readUploadedImage(file, header, cfg.GraphicNickMaxFileBytes(), cfg.GraphicNickMaxWidth, cfg.GraphicNickMaxHeight)
 	if err != nil {
 		s.redirectWithFlash(w, r, back, "error", err.Error())
 		return

@@ -11,15 +11,11 @@ import (
 	"time"
 
 	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/settings"
 	"chat.php.spb/internal/store"
 )
 
 const (
-	profilePhotoMaxFile      = 5 << 20
-	profilePhotoQuota        = 20 << 20
-	profilePhotoMaxWidth     = 2000
-	profilePhotoMaxHeight    = 2000
-	profilePhotoPerPage      = 24
 	profilePhotoAdminAccess  = 1000
 	profilePhotoCommentLimit = 600
 )
@@ -150,19 +146,20 @@ func newPhotoPager(sortName string, page, pageSize, total int) adminPager {
 	return pager
 }
 
-func photoPageBaseData() map[string]any {
+func photoPageBaseData(cfg *settings.Settings) map[string]any {
 	return map[string]any{
-		"PhotoMaxFileKB": profilePhotoMaxFile / 1024,
-		"PhotoMaxWidth":  profilePhotoMaxWidth,
-		"PhotoMaxHeight": profilePhotoMaxHeight,
-		"PhotoQuotaMB":   profilePhotoQuota / (1 << 20),
+		"PhotoMaxFileMB":    cfg.PhotoMaxFileMB,
+		"PhotoAlbumQuotaMB": cfg.PhotoAlbumQuotaMB,
+		"PhotoMaxWidth":     cfg.PhotoMaxWidth,
+		"PhotoMaxHeight":    cfg.PhotoMaxHeight,
 	}
 }
 
 func (s *Server) handlePhotos(w http.ResponseWriter, r *http.Request) {
 	user := currentUser(r)
 	nick := strings.TrimSpace(r.URL.Query().Get("nick"))
-	data := photoPageBaseData()
+	cfg := s.set.Get()
+	data := photoPageBaseData(cfg)
 	if nick != "" {
 		target, err := s.st.GetUserByNick(r.Context(), nick)
 		if errors.Is(err, store.ErrNotFound) {
@@ -198,18 +195,18 @@ func (s *Server) handlePhotos(w http.ResponseWriter, r *http.Request) {
 		sortName = "all"
 	}
 	page := parseAdminPage(r)
-	offset := (page - 1) * profilePhotoPerPage
-	photos, total, err := s.st.ListProfilePhotosGallery(r.Context(), sortName, offset, profilePhotoPerPage)
+	offset := (page - 1) * cfg.PhotoPerPage
+	photos, total, err := s.st.ListProfilePhotosGallery(r.Context(), sortName, offset, cfg.PhotoPerPage)
 	if err != nil {
 		s.log.Warn("list photo gallery", "err", err)
 		s.renderMessage(w, r, http.StatusInternalServerError, "Фото", "Не удалось загрузить галерею.")
 		return
 	}
-	pages := adminPageCount(total, profilePhotoPerPage)
+	pages := adminPageCount(total, cfg.PhotoPerPage)
 	if page > pages {
 		page = pages
-		offset = (page - 1) * profilePhotoPerPage
-		photos, total, err = s.st.ListProfilePhotosGallery(r.Context(), sortName, offset, profilePhotoPerPage)
+		offset = (page - 1) * cfg.PhotoPerPage
+		photos, total, err = s.st.ListProfilePhotosGallery(r.Context(), sortName, offset, cfg.PhotoPerPage)
 		if err != nil {
 			s.log.Warn("list photo gallery page", "err", err)
 			s.renderMessage(w, r, http.StatusInternalServerError, "Фото", "Не удалось загрузить галерею.")
@@ -230,7 +227,7 @@ func (s *Server) handlePhotos(w http.ResponseWriter, r *http.Request) {
 	data["Sort"] = sortName
 	data["PhotoStats"] = stats
 	data["GalleryUsers"] = galleryUsers
-	data["Pager"] = newPhotoPager(sortName, page, profilePhotoPerPage, total)
+	data["Pager"] = newPhotoPager(sortName, page, cfg.PhotoPerPage, total)
 	s.render(w, r, http.StatusOK, "photos", data)
 }
 
@@ -240,11 +237,13 @@ func (s *Server) handlePhotoUpload(w http.ResponseWriter, r *http.Request) {
 		s.redirectWithFlash(w, r, "/", "error", "Войдите, чтобы добавить фото.")
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, profilePhotoMaxFile+(2<<20))
+	cfg := s.set.Get()
+	r.Body = http.MaxBytesReader(w, r.Body, cfg.PhotoMaxFileBytes()+(2<<20))
 	if err := r.ParseMultipartForm(8 << 20); err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
-			s.redirectWithFlash(w, r, "/photos", "error", "Файл больше 5 МБ.")
+			s.redirectWithFlash(w, r, "/photos", "error",
+				fmt.Sprintf("Файл больше %d МБ.", cfg.PhotoMaxFileMB))
 			return
 		}
 		s.redirectWithFlash(w, r, "/photos", "error", "Не удалось разобрать форму загрузки.")
@@ -278,7 +277,7 @@ func (s *Server) handlePhotoUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer file.Close()
-	img, err := readUploadedImage(file, header, profilePhotoMaxFile, profilePhotoMaxWidth, profilePhotoMaxHeight)
+	img, err := readUploadedImage(file, header, cfg.PhotoMaxFileBytes(), cfg.PhotoMaxWidth, cfg.PhotoMaxHeight)
 	if err != nil {
 		s.redirectWithFlash(w, r, photoTargetFromUser(target).GalleryURL, "error", err.Error())
 		return
@@ -289,9 +288,9 @@ func (s *Server) handlePhotoUpload(w http.ResponseWriter, r *http.Request) {
 		s.redirectWithFlash(w, r, photoTargetFromUser(target).GalleryURL, "error", "Не удалось проверить размер альбома.")
 		return
 	}
-	if used+img.Size > profilePhotoQuota {
+	if used+img.Size > cfg.PhotoAlbumQuotaBytes() {
 		s.redirectWithFlash(w, r, photoTargetFromUser(target).GalleryURL, "error",
-			fmt.Sprintf("Альбом больше %d МБ.", profilePhotoQuota/(1<<20)))
+			fmt.Sprintf("Альбом больше %d МБ.", cfg.PhotoAlbumQuotaMB))
 		return
 	}
 	filename, err := s.saveMediaFile("photos", "photo", img.Ext, img.Data)
@@ -361,7 +360,7 @@ func (s *Server) handlePhoto(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	owner, _ := s.st.GetUserByID(r.Context(), photo.UserID)
-	data := photoPageBaseData()
+	data := photoPageBaseData(s.set.Get())
 	data["Title"] = "Фото " + photo.Nick
 	data["Photo"] = profilePhotoViewFromStore(*photo)
 	data["Comments"] = commentViews
