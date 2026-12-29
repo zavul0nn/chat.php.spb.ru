@@ -1,0 +1,14 @@
+{{define "content"}}
+<article class="card news-page">
+  <h1>Новости чата</h1>
+  {{if .NewsHTML}}
+  <div class="news-content">{{.NewsHTML}}</div>
+  {{else}}
+  <p class="muted">Новостей пока нет.</p>
+  {{end}}
+  <div class="actions">
+    <a class="btn" href="/chat">В чат</a>
+    {{if .User}}<a class="btn" href="/profile">Профиль</a>{{end}}
+  </div>
+</article>
+{{end}}

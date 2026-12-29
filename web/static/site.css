@@ -467,6 +467,46 @@ input:disabled, select:disabled, textarea:disabled { background: #dddddd; color:
   .field { grid-template-columns: 1fr; }
 }
 
+/* ratings, personal stats and news */
+.rating-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.rating-limits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.rating-tabs .btn.is-active,
+.rating-limits .btn.is-active,
+.photo-tabs .btn.is-active {
+  background: #555588;
+  border-color: #444444 #cccccc #cccccc #444444;
+}
+.rating-table td:nth-child(1),
+.rating-table td:nth-child(3) {
+  width: 1%;
+  white-space: nowrap;
+}
+.my-stats-head {
+  display: grid;
+  gap: 3px;
+  margin: 10px 0;
+  padding: 9px;
+  background: #f4f4ff;
+  border: 1px solid #b0b0d0;
+}
+.news-content {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.news-content img { max-width: 100%; height: auto; }
+.news-content table { max-width: 100%; }
+
 @media (max-width: 760px) {
   .container { padding: 0 8px; }
   .header-inner { min-height: 56px; }

@@ -10,6 +10,7 @@
   {{if ge .Access (index .Rights "adminview")}}<a href="/admin/stats"{{if eq .AdminTab "stats"}} class="active" aria-current="page"{{end}}>Статистика</a>{{end}}
   {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/settings"{{if eq .AdminTab "settings"}} class="active" aria-current="page"{{end}}>Настройки</a>{{end}}
   {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/rooms"{{if eq .AdminTab "rooms"}} class="active" aria-current="page"{{end}}>Комнаты</a>{{end}}
+  {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/news"{{if eq .AdminTab "news"}} class="active" aria-current="page"{{end}}>Новости</a>{{end}}
   <span class="nav-bracket">]</span>
 </nav>
 {{end}}

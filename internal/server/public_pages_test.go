@@ -109,6 +109,36 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 			},
 			contain: []string{"Графический ник: Алиса", "Установить", "100×20"},
 		},
+		"ratings": {
+			data: map[string]any{
+				"Title": "Рейтинги пользователей", "Category": "time", "CategoryLabel": "Время онлайн",
+				"Categories": ratingCategories, "Limits": ratingLimits, "Limit": 10,
+				"Rows": []ratingRowView{{Rank: 1, Nick: "Алиса", ValueText: "1 ч 0 мин"}},
+			},
+			contain: []string{"Рейтинги пользователей", "Время в чате", "Алиса"},
+		},
+		"my_stats": {
+			data: map[string]any{
+				"Title": "Моя статистика",
+				"User":  &store.User{Nick: "Алиса", LastLoginAt: 1700000000, LastIP: "1.2.3.4", LastHost: "host"},
+				"Total": statsUserRowView{Joins: 2, Messages: 3, PrivateMessages: 1, BytesText: "1 КБ", OnlineText: "5 мин"},
+				"Daily": []statsUserRowView{{Period: "2026-01-01", Messages: 3}}, "Monthly": []statsUserRowView{},
+				"StatEnabled": true, "Personal": true,
+			},
+			contain: []string{"Моя статистика", "Алиса", "1.2.3.4", "Сообщений"},
+		},
+		"news": {
+			data: map[string]any{
+				"Title": "Новости", "NewsHTML": template.HTML("<b>Тестовая новость</b>"),
+			},
+			contain: []string{"Новости чата", "Тестовая новость"},
+		},
+		"admin_news": {
+			data: map[string]any{
+				"Title": "Новости", "AdminTab": "news", "NewsHTML": "<b>Тест</b>", "NewsMax": 20000,
+			},
+			contain: []string{"Новости чата", "Сохранить новости", "news_html"},
+		},
 	}
 	for name, tc := range cases {
 		tmpl, ok := templates[name]

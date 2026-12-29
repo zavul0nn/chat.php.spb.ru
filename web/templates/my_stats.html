@@ -1,0 +1,54 @@
+{{define "content"}}
+<section class="card">
+  <h1>Моя статистика</h1>
+  <p class="muted">Статистика ведётся для зарегистрированных пользователей. Показаны периоды согласно настройкам чата.</p>
+  {{if or (not .StatEnabled) (not .Personal)}}
+  <p class="flash flash-error">{{if not .StatEnabled}}Сбор статистики сейчас отключён.{{else}}Персональная статистика сейчас отключена.{{end}} Ранее сохранённые данные показаны ниже.</p>
+  {{end}}
+  <div class="my-stats-head">
+    <div><strong>Ник:</strong> {{.User.Nick}}</div>
+    <div><strong>Последний вход:</strong> {{fmtdate .User.LastLoginAt}}</div>
+    {{if .User.LastIP}}<div><strong>Последний IP:</strong> {{.User.LastIP}}</div>{{end}}
+    {{if .User.LastHost}}<div><strong>Хост:</strong> {{.User.LastHost}}</div>{{end}}
+  </div>
+  <h2>Итого</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <tbody>
+        <tr><td>Входов в чат</td><td>{{.Total.Joins}}</td></tr>
+        <tr><td>Сообщений</td><td>{{.Total.Messages}}</td></tr>
+        <tr><td>Личных сообщений</td><td>{{.Total.PrivateMessages}}</td></tr>
+        <tr><td>Трафик</td><td>{{.Total.BytesText}}</td></tr>
+        <tr><td>Время онлайн</td><td>{{.Total.OnlineText}}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {{if .Daily}}
+  <h2>По дням</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>День</th><th>Входы</th><th>Сообщения</th><th>Личные</th><th>Трафик</th><th>Онлайн</th></tr></thead>
+      <tbody>
+        {{range .Daily}}<tr><td>{{.Period}}</td><td>{{.Joins}}</td><td>{{.Messages}}</td><td>{{.PrivateMessages}}</td><td>{{.BytesText}}</td><td>{{.OnlineText}}</td></tr>{{end}}
+      </tbody>
+    </table>
+  </div>
+  {{end}}
+  {{if .Monthly}}
+  <h2>По месяцам</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Месяц</th><th>Входы</th><th>Сообщения</th><th>Личные</th><th>Трафик</th><th>Онлайн</th></tr></thead>
+      <tbody>
+        {{range .Monthly}}<tr><td>{{.Period}}</td><td>{{.Joins}}</td><td>{{.Messages}}</td><td>{{.PrivateMessages}}</td><td>{{.BytesText}}</td><td>{{.OnlineText}}</td></tr>{{end}}
+      </tbody>
+    </table>
+  </div>
+  {{end}}
+  <div class="actions">
+    <a class="btn" href="/profile">В профиль</a>
+    <a class="btn" href="/ratings">Рейтинги</a>
+    {{if ge .Access (index .Rights "adminview")}}<a class="btn" href="/admin/stats">Статистика чата</a>{{end}}
+  </div>
+</section>
+{{end}}

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"chat.php.spb/internal/domain"
+	"chat.php.spb/internal/moderation"
 	"chat.php.spb/internal/store"
 )
 
@@ -39,6 +40,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 			room = "main"
 		}
 	}
+	newsHTML, _ := moderation.SanitizeTopic(cfg.NewsHTML, true)
 	s.render(w, r, http.StatusOK, "chat", map[string]any{
 		"Title":           cfg.Title,
 		"Page":            "chat",
@@ -48,6 +50,7 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		"Holiday":         domain.HolidayForDate(time.Now()),
 		"ServiceLinks":    parseServiceLinks(cfg.ServiceLinks),
 		"ServiceCommands": parseServiceCommands(cfg.ServiceCommands, access),
+		"NewsHTML":        rawHTML(newsHTML),
 	})
 }
 

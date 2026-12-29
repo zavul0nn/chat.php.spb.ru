@@ -58,6 +58,7 @@
     <div class="main">
       <section id="chat-window" class="irc-frame" aria-label="Чат" aria-busy="true">
         {{if .Holiday}}<div id="holiday-banner" class="holiday-banner" role="status"><span class="holiday-star" aria-hidden="true">★</span><span>{{.Holiday}}</span></div>{{end}}
+        {{if .NewsHTML}}<div id="news-banner" class="news-banner" role="region" aria-label="Новости чата"><div class="news-banner-head"><strong>Новости</strong><a href="/news">все новости</a></div><div class="news-banner-body">{{.NewsHTML}}</div></div>{{end}}
         <div id="topic-banner" class="topic-outer" role="region" aria-label="Топик комнаты" hidden>
           <div class="topic-inner">
             <div id="topic-body" class="topic-text"></div>
@@ -143,6 +144,9 @@
               <a href="/my-messages" target="_blank" rel="noopener">Мои сообщения</a> |
               <a href="/people">Люди</a> |
               <a href="/photos">Фото</a> |
+              <a href="/ratings">Рейтинги</a> |
+              <a href="/news">Новости</a> |
+              {{if .User}}<a href="/my-stats">Моя статистика</a> | {{end}}
               {{if .User}}<a href="/graphic-nick">Графический ник</a> | {{end}}
               <a href="/help">Справка по чату</a>
             </div>

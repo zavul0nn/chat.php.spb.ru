@@ -364,6 +364,35 @@ button:disabled {
   color: #b07050;
 }
 
+.news-banner {
+  padding: 3px 6px;
+  background: #f3f4ff;
+  border-bottom: 1px solid #9999cc;
+  font: 8pt Verdana, Arial, sans-serif;
+}
+
+.news-banner-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.news-banner-head a {
+  font-size: 7pt;
+}
+
+.news-banner-body {
+  max-height: 92px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.news-banner-body p:last-child { margin-bottom: 0; }
+.news-banner-body img { max-width: 100%; height: auto; }
+
 .sidebar {
   flex: 0 0 300px;
   width: 300px;

@@ -186,6 +186,7 @@ type Settings struct {
 	GraphicNickMaxHeight int      `json:"graphic_nick_max_height"`
 	ServiceLinks         []string `json:"service_links"`
 	ServiceCommands      []string `json:"service_commands"`
+	NewsHTML             string   `json:"news_html"`
 
 	// Statistics
 	StatEnabled     bool `json:"stat_enabled"`

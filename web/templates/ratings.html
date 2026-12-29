@@ -1,0 +1,36 @@
+{{define "content"}}
+<section class="card">
+  <h1>Рейтинги пользователей</h1>
+  <p class="muted">Данные берутся из персональной статистики. {{if .PersonalOff}}Сейчас сбор персональной статистики отключён, но ранее сохранённые значения доступны.{{end}}</p>
+  <div class="rating-tabs" role="navigation" aria-label="Категории рейтинга">
+    {{range .Categories}}
+    <a class="btn{{if eq .Key $.Category}} is-active{{end}}" href="/ratings?category={{.Key}}&limit={{$.Limit}}">{{.Label}}</a>
+    {{end}}
+  </div>
+  <div class="rating-limits">
+    <span class="muted">Показать:</span>
+    {{range .Limits}}
+    <a class="btn btn-small{{if eq . $.Limit}} is-active{{end}}" href="/ratings?category={{$.Category}}&limit={{.}}">{{.}}</a>
+    {{end}}
+  </div>
+  {{if .Rows}}
+  <div class="table-wrap">
+    <table class="table rating-table">
+      <thead><tr><th>Место</th><th>Ник</th><th>{{.CategoryLabel}}</th></tr></thead>
+      <tbody>
+        {{range .Rows}}
+        <tr><td>{{.Rank}}</td><td><a href="/user?nick={{urlquery .Nick}}">{{.Nick}}</a></td><td>{{.ValueText}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Для этой категории пока нет данных.</p>
+  {{end}}
+  <div class="actions">
+    {{if .User}}<a class="btn" href="/my-stats">Моя статистика</a>{{end}}
+    <a class="btn" href="/photos">Фото</a>
+    <a class="btn" href="/people">Люди</a>
+  </div>
+</section>
+{{end}}

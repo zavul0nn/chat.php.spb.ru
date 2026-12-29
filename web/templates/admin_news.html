@@ -1,0 +1,18 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Новости чата</h1>
+  <p class="muted">Новость показывается в чате и на странице <a href="/news">/news</a>. Допустим безопасный HTML: ссылки, жирный текст, списки, таблицы; для переносов используйте <code>&lt;br&gt;</code>.</p>
+  <form method="post" action="/admin/news" class="stack-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="field">
+      <span>Текст новости (HTML)</span>
+      <textarea name="news_html" rows="14" maxlength="{{.NewsMax}}">{{.NewsHTML}}</textarea>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Сохранить новости</button>
+      <a class="btn" href="/news" target="_blank" rel="noopener">Открыть страницу</a>
+    </div>
+  </form>
+</section>
+{{end}}
