@@ -23,6 +23,7 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 		"login": {
 			data: map[string]any{
 				"Title": "CHAT.PHP.SPB.RU", "ShowGuestLogin": true,
+				"Themes":      domain.AllowedThemes,
 				"OnlineNicks": []string{"Алиса"}, "OnlineCount": 1, "CanRegister": true,
 				"Talklog": []talklogRow{{
 					TimeText: "12:34:56", TimeFull: "27.12.2026 12:34:56",
@@ -30,7 +31,7 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 					HTML: template.HTML("Привет <b>мир</b>"),
 				}},
 			},
-			contain: []string{"Лента чата", "Алиса", "Привет <b>мир</b>", "kenigs.info"},
+			contain: []string{"Лента чата", "Алиса", "Привет <b>мир</b>", "kenigs.info", "Тема:", "Оранжевая"},
 		},
 		"people": {
 			data: map[string]any{

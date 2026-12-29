@@ -115,6 +115,15 @@ func TestInvisibleRequiresRight(t *testing.T) {
 	}
 }
 
+func TestThemeLabelsAndAllowedThemes(t *testing.T) {
+	if !IsAllowedTheme("def") || !IsAllowedTheme("orange") || IsAllowedTheme("unknown") {
+		t.Fatalf("allowed themes = %#v", AllowedThemes)
+	}
+	if ThemeLabel("orange") == ThemeLabel("def") || ThemeLabel("orange") == "" {
+		t.Fatalf("theme labels = %q / %q", ThemeLabel("def"), ThemeLabel("orange"))
+	}
+}
+
 func TestLegacyPaletteExtensions(t *testing.T) {
 	for _, font := range []string{"Georgia", "Impact", "Courier", "Courier New"} {
 		if !contains(AllowedFonts, font) {

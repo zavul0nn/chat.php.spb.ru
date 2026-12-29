@@ -128,6 +128,10 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	for _, k := range keys {
 		s.limiter.reset(k)
 	}
+	if s.themeCookie(r) != "" {
+		s.applyThemeCookieToUser(r, user.ID, &user.SettingsJSON)
+		s.clearThemeCookie(w)
+	}
 	oldHash := ""
 	if rs := currentSession(r); rs != nil {
 		oldHash = rs.Sess.ID
@@ -470,6 +474,13 @@ func (s *Server) handleRegisterPost(w http.ResponseWriter, r *http.Request) {
 		Height: f.Height, About: f.About,
 	}
 	us := domain.DefaultUserSettings(cfg)
+	themeFromCookie := ""
+	if currentUser(r) == nil {
+		themeFromCookie = s.themeCookie(r)
+		if themeFromCookie != "" {
+			us.Theme = themeFromCookie
+		}
+	}
 	newUser := &store.User{
 		Nick: f.Nick, NickLower: strings.ToLower(f.Nick), NickConfusable: key,
 		Email: f.Email, PasswordHash: hash, Access: 0,
@@ -512,6 +523,9 @@ func (s *Server) handleRegisterPost(w http.ResponseWriter, r *http.Request) {
 		s.log.Error("rotate session after register", "err", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
+	}
+	if themeFromCookie != "" {
+		s.clearThemeCookie(w)
 	}
 	redirect(w, r, "/chat")
 }

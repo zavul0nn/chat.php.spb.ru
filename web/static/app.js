@@ -416,6 +416,10 @@
       ? state.self.settings.personal_smiles
       : [];
     applyPersonalSmiles(personalSmiles);
+    if (state.self && state.self.settings && typeof state.self.settings.theme === 'string') {
+      const theme = String(state.self.settings.theme);
+      if (/^[a-z0-9_-]{1,32}$/.test(theme)) document.documentElement.dataset.theme = theme;
+    }
   }
 
   function updateSelfUi() {

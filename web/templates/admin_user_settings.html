@@ -16,7 +16,7 @@
     <label class="field">
       <span>Тема</span>
       <select name="theme">
-        {{range .Themes}}<option value="{{.}}" {{if eq . $.Settings.Theme}}selected{{end}}>{{.}}</option>{{end}}
+        {{range .Themes}}<option value="{{.}}" {{if eq . $.Settings.Theme}}selected{{end}}>{{themeLabel .}}</option>{{end}}
       </select>
     </label>
     <fieldset class="style-group">

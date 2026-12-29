@@ -172,7 +172,7 @@ var adminSettingsSpecs = []adminSettingsSpec{
 	{Section: adminSettingsSecGeneral, Kind: adminSettingKindText, Name: "title", Field: "Title", Label: "Название чата", Required: true, MaxLen: 200, Hint: "Показывается в заголовке окна и шапке."},
 	{Section: adminSettingsSecGeneral, Kind: adminSettingKindText, Name: "admin_email", Field: "AdminEmail", Label: "E-mail администратора", MaxLen: 254, Hint: "Пусто — не показывать."},
 	{Section: adminSettingsSecGeneral, Kind: adminSettingKindSelectStr, Name: "default_room", Field: "DefaultRoom", Label: "Комната по умолчанию", Required: true, Hint: "В неё попадают пользователи, если комната не выбрана."},
-	{Section: adminSettingsSecGeneral, Kind: adminSettingKindSelectStr, Name: "default_theme", Field: "DefaultTheme", Label: "Тема по умолчанию", Required: true, Hint: "Сейчас реализована только тема def."},
+	{Section: adminSettingsSecGeneral, Kind: adminSettingKindSelectStr, Name: "default_theme", Field: "DefaultTheme", Label: "Тема по умолчанию", Required: true, Hint: "Доступны темы «Стандартная» и «Оранжевая»."},
 	{Section: adminSettingsSecGeneral, Kind: adminSettingKindInt, Name: "history_size", Field: "HistorySize", Label: "История сообщений при входе", Min: 1, Max: 1000, Hint: "Сколько последних сообщений показывать."},
 	{Section: adminSettingsSecGeneral, Kind: adminSettingKindInt, Name: "message_retention_days", Field: "MessageRetentionDays", Label: "Хранить сообщения, дней", Min: 0, Max: 36500, Hint: "0 — не удалять сообщения по возрасту."},
 	{Section: adminSettingsSecGeneral, Kind: adminSettingKindInt, Name: "ping_interval_seconds", Field: "PingIntervalSeconds", Label: "Интервал ping, секунд", Min: 5, Max: 3600},
@@ -709,11 +709,9 @@ func (s *Server) handleAdminSettingsGet(w http.ResponseWriter, r *http.Request) 
 	}
 	themeOptions := make([]adminSettingOption, 0, len(domain.AllowedThemes))
 	for _, theme := range domain.AllowedThemes {
-		label := theme
-		if theme == "def" {
-			label = "def — стандартная"
-		}
-		themeOptions = append(themeOptions, adminSettingOption{Value: theme, Label: label})
+		themeOptions = append(themeOptions, adminSettingOption{
+			Value: theme, Label: theme + " — " + domain.ThemeLabel(theme),
+		})
 	}
 	options := map[string][]adminSettingOption{
 		"default_room":  roomOptions,

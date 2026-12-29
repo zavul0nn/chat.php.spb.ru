@@ -63,6 +63,9 @@ func (s *Server) themeFor(r *http.Request) string {
 		us := domain.LoadUserSettings(u.SettingsJSON, cfg)
 		return domain.NormalizeTheme(us.Theme, cfg.DefaultTheme)
 	}
+	if theme := s.themeCookie(r); theme != "" {
+		return theme
+	}
 	if rs := currentSession(r); rs != nil && rs.Sess.DataJSON != "" {
 		var gd domain.GuestSessionData
 		if err := json.Unmarshal([]byte(rs.Sess.DataJSON), &gd); err == nil && gd.Settings != nil {
@@ -131,6 +134,7 @@ func (s *Server) pageData(w http.ResponseWriter, r *http.Request) map[string]any
 		"Access":      access,
 		"Rights":      cfg.Rights,
 		"Theme":       s.themeFor(r),
+		"Themes":      domain.AllowedThemes,
 		"FlashKind":   flashKind,
 		"FlashText":   flashText,
 		"OnlineCount": len(s.hub.OnlineNicks()),

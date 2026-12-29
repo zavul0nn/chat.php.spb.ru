@@ -91,6 +91,7 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /{$}", s.handleIndex)
 	mux.HandleFunc("POST /login", s.handleLogin)
+	mux.HandleFunc("POST /theme", s.handleTheme)
 	mux.HandleFunc("GET /register", s.handleRegisterGet)
 	mux.HandleFunc("POST /register", s.handleRegisterPost)
 	mux.HandleFunc("POST /enter", s.handleGuestEnter)

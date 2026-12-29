@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"chat.php.spb/internal/domain"
 	webui "chat.php.spb/web"
 )
 
@@ -45,6 +46,7 @@ func loadTemplates() (map[string]*template.Template, error) {
 		},
 		"inc":            func(n int) int { return n + 1 },
 		"lower":          strings.ToLower,
+		"themeLabel":     domain.ThemeLabel,
 		"marriageStatus": marriageStatusLabel,
 	}
 	res := map[string]*template.Template{}

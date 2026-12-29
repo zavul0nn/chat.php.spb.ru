@@ -64,6 +64,17 @@
 </div>
 {{end}}
 
+<div class="theme-picker-wrap">
+  <form method="post" action="/theme" class="theme-picker">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label for="theme-select">Тема:</label>
+    <select id="theme-select" name="theme">
+      {{range .Themes}}<option value="{{.}}" {{if eq . $.Theme}}selected{{end}}>{{themeLabel .}}</option>{{end}}
+    </select>
+    <button class="btn btn-small" type="submit">Применить</button>
+  </form>
+</div>
+
 <section class="card narrow talklog-card" aria-label="Последние сообщения чата">
   <h2>Лента чата</h2>
   <div id="talklog-list" class="talklog-list">

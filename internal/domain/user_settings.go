@@ -136,7 +136,21 @@ var AllowedFonts = paletteUnion([]string{
 }, kngFonts)
 
 // AllowedThemes are the CSS themes implemented by the frontend.
-var AllowedThemes = []string{"def"}
+var AllowedThemes = []string{"def", "orange"}
+
+// ThemeLabel returns the Russian name shown in theme selectors.
+func ThemeLabel(theme string) string {
+	switch theme {
+	case "orange":
+		return "Оранжевая"
+	default:
+		return "Стандартная"
+	}
+}
+
+func IsAllowedTheme(theme string) bool {
+	return contains(AllowedThemes, theme)
+}
 
 func NormalizeTheme(theme, fallback string) string {
 	if theme == "" {
