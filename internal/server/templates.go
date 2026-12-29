@@ -15,10 +15,14 @@ var contentPages = []string{
 	"people", "user", "my_messages",
 	"photos", "photo",
 	"graphic_nick", "ratings", "my_stats", "news",
+	"my_smiles",
+	"commands",
+	"rules",
 	"admin", "admin_users", "admin_user", "admin_bans", "admin_admins",
 	"admin_rights", "admin_settings", "admin_stats", "admin_log", "admin_rooms",
 	"admin_user_settings",
 	"admin_news",
+	"admin_rules",
 }
 
 func loadTemplates() (map[string]*template.Template, error) {

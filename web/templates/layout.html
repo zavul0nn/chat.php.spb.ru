@@ -30,6 +30,7 @@
         <a href="/photos">Фото</a><span class="nav-sep">|</span>
         <a href="/ratings">Рейтинги</a><span class="nav-sep">|</span>
         <a href="/news">Новости</a><span class="nav-sep">|</span>
+        <a href="/rules">Правила</a><span class="nav-sep">|</span>
         {{if ge .Access (index .Rights "admin")}}<a href="/admin">Админка</a><span class="nav-sep">|</span>{{end}}
         <a href="/help">Справка</a><span class="nav-sep">|</span>
         <form method="post" action="/logout" class="inline-form">
@@ -43,6 +44,7 @@
         <a href="/photos">Фото</a><span class="nav-sep">|</span>
         <a href="/ratings">Рейтинги</a><span class="nav-sep">|</span>
         <a href="/news">Новости</a><span class="nav-sep">|</span>
+        <a href="/rules">Правила</a><span class="nav-sep">|</span>
         <a href="/help">Справка</a>
       {{end}}
       <span class="nav-bracket">]</span>

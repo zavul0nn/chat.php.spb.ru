@@ -139,6 +139,30 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 			},
 			contain: []string{"Новости чата", "Сохранить новости", "news_html"},
 		},
+		"my_smiles": {
+			data: map[string]any{
+				"Title": "Личные смайлы", "Count": 1, "Limit": 200,
+				"Smiles": []personalSmileView{{Code: ":1/10:", Src: "/static/smiles/1/10.gif"}},
+			},
+			contain: []string{"Личные смайлы", ":1/10:", "Добавить"},
+		},
+		"commands": {
+			data:    map[string]any{"Title": "Дополнительные команды"},
+			contain: []string{"Дополнительные команды", "/bye", "/мороженное"},
+		},
+		"rules": {
+			data: map[string]any{
+				"Title": "Правила чата", "RulesHTML": template.HTML("<ol><li>Правило</li></ol>"),
+			},
+			contain: []string{"Правила чата", "Правило"},
+		},
+		"admin_rules": {
+			data: map[string]any{
+				"Title": "Правила чата", "AdminTab": "rules",
+				"RulesHTML": "<ol><li>Правило</li></ol>", "RulesMax": 20000,
+			},
+			contain: []string{"Правила чата", "Сохранить правила", "rules_html"},
+		},
 	}
 	for name, tc := range cases {
 		tmpl, ok := templates[name]

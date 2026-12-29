@@ -30,6 +30,9 @@ func TestMediaDefaultsAreModern(t *testing.T) {
 	if len(s.ServiceLinks) != 3 || len(s.ServiceCommands) != 3 {
 		t.Fatalf("unexpected service defaults: %#v / %#v", s.ServiceLinks, s.ServiceCommands)
 	}
+	if s.RulesHTML == "" {
+		t.Fatal("default rules are empty")
+	}
 }
 
 func TestManagerRoundTrip(t *testing.T) {

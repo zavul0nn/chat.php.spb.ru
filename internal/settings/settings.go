@@ -187,6 +187,7 @@ type Settings struct {
 	ServiceLinks         []string `json:"service_links"`
 	ServiceCommands      []string `json:"service_commands"`
 	NewsHTML             string   `json:"news_html"`
+	RulesHTML            string   `json:"rules_html"`
 
 	// Statistics
 	StatEnabled     bool `json:"stat_enabled"`
@@ -213,6 +214,17 @@ type Settings struct {
 }
 
 // Defaults returns a fresh Settings with the legacy chat defaults.
+const defaultRulesHTML = `<p>Вход в чат означает согласие с правилами.</p>
+<ol>
+<li>Уважайте других участников: без оскорблений, угроз, травли и разжигания вражды.</li>
+<li>Не публикуйте личные данные других людей без их согласия.</li>
+<li>Не спамьте, не флудите и не рекламируйте сторонние ресурсы без разрешения администрации.</li>
+<li>Не выдавайте себя за администрацию и не обходите баны и ограничения.</li>
+<li>Сообщения 18+, шок-контент и незаконные материалы запрещены.</li>
+<li>За нарушение правил возможны предупреждение, ограничение доступа или бан.</li>
+<li>Администрация вправе удалять сообщения и ограничивать доступ для поддержания порядка.</li>
+</ol>`
+
 func Defaults() Settings {
 	return Settings{
 		Version:              1,
@@ -294,6 +306,7 @@ func Defaults() Settings {
 			"Кто в чате | /who | 0 | Список присутствующих",
 			"Отошёл | /away | 0 | Статус «отошёл»",
 		},
+		RulesHTML: defaultRulesHTML,
 
 		StatEnabled:     true,
 		StatDynamics:    true,

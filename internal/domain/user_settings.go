@@ -42,6 +42,7 @@ type UserSettings struct {
 	StatusIndex       int                      `json:"status_index,omitempty"`
 	InfoMessage       string                   `json:"info_message,omitempty"`
 	MyStatus          string                   `json:"my_status,omitempty"`
+	PersonalSmiles    []string                 `json:"personal_smiles,omitempty"`
 	EventsEnabled     bool                     `json:"events_enabled,omitempty"`
 	Events            map[string]EventOverride `json:"events,omitempty"`
 }
@@ -194,9 +195,30 @@ func SanitizeUserSettings(us *UserSettings, access int, cfg *settings.Settings) 
 	if len([]rune(us.MyStatus)) > 200 {
 		us.MyStatus = string([]rune(us.MyStatus)[:200])
 	}
+	us.PersonalSmiles = sanitizePersonalSmiles(us.PersonalSmiles)
 	if us.TransliterateMode != 0 && us.TransliterateMode != 1 && us.TransliterateMode != 2 {
 		us.TransliterateMode = 0
 	}
+}
+
+func sanitizePersonalSmiles(in []string) []string {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(in))
+	seen := map[string]bool{}
+	for _, raw := range in {
+		code := strings.TrimSpace(raw)
+		if code == "" || seen[code] {
+			continue
+		}
+		seen[code] = true
+		out = append(out, code)
+		if len(out) >= 200 {
+			break
+		}
+	}
+	return out
 }
 
 func sanitizeStyle(st *Style, def Style, access int, cfg *settings.Settings, nick bool) {

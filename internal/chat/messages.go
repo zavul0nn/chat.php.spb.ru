@@ -87,6 +87,13 @@ func (h *Hub) handleCommandLocked(p *Presence, c *client, cmd, args, to string) 
 	notice := func(msg string) {
 		h.noticeLocked(p, html.EscapeString(msg), msg)
 	}
+	if text, quit, ok := legacyActionCommand(cmd); ok {
+		h.sendTextLocked(p, c, text, "action", to, true)
+		if quit {
+			h.quitPresenceLocked(p, cfg)
+		}
+		return true
+	}
 	switch cmd {
 	case "/me", ".ме", ".ми":
 		if strings.TrimSpace(args) == "" {
@@ -125,12 +132,7 @@ func (h *Hub) handleCommandLocked(p *Presence, c *client, cmd, args, to string) 
 		h.handleTopicLocked(p, args, true, cfg)
 		return true
 	case "/quit", "/exit", "/part":
-		if !p.Auth {
-			if err := h.st.ClearGuestSessionNick(context.Background(), p.SessionID); err != nil {
-				h.log.Warn("clear guest nick", "err", err)
-			}
-		}
-		h.removePresenceLocked(p, cfg, "", "Вы покинули чат.", "/", false, true)
+		h.quitPresenceLocked(p, cfg)
 		return true
 	case "/help", "/помощь":
 		h.handleHelpLocked(p)
@@ -194,6 +196,15 @@ func (h *Hub) handleCommandLocked(p *Presence, c *client, cmd, args, to string) 
 		return true
 	}
 	return false
+}
+
+func (h *Hub) quitPresenceLocked(p *Presence, cfg *settings.Settings) {
+	if !p.Auth {
+		if err := h.st.ClearGuestSessionNick(context.Background(), p.SessionID); err != nil {
+			h.log.Warn("clear guest nick", "err", err)
+		}
+	}
+	h.removePresenceLocked(p, cfg, "", "Вы покинули чат.", "/", false, true)
 }
 
 func resolveTranslit(us domain.UserSettings, cfg *settings.Settings) bool {

@@ -1,0 +1,40 @@
+{{define "content"}}
+<section class="card">
+  <h1>Личные смайлы</h1>
+  <p class="muted">Соберите свою галерею из кодов смайлов. Код виден в подсказке при наведении на смайлик; пример: <code>:1/10:</code>. Лимит — {{.Limit}} штук.</p>
+  <form method="post" action="/my-smiles" class="personal-smile-add">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="action" value="add">
+    <label class="field">
+      <span>Код смайлика</span>
+      <input type="text" name="code" maxlength="64" placeholder=":1/10:" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Добавить</button>
+  </form>
+  <p class="muted">В галерее: {{.Count}} / {{.Limit}}</p>
+  {{if .Smiles}}
+  <div class="personal-smiles">
+    {{range .Smiles}}
+    <div class="personal-smile">
+      <img src="{{.Src}}" alt="{{.Code}}" width="24" height="24">
+      <code>{{.Code}}</code>
+      <form method="post" action="/my-smiles" class="inline-form personal-smile-actions">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="index" value="{{.Index}}">
+        <button class="btn btn-small" type="submit" name="action" value="move-left" title="Сдвинуть влево"{{if .IsFirst}} disabled{{end}}>←</button>
+        <button class="btn btn-small" type="submit" name="action" value="move-right" title="Сдвинуть вправо"{{if .IsLast}} disabled{{end}}>→</button>
+        <button class="btn btn-danger btn-small" type="submit" name="action" value="delete">Удалить</button>
+      </form>
+    </div>
+    {{end}}
+  </div>
+  {{else}}
+  <p class="muted">В личной галерее пока нет смайлов.</p>
+  {{end}}
+  <div class="actions">
+    <a class="btn" href="/chat">В чат</a>
+    <a class="btn" href="/profile">Профиль</a>
+    <a class="btn" href="/commands">Дополнительные команды</a>
+  </div>
+</section>
+{{end}}

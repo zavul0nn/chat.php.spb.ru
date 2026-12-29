@@ -89,6 +89,17 @@ func TestGradientStyleSanitization(t *testing.T) {
 	}
 }
 
+func TestPersonalSmilesSanitization(t *testing.T) {
+	cfg := settings.Defaults()
+	us := DefaultUserSettings(&cfg)
+	us.PersonalSmiles = []string{" :1/10: ", ":1/10:", "", ":qip/1:"}
+	SanitizeUserSettings(&us, 0, &cfg)
+	if len(us.PersonalSmiles) != 2 || us.PersonalSmiles[0] != ":1/10:" ||
+		us.PersonalSmiles[1] != ":qip/1:" {
+		t.Fatalf("personal smiles = %#v", us.PersonalSmiles)
+	}
+}
+
 func TestLegacyPaletteExtensions(t *testing.T) {
 	for _, font := range []string{"Georgia", "Impact", "Courier", "Courier New"} {
 		if !contains(AllowedFonts, font) {

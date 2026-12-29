@@ -506,6 +506,39 @@ input:disabled, select:disabled, textarea:disabled { background: #dddddd; color:
 }
 .news-content img { max-width: 100%; height: auto; }
 .news-content table { max-width: 100%; }
+.rules-content { line-height: 1.45; overflow-wrap: anywhere; }
+
+/* personal smile gallery editor */
+.personal-smile-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin: 10px 0;
+}
+.personal-smile-add .field { flex: 1 1 260px; }
+.personal-smiles {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+}
+.personal-smile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: #f4f4ff;
+  border: 1px solid #b0b0d0;
+}
+.personal-smile img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.personal-smile code { flex: 1 1 120px; }
+.personal-smile-actions { white-space: nowrap; }
 
 @media (max-width: 760px) {
   .container { padding: 0 8px; }

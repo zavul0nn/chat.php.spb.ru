@@ -147,6 +147,9 @@
               <a href="/ratings">Рейтинги</a> |
               <a href="/news">Новости</a> |
               {{if .User}}<a href="/my-stats">Моя статистика</a> | {{end}}
+              {{if .User}}<a href="/my-smiles">Личные смайлы</a> | {{end}}
+              <a href="/commands">Доп. команды</a> |
+              <a href="/rules">Правила</a> |
               {{if .User}}<a href="/graphic-nick">Графический ник</a> | {{end}}
               <a href="/help">Справка по чату</a>
             </div>
@@ -239,6 +242,8 @@
           <li>Правый клик по нику открывает меню: анкета, личное сообщение, вставка/копирование, игнор и админский бан.</li>
           <li>Для градиента ника или текста выберите основной цвет и «Цвет 2» в профиле; «Цвет 3» необязателен.</li>
           <li>Кнопка «Сервисы» открывает ссылки и быстрые команды, настроенные в админке.</li>
+          <li>Во вкладке «Личные» в окне смайлов — ваша личная галерея; настроить её можно в профиле.</li>
+          <li>Дополнительные команды и правила чата доступны по ссылкам «Доп. команды» и «Правила».</li>
         </ul>
       </div>
       <div class="modal-foot">
@@ -326,10 +331,12 @@
         <div class="smile-tabs" role="tablist" aria-label="Смайлы и музыка">
           <button type="button" id="smile-tab-1" class="smile-tab" role="tab" aria-selected="true" aria-controls="smile-gallery-1" data-smile-tab="1">Набор</button>
           <button type="button" id="smile-tab-qip" class="smile-tab" role="tab" aria-selected="false" aria-controls="smile-gallery-qip" data-smile-tab="qip">QIP</button>
+          {{if .User}}<button type="button" id="smile-tab-my" class="smile-tab" role="tab" aria-selected="false" aria-controls="smile-gallery-my" data-smile-tab="my">Личные</button>{{end}}
           <button type="button" id="smile-tab-music" class="smile-tab" role="tab" aria-selected="false" aria-controls="smile-panel-music" data-smile-tab="music">Музыка</button>
         </div>
         <section id="smile-gallery-1" class="smile-gallery" role="tabpanel" aria-labelledby="smile-tab-1"></section>
         <section id="smile-gallery-qip" class="smile-gallery" role="tabpanel" aria-labelledby="smile-tab-qip" hidden></section>
+        {{if .User}}<section id="smile-gallery-my" class="smile-gallery" role="tabpanel" aria-labelledby="smile-tab-my" hidden></section>{{end}}
         <section id="smile-panel-music" class="music-panel" role="tabpanel" aria-labelledby="smile-tab-music" hidden>
           <div class="music-tabs" role="tablist" aria-label="Музыка">
             <button type="button" id="music-tab-library" class="music-tab" role="tab" aria-selected="true" aria-controls="music-pane-library" data-music-tab="library">Библиотека</button>

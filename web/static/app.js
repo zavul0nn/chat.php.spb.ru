@@ -412,6 +412,10 @@
     state.access = state.self ? (Number(state.self.access) || 0) : 0;
     const list = state.self && Array.isArray(state.self.ignore) ? state.self.ignore : [];
     state.ignore = new Set(list.map((n) => String(n).toLowerCase()));
+    const personalSmiles = state.self && state.self.settings && Array.isArray(state.self.settings.personal_smiles)
+      ? state.self.settings.personal_smiles
+      : [];
+    applyPersonalSmiles(personalSmiles);
   }
 
   function updateSelfUi() {
@@ -2812,7 +2816,7 @@
     button.type = 'button';
     button.className = 'smile-btn';
     button.dataset.smile = entry.code;
-    button.title = entry.title;
+    button.title = entry.title + ' — ' + entry.code;
     button.setAttribute('aria-label', entry.title);
     const img = document.createElement('img');
     img.src = entry.src;
@@ -2875,8 +2879,31 @@
       const container = document.getElementById('smile-gallery-' + gallery.id);
       if (!container) return;
       container.replaceChildren();
+      if (!gallery.items.length) {
+        container.append(makeEl('span', 'smile-gallery-empty',
+          gallery.id === 'my' ? 'Личных смайлов пока нет. Добавьте их в профиле.' : 'Галерея пуста.'));
+        return;
+      }
       gallery.items.forEach((entry) => container.append(createSmileButton(entry, false)));
     });
+  }
+
+  function applyPersonalSmiles(codes) {
+    if (!document.querySelector('[data-smile-tab="my"]')) return;
+    const items = [];
+    const seen = new Set();
+    (Array.isArray(codes) ? codes : []).forEach((raw) => {
+      const code = String(raw || '').trim();
+      if (!code || seen.has(code)) return;
+      const entry = SMILE_BY_CODE.get(code);
+      if (!entry) return;
+      seen.add(code);
+      items.push(entry);
+    });
+    const existing = SMILE_GALLERIES.findIndex((gallery) => gallery.id === 'my');
+    if (existing >= 0) SMILE_GALLERIES.splice(existing, 1);
+    SMILE_GALLERIES.push({ id: 'my', label: 'Личные', items });
+    renderSmileGalleries();
   }
 
   function recordSmileUse(code) {

@@ -1,0 +1,14 @@
+{{define "content"}}
+<article class="card help">
+  <h1>Правила чата</h1>
+  {{if .RulesHTML}}
+  <div class="rules-content">{{.RulesHTML}}</div>
+  {{else}}
+  <p class="muted">Правила пока не добавлены.</p>
+  {{end}}
+  <div class="actions">
+    <a class="btn" href="/chat">В чат</a>
+    <a class="btn" href="/help">Справка</a>
+  </div>
+</article>
+{{end}}
