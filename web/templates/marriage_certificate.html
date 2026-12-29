@@ -1,0 +1,13 @@
+{{define "content"}}
+<article class="card certificate">
+  <p class="certificate-kicker">Виртуальный ЗАГС</p>
+  <h1>Свидетельство о браке</h1>
+  <p class="certificate-names">{{.Marriage.ProposerNick}} <span>и</span> {{.Marriage.PartnerNick}}</p>
+  <p>заключили виртуальный брак {{fmtdate .Marriage.AnsweredAt}}.</p>
+  <p class="muted">Запись № {{.Marriage.ID}}.{{if .Marriage.Message}} Сообщение при предложении: «{{.Marriage.Message}}»{{end}}</p>
+  <div class="actions">
+    <a class="btn" href="/zags">В ЗАГС</a>
+    <a class="btn" href="/profile">Профиль</a>
+  </div>
+</article>
+{{end}}

@@ -1,0 +1,30 @@
+{{define "content"}}
+<article class="card">
+  <h1>Публичный банлист</h1>
+  <p class="muted">Активные баны на момент открытия страницы. IP, уровни доступа и маски не раскрываются.</p>
+  {{if .Bans}}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Кого</th><th>Причина</th><th>Кто выдал</th><th>До</th></tr></thead>
+      <tbody>
+      {{range .Bans}}
+        <tr>
+          <td>{{.Nick}}</td>
+          <td>{{if .Reason}}{{.Reason}}{{else}}—{{end}}</td>
+          <td>{{if .CreatedBy}}{{.CreatedBy}}{{else}}—{{end}}</td>
+          <td>{{if eq .ExpiresAt 0}}навсегда{{else}}{{fmtdate .ExpiresAt}} <span class="muted">({{.Remaining}})</span>{{end}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{else}}
+  <p class="muted">Активных банов нет.</p>
+  {{end}}
+  <div class="actions">
+    <a class="btn" href="/chat">В чат</a>
+    <a class="btn" href="/rules">Правила чата</a>
+    {{if ge .Access (index .Rights "banlist")}}<a class="btn" href="/admin/bans">Админский банлист</a>{{end}}
+  </div>
+</article>
+{{end}}

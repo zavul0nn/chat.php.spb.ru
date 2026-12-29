@@ -331,6 +331,12 @@ func (h *Hub) ServeConn(reqCtx context.Context, conn *websocket.Conn, sess *stor
 	p.TempAccess = 0
 	p.Sex = profile.Sex
 	p.GraphicNick = ""
+	p.MuteUntil = 0
+	if until, err := h.st.GetMuteUntil(reqCtx, muteKeyForPresence(p)); err == nil {
+		p.MuteUntil = until
+	} else {
+		h.log.Warn("load mute", "nick", nick, "err", err)
+	}
 	if auth && user != nil {
 		if gn, err := h.st.GetGraphicNick(reqCtx, user.ID); err == nil {
 			p.GraphicNick = GraphicNickURL(user.ID, gn.UpdatedAt)

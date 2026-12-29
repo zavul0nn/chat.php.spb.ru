@@ -40,6 +40,14 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 	for y := nowYear; y >= 1930; y-- {
 		years = append(years, y)
 	}
+	var marriage *store.Marriage
+	marriagePartner := ""
+	if m, err := s.st.ActiveMarriageForUser(r.Context(), user.ID); err == nil {
+		marriage = m
+		marriagePartner = marriagePartnerNick(m, user.ID)
+	} else if !errors.Is(err, store.ErrNotFound) {
+		s.log.Warn("load profile marriage", "err", err)
+	}
 	s.render(w, r, http.StatusOK, "profile", map[string]any{
 		"Title":              "Профиль",
 		"Profile":            profile,
@@ -59,6 +67,8 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 		"ProfileViewers":     viewers,
 		"ProfileViewsTotal":  totalViews,
 		"ProfileViewsUnique": uniqueViewers,
+		"Marriage":           marriage,
+		"MarriagePartner":    marriagePartner,
 	})
 }
 

@@ -33,6 +33,9 @@ func TestMediaDefaultsAreModern(t *testing.T) {
 	if s.RulesHTML == "" {
 		t.Fatal("default rules are empty")
 	}
+	if s.Rights["mute"] != 600 || s.Rights["mute_skip"] != 100 {
+		t.Fatalf("unexpected mute rights: %#v", s.Rights)
+	}
 }
 
 func TestManagerRoundTrip(t *testing.T) {

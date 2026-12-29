@@ -75,6 +75,7 @@ type Presence struct {
 	Settings    domain.UserSettings
 	Profile     domain.Profile
 	Ignore      map[string]bool
+	MuteUntil   int64
 
 	client   *client
 	lostGen  int64

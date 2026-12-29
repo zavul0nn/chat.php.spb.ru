@@ -1,11 +1,13 @@
 {{define "content"}}
 <section class="card profile-head">
   <h1>Профиль: {{.Nick}}</h1>
+  {{if .Marriage}}<p><strong>Семейное положение:</strong> в браке с <a href="/user?nick={{urlquery .MarriagePartner}}">{{.MarriagePartner}}</a></p>{{end}}
   <div class="actions">
     <a class="btn" href="/chat">Вернуться в чат</a>
     <a class="btn" href="/my-messages" target="_blank" rel="noopener">Мои сообщения</a>
     <a class="btn" href="/my-stats">Моя статистика</a>
     <a class="btn" href="/my-smiles">Личные смайлы</a>
+    <a class="btn" href="/zags">ЗАГС</a>
     <a class="btn" href="/ratings">Рейтинги</a>
     <a class="btn" href="/people">Люди</a>
     <a class="btn" href="{{.PhotoTarget.GalleryURL}}">Мои фото</a>

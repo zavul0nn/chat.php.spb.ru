@@ -1,0 +1,116 @@
+{{define "content"}}
+<article class="card zags-page">
+  <h1>Виртуальный ЗАГС</h1>
+  <p class="muted">Здесь можно сделать предложение, принять или отклонить его, посмотреть пары и расторгнуть брак. Предложение должно подтвердить оба участника.</p>
+
+  {{if .Current}}
+  <section class="zags-current">
+    <h2>Ваш брак</h2>
+    <p>Вы в браке с <a href="/user?nick={{urlquery .CurrentPartner}}">{{.CurrentPartner}}</a>.</p>
+    <p class="muted">Дата регистрации: {{fmtdate .Current.AnsweredAt}} · <a href="/zags/certificate?id={{.Current.ID}}" target="_blank" rel="noopener">Свидетельство</a></p>
+    <form method="post" action="/zags/divorce" class="stack-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="marriage_id" value="{{.Current.ID}}">
+      <label class="field">
+        <span>Причина развода</span>
+        <textarea name="reason" rows="3" maxlength="500" required></textarea>
+      </label>
+      <div class="actions"><button class="btn btn-danger" type="submit">Расторгнуть брак</button></div>
+    </form>
+  </section>
+  {{else if .User}}
+  <section>
+    <h2>Сделать предложение</h2>
+    <form method="post" action="/zags/propose" class="stack-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label class="field">
+        <span>Ник пользователя</span>
+        <input type="text" name="partner" maxlength="64" required>
+      </label>
+      <label class="field">
+        <span>Сообщение (необязательно)</span>
+        <textarea name="message" rows="3" maxlength="1000"></textarea>
+      </label>
+      <div class="actions"><button class="btn btn-primary" type="submit">Отправить предложение</button></div>
+    </form>
+  </section>
+  {{else}}
+  <p><a href="/">Войдите</a>, чтобы сделать предложение или принять его.</p>
+  {{end}}
+
+  {{if .Incoming}}
+  <section>
+    <h2>Входящие предложения</h2>
+    {{range .Incoming}}
+    <div class="zags-proposal">
+      <p><a href="/user?nick={{urlquery .ProposerNick}}">{{.ProposerNick}}</a> · {{fmtdate .CreatedAt}}</p>
+      {{if .Message}}<p>{{.Message}}</p>{{end}}
+      <form method="post" action="/zags/accept" class="inline-form">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="marriage_id" value="{{.ID}}">
+        <button class="btn btn-primary btn-small" type="submit">Принять</button>
+      </form>
+      <form method="post" action="/zags/decline" class="inline-form">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="marriage_id" value="{{.ID}}">
+        <button class="btn btn-small" type="submit">Отклонить</button>
+      </form>
+    </div>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{if .Outgoing}}
+  <section>
+    <h2>Ваши заявки</h2>
+    {{range .Outgoing}}
+    <div class="zags-proposal">
+      <p>Предложение для <a href="/user?nick={{urlquery .PartnerNick}}">{{.PartnerNick}}</a> · {{fmtdate .CreatedAt}}</p>
+      {{if .Message}}<p>{{.Message}}</p>{{end}}
+      <form method="post" action="/zags/cancel" class="inline-form">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <input type="hidden" name="marriage_id" value="{{.ID}}">
+        <button class="btn btn-small" type="submit">Отменить</button>
+      </form>
+    </div>
+    {{end}}
+  </section>
+  {{end}}
+
+  <section>
+    <h2>Пары в браке</h2>
+    {{if .Marriages}}
+    <table class="table">
+      <thead><tr><th>Пара</th><th>Дата</th><th></th></tr></thead>
+      <tbody>
+      {{range .Marriages}}
+      <tr>
+        <td><a href="/user?nick={{urlquery .ProposerNick}}">{{.ProposerNick}}</a> и <a href="/user?nick={{urlquery .PartnerNick}}">{{.PartnerNick}}</a></td>
+        <td>{{fmtdate .AnsweredAt}}</td>
+        <td><a href="/zags/certificate?id={{.ID}}" target="_blank" rel="noopener">Свидетельство</a></td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">Пока нет зарегистрированных пар.</p>
+    {{end}}
+  </section>
+
+  {{if .RecentDivorces}}
+  <section>
+    <h2>Последние разводы</h2>
+    <ul class="zags-divorces">
+    {{range .RecentDivorces}}
+      <li>{{.ProposerNick}} и {{.PartnerNick}} — {{fmtdate .DivorcedAt}}: {{.DivorceReason}}</li>
+    {{end}}
+    </ul>
+  </section>
+  {{end}}
+
+  <div class="actions">
+    <a class="btn" href="/profile">Профиль</a>
+    <a class="btn" href="/chat">В чат</a>
+  </div>
+</article>
+{{end}}

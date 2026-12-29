@@ -18,11 +18,14 @@ var contentPages = []string{
 	"my_smiles",
 	"commands",
 	"rules",
+	"banlist",
+	"zags", "marriage_certificate",
 	"admin", "admin_users", "admin_user", "admin_bans", "admin_admins",
 	"admin_rights", "admin_settings", "admin_stats", "admin_log", "admin_rooms",
 	"admin_user_settings",
 	"admin_news",
 	"admin_rules",
+	"admin_zags",
 }
 
 func loadTemplates() (map[string]*template.Template, error) {
@@ -39,8 +42,9 @@ func loadTemplates() (map[string]*template.Template, error) {
 			}
 			return time.Unix(ts, 0).Format("02.01.2006")
 		},
-		"inc":   func(n int) int { return n + 1 },
-		"lower": strings.ToLower,
+		"inc":            func(n int) int { return n + 1 },
+		"lower":          strings.ToLower,
+		"marriageStatus": marriageStatusLabel,
 	}
 	res := map[string]*template.Template{}
 	base, err := template.New("layout").Funcs(funcs).ParseFS(webui.FS, "templates/layout.html")

@@ -76,6 +76,8 @@ var adminRightGroups = []adminRightGroupDef{
 			{"/unignore", "Команда /unignore"},
 			{"unignore", "Снятие игнора хоста"},
 			{"/clear", "Команда /clear"},
+			{"mute", "Команды /lock и /unlock (кляп)"},
+			{"mute_skip", "Писать сквозь кляп"},
 			{"msgmaxsmile", "Без лимита смайлов и ссылок"},
 			{"noidlekick", "Не кикать за простой"},
 			{"limitadm", "Вход при полном лимите"},

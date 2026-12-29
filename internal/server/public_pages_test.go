@@ -163,6 +163,51 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 			},
 			contain: []string{"Правила чата", "Сохранить правила", "rules_html"},
 		},
+		"zags": {
+			data: map[string]any{
+				"Title": "ЗАГС",
+				"Current": &store.Marriage{
+					ID: 5, ProposerID: 1, PartnerID: 2, ProposerNick: "Алиса",
+					PartnerNick: "Боб", Status: "active", AnsweredAt: 1700000000,
+				},
+				"CurrentPartner": "Боб",
+				"Marriages": []store.Marriage{{
+					ID: 5, ProposerNick: "Алиса", PartnerNick: "Боб",
+					Status: "active", AnsweredAt: 1700000000,
+				}},
+			},
+			contain: []string{"Виртуальный ЗАГС", "Вы в браке с", "Боб", "Свидетельство"},
+		},
+		"marriage_certificate": {
+			data: map[string]any{
+				"Title": "Свидетельство о браке",
+				"Marriage": &store.Marriage{
+					ID: 5, ProposerNick: "Алиса", PartnerNick: "Боб",
+					Status: "active", AnsweredAt: 1700000000, Message: "Привет",
+				},
+			},
+			contain: []string{"Свидетельство о браке", "Алиса", "Боб", "Привет"},
+		},
+		"admin_zags": {
+			data: map[string]any{
+				"Title": "ЗАГС", "AdminTab": "zags",
+				"Marriages": []store.Marriage{{
+					ID: 5, ProposerNick: "Алиса", PartnerNick: "Боб",
+					Status: "divorced", DivorceReason: "причина",
+				}},
+			},
+			contain: []string{"ЗАГС", "Алиса", "развод", "причина"},
+		},
+		"banlist": {
+			data: map[string]any{
+				"Title": "Публичный банлист",
+				"Bans": []publicBanView{{
+					Nick: "Нарушитель", Reason: "спам", CreatedBy: "admin",
+					ExpiresAt: 1700000000, Remaining: "5 мин",
+				}},
+			},
+			contain: []string{"Публичный банлист", "Нарушитель", "спам", "5 мин"},
+		},
 	}
 	for name, tc := range cases {
 		tmpl, ok := templates[name]

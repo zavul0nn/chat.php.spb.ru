@@ -51,7 +51,18 @@ func (h *Hub) handleSendLocked(p *Presence, c *client, raw, to string) {
 	if strings.TrimSpace(raw) == "" {
 		return
 	}
+	cfg := h.cfg.Get()
+	if p.MuteUntil > time.Now().Unix() && p.effectiveAccess() < cfg.AccessLevel("mute_skip") {
+		remaining := p.MuteUntil - time.Now().Unix()
+		msg := fmt.Sprintf("Вы не можете посылать сообщение, т.к. на Вас наложен кляп. Через %d сек он будет снят.", remaining)
+		h.noticeLocked(p, html.EscapeString(msg), msg)
+		return
+	}
 	if cmd, args, ok := parseCommand(raw); ok {
+		if cmd == "/lock" || cmd == "/unlock" || cmd == "/mute" || cmd == "/unmute" {
+			h.handleMuteCommandLocked(p, cmd, args, cfg)
+			return
+		}
 		if h.handleCommandLocked(p, c, cmd, args, to) {
 			return
 		}

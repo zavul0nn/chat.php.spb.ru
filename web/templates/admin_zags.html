@@ -1,0 +1,33 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>ЗАГС</h1>
+  <p class="muted">Все заявки и браки. Запись можно удалить; активный брак после удаления перестаёт действовать.</p>
+  {{if .Marriages}}
+  <table class="table">
+    <thead><tr><th>№</th><th>Пара</th><th>Статус</th><th>Создано</th><th>Ответ</th><th>Причина развода</th><th></th></tr></thead>
+    <tbody>
+    {{range .Marriages}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.ProposerNick}} → {{.PartnerNick}}</td>
+      <td>{{marriageStatus .Status}}</td>
+      <td>{{fmtdate .CreatedAt}}</td>
+      <td>{{fmtdate .AnsweredAt}}</td>
+      <td>{{if .DivorceReason}}{{.DivorceReason}}{{else}}—{{end}}</td>
+      <td>
+        <form method="post" action="/admin/zags/delete" class="inline-form">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="marriage_id" value="{{.ID}}">
+          <button class="btn btn-danger btn-small" type="submit">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Записей пока нет.</p>
+  {{end}}
+</section>
+{{end}}

@@ -6,6 +6,7 @@
     · зарегистрирован: {{fmtunix .Target.CreatedAt}}
     {{if .Target.LastLoginAt}}· последний вход: {{fmtunix .Target.LastLoginAt}}{{end}}
   </p>
+  {{if .Marriage}}<p><strong>Семейное положение:</strong> в браке с <a href="/user?nick={{urlquery .MarriagePartner}}">{{.MarriagePartner}}</a></p>{{end}}
   {{if .Target.HasProfile}}
   <div class="table-wrap">
     <table class="table">

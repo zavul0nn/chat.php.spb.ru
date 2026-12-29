@@ -140,6 +140,14 @@ func (s *Server) handlePublicProfile(w http.ResponseWriter, r *http.Request) {
 	}
 	viewers, totalViews, uniqueViewers := s.loadProfileViews(r.Context(), user.ID)
 	viewer := currentUser(r)
+	var marriage *store.Marriage
+	marriagePartner := ""
+	if m, err := s.st.ActiveMarriageForUser(r.Context(), user.ID); err == nil {
+		marriage = m
+		marriagePartner = marriagePartnerNick(m, user.ID)
+	} else if !errors.Is(err, store.ErrNotFound) {
+		s.log.Warn("load public profile marriage", "err", err)
+	}
 	s.render(w, r, http.StatusOK, "user", map[string]any{
 		"Title": "Анкета: " + user.Nick,
 		"Target": publicProfileView{
@@ -153,6 +161,8 @@ func (s *Server) handlePublicProfile(w http.ResponseWriter, r *http.Request) {
 		"ProfileViewers":     viewers,
 		"ProfileViewsTotal":  totalViews,
 		"ProfileViewsUnique": uniqueViewers,
+		"Marriage":           marriage,
+		"MarriagePartner":    marriagePartner,
 	})
 }
 
