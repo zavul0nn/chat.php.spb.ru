@@ -177,6 +177,8 @@ func parseStyleForm(r *http.Request, prefix string, cur domain.Style) domain.Sty
 		}
 	}
 	st.Color = strings.TrimSpace(r.PostFormValue(prefix + "_color"))
+	st.Color2 = strings.TrimSpace(r.PostFormValue(prefix + "_color2"))
+	st.Color3 = strings.TrimSpace(r.PostFormValue(prefix + "_color3"))
 	st.Background = strings.TrimSpace(r.PostFormValue(prefix + "_bg"))
 	return st
 }

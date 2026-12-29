@@ -27,6 +27,9 @@ func TestMediaDefaultsAreModern(t *testing.T) {
 		s.GraphicNickMaxFileBytes() != 50<<10 {
 		t.Fatalf("unexpected media byte sizes")
 	}
+	if len(s.ServiceLinks) != 3 || len(s.ServiceCommands) != 3 {
+		t.Fatalf("unexpected service defaults: %#v / %#v", s.ServiceLinks, s.ServiceCommands)
+	}
 }
 
 func TestManagerRoundTrip(t *testing.T) {

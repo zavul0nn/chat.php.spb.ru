@@ -147,12 +147,15 @@ func TestChatTemplateRendersFormatBarAndHoliday(t *testing.T) {
 	data["Access"] = 0
 	data["Room"] = "main"
 	data["Holiday"] = "1 Января - Новый Год"
+	data["ServiceLinks"] = []serviceLinkView{{Title: "Люди", URL: "/people", Description: "Каталог"}}
+	data["ServiceCommands"] = []serviceCommandView{{Title: "Пинг", Command: "/ping"}}
 	var buf bytes.Buffer
 	if err := tmpl.ExecuteTemplate(&buf, "chat", data); err != nil {
 		t.Fatalf("render chat: %v", err)
 	}
 	out := buf.String()
-	for _, want := range []string{"holiday-banner", "1 Января - Новый Год", "format-bar", "Транслит"} {
+	for _, want := range []string{"holiday-banner", "1 Января - Новый Год", "format-bar", "Транслит",
+		"services-dialog", "service-command", "nick-menu"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("chat output does not contain %q", want)
 		}

@@ -37,6 +37,7 @@ const (
 	adminSettingsSecEntry    = "Регистрация, вход и ники"
 	adminSettingsSecMessages = "Сообщения, оформление и топик"
 	adminSettingsSecMedia    = "Фото и графические ники"
+	adminSettingsSecServices = "Сервисы и команды"
 	adminSettingsSecStats    = "Статистика"
 )
 
@@ -243,6 +244,10 @@ var adminSettingsSpecs = []adminSettingsSpec{
 	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "graphic_nick_max_file_kb", Field: "GraphicNickMaxFileKB", Label: "Максимум графического ника, КБ", Min: 1, Max: 2048},
 	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "graphic_nick_max_width", Field: "GraphicNickMaxWidth", Label: "Ширина графического ника, px", Min: 16, Max: 2000},
 	{Section: adminSettingsSecMedia, Kind: adminSettingKindInt, Name: "graphic_nick_max_height", Field: "GraphicNickMaxHeight", Label: "Высота графического ника, px", Min: 8, Max: 2000},
+
+	// Сервисы и команды.
+	{Section: adminSettingsSecServices, Kind: adminSettingKindLines, Name: "service_links", Field: "ServiceLinks", Label: "Ссылки сервисов", MaxItems: 200, MaxLine: 500, Rows: 6, Hint: "Формат: Название | URL | Описание. URL — http(s):// или внутренний /путь. Строки с # игнорируются."},
+	{Section: adminSettingsSecServices, Kind: adminSettingKindLines, Name: "service_commands", Field: "ServiceCommands", Label: "Команды чата", MaxItems: 200, MaxLine: 500, Rows: 6, Hint: "Формат: Название | Команда | Минимальные права | Описание. 0 — всем; строки с # игнорируются."},
 
 	// Статистика.
 	{Section: adminSettingsSecStats, Kind: adminSettingKindBool, Name: "stat_enabled", Field: "StatEnabled", Label: "Вести статистику"},

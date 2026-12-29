@@ -267,6 +267,7 @@
     onlineList: byId('online-list'),
     openHelp: byId('open-help'),
     openEvents: byId('open-events'),
+    openServices: byId('open-services'),
     soundToggle: byId('sound-toggle'),
     notifyToggle: byId('notify-toggle'),
     statusSelect: byId('status-select'),
@@ -302,6 +303,7 @@
     clearButton: byId('clear-button'),
     helpDialog: byId('help-dialog'),
     eventsDialog: byId('events-dialog'),
+    servicesDialog: byId('services-dialog'),
     eventHistory: byId('event-history'),
     eventsClear: byId('events-clear'),
     errorDialog: byId('error-dialog'),
@@ -312,6 +314,7 @@
     kickedMessage: byId('kicked-dialog-message'),
     kickedCountdown: byId('kicked-dialog-countdown'),
     kickedContinue: byId('kicked-continue'),
+    nickMenu: byId('nick-menu'),
     toasts: byId('toasts'),
     notificationRegion: byId('notification-region'),
   };
@@ -514,9 +517,20 @@
       }
     }
     const color = safeColor(style.color);
-    if (color) el.style.color = color;
+    const color2 = safeColor(style.color2);
+    const color3 = safeColor(style.color3);
     const background = safeColor(style.background);
-    if (background) el.style.backgroundColor = background;
+    if (color && color2) {
+      const stops = color3 ? [color, color2, color3] : [color, color2];
+      el.style.backgroundImage = 'linear-gradient(90deg, ' + stops.join(', ') + ')';
+      el.style.webkitBackgroundClip = 'text';
+      el.style.backgroundClip = 'text';
+      el.style.color = 'transparent';
+      el.style.webkitTextFillColor = 'transparent';
+    } else {
+      if (color) el.style.color = color;
+      if (background) el.style.backgroundColor = background;
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -2607,6 +2621,135 @@
     }
   }
 
+  function closeNickMenu() {
+    if (!els.nickMenu || els.nickMenu.hidden) return;
+    els.nickMenu.hidden = true;
+    els.nickMenu.replaceChildren();
+  }
+
+  function copyTextToClipboard(text) {
+    const value = String(text || '');
+    if (!value) return;
+    const success = () => addToast('Ник скопирован: ' + value, 'info', 2400);
+    const fallback = () => {
+      try {
+        const area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (ok) success();
+        else addToast('Не удалось скопировать ник.', 'warn', 3000);
+      } catch (err) {
+        addToast('Не удалось скопировать ник.', 'warn', 3000);
+      }
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(value).then(success, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function openNickMenu(nick, x, y) {
+    if (!els.nickMenu || !nick) return;
+    const self = isSelfNick(nick);
+    const ignored = state.ignore.has(String(nick).toLowerCase());
+    const user = state.users.find((u) => u && u.nick && sameName(u.nick, nick));
+    const addItem = (label, handler, className) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'nick-menu-item' + (className ? ' ' + className : '');
+      button.setAttribute('role', 'menuitem');
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        closeNickMenu();
+        handler();
+      });
+      els.nickMenu.append(button);
+    };
+    const addSeparator = () => {
+      const separator = document.createElement('div');
+      separator.className = 'nick-menu-sep';
+      separator.setAttribute('role', 'separator');
+      els.nickMenu.append(separator);
+    };
+
+    els.nickMenu.replaceChildren();
+    addItem('Анкета', () => window.open('/user?nick=' + encodeURIComponent(nick), '_blank', 'noopener,noreferrer'));
+    if (!self) {
+      addItem('Личное сообщение', () => {
+        setPrivateRecipient(nick);
+        focusInput();
+      });
+    }
+    addItem('Вставить ник', () => insertNickIntoInput(nick));
+    addItem('Скопировать ник', () => copyTextToClipboard(nick));
+    if (!self) {
+      addSeparator();
+      addItem(ignored ? 'Снять игнор' : 'Игнорировать', () => toggleIgnore(nick));
+    }
+    if (!self && hasRight('ip')) {
+      const host = user && user.host ? String(user.host) : '';
+      addSeparator();
+      addItem('Бан / модерация', () => {
+        window.open('/admin/bans?nick=' + encodeURIComponent(nick) +
+          '&host=' + encodeURIComponent(host), '_blank', 'noopener,noreferrer');
+      }, 'nick-menu-danger');
+    }
+
+    els.nickMenu.hidden = false;
+    els.nickMenu.style.visibility = 'hidden';
+    els.nickMenu.style.left = '0px';
+    els.nickMenu.style.top = '0px';
+    const rect = els.nickMenu.getBoundingClientRect();
+    const left = Math.max(4, Math.min(x, window.innerWidth - rect.width - 4));
+    const top = Math.max(4, Math.min(y, window.innerHeight - rect.height - 4));
+    els.nickMenu.style.left = left + 'px';
+    els.nickMenu.style.top = top + 'px';
+    els.nickMenu.style.visibility = '';
+    const first = els.nickMenu.querySelector('button');
+    if (first) first.focus();
+  }
+
+  function handleNickMenuContext(event) {
+    if (!els.nickMenu) return;
+    const target = event.target instanceof Element
+      ? event.target.closest('.nick-link[data-nick], .user-nick[data-nick], .nick-copy[data-nick], .priv-label[data-nick]')
+      : null;
+    if (!target) return;
+    const nick = String(target.dataset.nick || '').trim();
+    if (!nick) return;
+    event.preventDefault();
+    openNickMenu(nick, event.clientX, event.clientY);
+  }
+
+  function handleNickMenuKeyDown(event) {
+    if (!els.nickMenu || els.nickMenu.hidden) return;
+    const items = Array.from(els.nickMenu.querySelectorAll('button'));
+    if (!items.length) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeNickMenu();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    const current = items.indexOf(document.activeElement);
+    let next = 0;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = items.length - 1;
+    else {
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      next = current < 0 ? 0 : (current + delta + items.length) % items.length;
+    }
+    items[next].focus();
+  }
+
   // -------------------------------------------------------------------------
   // Event wiring
   // -------------------------------------------------------------------------
@@ -2614,6 +2757,14 @@
   function handleDocumentClick(event) {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    const serviceCommand = target.closest('[data-service-command]');
+    if (serviceCommand) {
+      const dialog = serviceCommand.closest('dialog');
+      if (dialog && dialog.open) dialog.close();
+      insertTextIntoInput(serviceCommand.dataset.serviceCommand || '');
+      focusInput();
+      return;
+    }
     const closer = target.closest('[data-close-dialog]');
     if (closer) {
       const dialog = closer.closest('dialog');
@@ -3649,6 +3800,9 @@
         openDialog(els.eventsDialog);
       });
     }
+    if (els.openServices && els.servicesDialog) {
+      els.openServices.addEventListener('click', () => openDialog(els.servicesDialog));
+    }
     if (els.eventsClear) {
       els.eventsClear.addEventListener('click', () => {
         state.eventHistory = [];
@@ -3676,12 +3830,27 @@
 
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeyDown);
+    document.addEventListener('contextmenu', handleNickMenuContext);
+    document.addEventListener('keydown', handleNickMenuKeyDown);
+    document.addEventListener('pointerdown', (event) => {
+      if (!els.nickMenu || els.nickMenu.hidden) return;
+      if (event.target instanceof Node && els.nickMenu.contains(event.target)) return;
+      closeNickMenu();
+    }, true);
+    document.addEventListener('scroll', closeNickMenu, true);
+    window.addEventListener('resize', closeNickMenu);
+    window.addEventListener('blur', closeNickMenu);
     els.helpDialog.addEventListener('click', (event) => {
       if (event.target === els.helpDialog) els.helpDialog.close();
     });
     if (els.eventsDialog) {
       els.eventsDialog.addEventListener('click', (event) => {
         if (event.target === els.eventsDialog) els.eventsDialog.close();
+      });
+    }
+    if (els.servicesDialog) {
+      els.servicesDialog.addEventListener('click', (event) => {
+        if (event.target === els.servicesDialog) els.servicesDialog.close();
       });
     }
     els.errorDialog.addEventListener('click', (event) => {

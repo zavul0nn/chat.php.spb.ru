@@ -65,6 +65,30 @@ func TestStylePermissions(t *testing.T) {
 	}
 }
 
+func TestGradientStyleSanitization(t *testing.T) {
+	cfg := settings.Defaults()
+	us := DefaultUserSettings(&cfg)
+	us.NickStyle.Color = "#aa0000"
+	us.NickStyle.Color2 = "#0088aa"
+	us.NickStyle.Color3 = "#559955"
+	us.TextStyle.Color = "#000000"
+	us.TextStyle.Color2 = "not-a-color"
+	us.TextStyle.Color3 = "#0088aa"
+	SanitizeUserSettings(&us, 0, &cfg)
+	if us.NickStyle.Color2 != "#0088aa" || us.NickStyle.Color3 != "#559955" {
+		t.Fatalf("valid nick gradient was cleared: %+v", us.NickStyle)
+	}
+	if us.TextStyle.Color2 != "" || us.TextStyle.Color3 != "" {
+		t.Fatalf("invalid text gradient was kept: %+v", us.TextStyle)
+	}
+	us.TextStyle.Color2 = "#0088aa"
+	us.TextStyle.Color3 = "#559955"
+	SanitizeUserSettings(&us, 0, &cfg)
+	if us.TextStyle.Color2 != "#0088aa" || us.TextStyle.Color3 != "#559955" {
+		t.Fatalf("valid text gradient was cleared: %+v", us.TextStyle)
+	}
+}
+
 func TestLegacyPaletteExtensions(t *testing.T) {
 	for _, font := range []string{"Georgia", "Impact", "Courier", "Courier New"} {
 		if !contains(AllowedFonts, font) {

@@ -123,6 +123,12 @@
           <label class="field"><span>Цвет</span>
             <select name="nick_color"><option value="">по умолчанию</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Color}}selected{{end}}>{{.}}</option>{{end}}</select>
           </label>
+          <label class="field"><span>Цвет 2 (градиент)</span>
+            <select name="nick_color2"><option value="">нет</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Color2}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
+          <label class="field"><span>Цвет 3 (градиент)</span>
+            <select name="nick_color3"><option value="">нет</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Color3}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
           <label class="field"><span>Фон</span>
             <select name="nick_bg"><option value="">по умолчанию</option>{{range .NickBGs}}{{if .}}<option value="{{.}}" {{if eq . $.Settings.NickStyle.Background}}selected{{end}}>{{.}}</option>{{end}}{{end}}</select>
           </label>
@@ -141,11 +147,18 @@
           <label class="field"><span>Цвет</span>
             <select name="text_color"><option value="">по умолчанию</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Color}}selected{{end}}>{{.}}</option>{{end}}</select>
           </label>
+          <label class="field"><span>Цвет 2 (градиент)</span>
+            <select name="text_color2"><option value="">нет</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Color2}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
+          <label class="field"><span>Цвет 3 (градиент)</span>
+            <select name="text_color3"><option value="">нет</option>{{range .Colors}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Color3}}selected{{end}}>{{.}}</option>{{end}}</select>
+          </label>
           <label class="field"><span>Фон</span>
             <select name="text_bg"><option value="">по умолчанию</option>{{range .TextBGs}}{{if .}}<option value="{{.}}" {{if eq . $.Settings.TextStyle.Background}}selected{{end}}>{{.}}</option>{{end}}{{end}}</select>
           </label>
         </div>
       </fieldset>
+      <p class="muted small">Градиент ника или текста включается, когда выбран основной цвет и «Цвет 2»; «Цвет 3» необязателен.</p>
       <div class="form-grid">
         <label class="check"><input type="checkbox" name="highlight_own" {{if .Settings.HighlightOwn}}checked{{end}}><span>Выделять свои сообщения</span></label>
         <label class="check"><input type="checkbox" name="highlight_mention" {{if .Settings.HighlightMention}}checked{{end}}><span>Выделять обращения ко мне</span></label>

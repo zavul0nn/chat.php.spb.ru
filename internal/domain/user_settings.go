@@ -14,6 +14,8 @@ type Style struct {
 	Bold       bool   `json:"bold,omitempty"`
 	Size       int    `json:"size,omitempty"`
 	Color      string `json:"color,omitempty"`
+	Color2     string `json:"color2,omitempty"`
+	Color3     string `json:"color3,omitempty"`
 	Background string `json:"background,omitempty"`
 }
 
@@ -236,6 +238,20 @@ func sanitizeStyle(st *Style, def Style, access int, cfg *settings.Settings, nic
 	}
 	if !hasColor || !contains(AllowedColors, st.Color) {
 		st.Color = def.Color
+		st.Color2 = ""
+		st.Color3 = ""
+	}
+	if hasColor {
+		if st.Color2 != "" && !contains(AllowedColors, st.Color2) {
+			st.Color2 = ""
+		}
+		if st.Color3 != "" && !contains(AllowedColors, st.Color3) {
+			st.Color3 = ""
+		}
+		if st.Color == "" || st.Color2 == "" {
+			st.Color2 = ""
+			st.Color3 = ""
+		}
 	}
 	bgs := AllowedTextBackgrounds
 	if nick {

@@ -40,12 +40,14 @@ func (s *Server) handleChat(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.render(w, r, http.StatusOK, "chat", map[string]any{
-		"Title":   cfg.Title,
-		"Page":    "chat",
-		"Nick":    nick,
-		"Access":  access,
-		"Room":    room,
-		"Holiday": domain.HolidayForDate(time.Now()),
+		"Title":           cfg.Title,
+		"Page":            "chat",
+		"Nick":            nick,
+		"Access":          access,
+		"Room":            room,
+		"Holiday":         domain.HolidayForDate(time.Now()),
+		"ServiceLinks":    parseServiceLinks(cfg.ServiceLinks),
+		"ServiceCommands": parseServiceCommands(cfg.ServiceCommands, access),
 	})
 }
 

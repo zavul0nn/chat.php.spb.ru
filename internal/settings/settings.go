@@ -176,14 +176,16 @@ type Settings struct {
 	PartPhrasesUser    []string `json:"part_phrases_user"`
 
 	// Photos and graphic nicks
-	PhotoMaxFileMB       int `json:"photo_max_file_mb"`
-	PhotoAlbumQuotaMB    int `json:"photo_album_quota_mb"`
-	PhotoMaxWidth        int `json:"photo_max_width"`
-	PhotoMaxHeight       int `json:"photo_max_height"`
-	PhotoPerPage         int `json:"photo_per_page"`
-	GraphicNickMaxFileKB int `json:"graphic_nick_max_file_kb"`
-	GraphicNickMaxWidth  int `json:"graphic_nick_max_width"`
-	GraphicNickMaxHeight int `json:"graphic_nick_max_height"`
+	PhotoMaxFileMB       int      `json:"photo_max_file_mb"`
+	PhotoAlbumQuotaMB    int      `json:"photo_album_quota_mb"`
+	PhotoMaxWidth        int      `json:"photo_max_width"`
+	PhotoMaxHeight       int      `json:"photo_max_height"`
+	PhotoPerPage         int      `json:"photo_per_page"`
+	GraphicNickMaxFileKB int      `json:"graphic_nick_max_file_kb"`
+	GraphicNickMaxWidth  int      `json:"graphic_nick_max_width"`
+	GraphicNickMaxHeight int      `json:"graphic_nick_max_height"`
+	ServiceLinks         []string `json:"service_links"`
+	ServiceCommands      []string `json:"service_commands"`
 
 	// Statistics
 	StatEnabled     bool `json:"stat_enabled"`
@@ -281,6 +283,16 @@ func Defaults() Settings {
 		GraphicNickMaxFileKB: 50,
 		GraphicNickMaxWidth:  100,
 		GraphicNickMaxHeight: 20,
+		ServiceLinks: []string{
+			"Люди | /people | Каталог анкет",
+			"Фото | /photos | Фотографии пользователей",
+			"Справка | /help | Команды и возможности",
+		},
+		ServiceCommands: []string{
+			"Проверить связь | /ping | 0 | Задержка до сервера",
+			"Кто в чате | /who | 0 | Список присутствующих",
+			"Отошёл | /away | 0 | Статус «отошёл»",
+		},
 
 		StatEnabled:     true,
 		StatDynamics:    true,
@@ -525,6 +537,12 @@ func (s *Settings) Normalize() {
 	}
 	if s.GraphicNickMaxHeight > 2000 {
 		s.GraphicNickMaxHeight = 2000
+	}
+	if s.ServiceLinks == nil {
+		s.ServiceLinks = []string{}
+	}
+	if s.ServiceCommands == nil {
+		s.ServiceCommands = []string{}
 	}
 	if s.ShowTime < 0 || s.ShowTime > 2 {
 		s.ShowTime = 1

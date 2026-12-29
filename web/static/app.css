@@ -948,6 +948,82 @@ h2.win-title {
   image-rendering: pixelated;
 }
 
+.nick-menu {
+  position: fixed;
+  z-index: 700;
+  min-width: 195px;
+  max-width: min(280px, calc(100vw - 8px));
+  padding: 3px;
+  background: #ffffe6;
+  border: 2px solid;
+  border-color: #ffffff #333355 #333355 #ffffff;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  font: 8pt Verdana, Arial, sans-serif;
+}
+
+.nick-menu-item {
+  display: block;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: transparent;
+  color: #000000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nick-menu-item:hover,
+.nick-menu-item:focus {
+  background: #666699;
+  color: #ffffff;
+  outline: none;
+}
+
+.nick-menu-item.nick-menu-danger { color: #880000; }
+.nick-menu-item.nick-menu-danger:hover,
+.nick-menu-item.nick-menu-danger:focus { color: #ffffff; }
+
+.nick-menu-sep {
+  height: 0;
+  margin: 3px 2px;
+  border-top: 1px solid #9999bb;
+  border-bottom: 1px solid #ffffff;
+}
+
+.service-dialog-body h3 {
+  margin-top: 12px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #9999bb;
+}
+
+.service-dialog-body h3:first-child { margin-top: 0; }
+
+.service-links {
+  margin: 4px 0 10px;
+}
+
+.service-links li { margin: 4px 0; }
+
+.service-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+
+.service-command {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+.service-command code {
+  color: inherit;
+  font-size: 8pt;
+}
+
 .nick-link .graphic-nick,
 .user-nick .graphic-nick {
   margin: 0;
