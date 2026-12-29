@@ -100,6 +100,21 @@ func TestPersonalSmilesSanitization(t *testing.T) {
 	}
 }
 
+func TestInvisibleRequiresRight(t *testing.T) {
+	cfg := settings.Defaults()
+	us := DefaultUserSettings(&cfg)
+	us.Invisible = true
+	SanitizeUserSettings(&us, 999, &cfg)
+	if us.Invisible {
+		t.Fatal("invisible was kept without the invisible right")
+	}
+	us.Invisible = true
+	SanitizeUserSettings(&us, 1000, &cfg)
+	if !us.Invisible {
+		t.Fatal("invisible was cleared for the owner level")
+	}
+}
+
 func TestLegacyPaletteExtensions(t *testing.T) {
 	for _, font := range []string{"Georgia", "Impact", "Courier", "Courier New"} {
 		if !contains(AllowedFonts, font) {

@@ -43,6 +43,7 @@ type UserSettings struct {
 	InfoMessage       string                   `json:"info_message,omitempty"`
 	MyStatus          string                   `json:"my_status,omitempty"`
 	PersonalSmiles    []string                 `json:"personal_smiles,omitempty"`
+	Invisible         bool                     `json:"invisible,omitempty"`
 	EventsEnabled     bool                     `json:"events_enabled,omitempty"`
 	Events            map[string]EventOverride `json:"events,omitempty"`
 }
@@ -196,6 +197,9 @@ func SanitizeUserSettings(us *UserSettings, access int, cfg *settings.Settings) 
 		us.MyStatus = string([]rune(us.MyStatus)[:200])
 	}
 	us.PersonalSmiles = sanitizePersonalSmiles(us.PersonalSmiles)
+	if us.Invisible && !cfg.HasRight(access, "invisible") {
+		us.Invisible = false
+	}
 	if us.TransliterateMode != 0 && us.TransliterateMode != 1 && us.TransliterateMode != 2 {
 		us.TransliterateMode = 0
 	}

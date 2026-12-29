@@ -148,6 +148,9 @@ func (h *Hub) handleCommandLocked(p *Presence, c *client, cmd, args, to string) 
 	case "/help", "/помощь":
 		h.handleHelpLocked(p)
 		return true
+	case "/vprivon", "/vprivoff":
+		h.handlePrivateViewerCommandLocked(p, cmd, cfg)
+		return true
 	case "/op", "/sop":
 		h.handleOpLocked(p, cmd, args, cfg)
 		return true
@@ -804,6 +807,7 @@ func (h *Hub) deliverPrivateLocked(p, target *Presence, fm moderation.FormattedM
 	if target != p && target.client != nil {
 		target.client.enqueue(payload)
 	}
+	h.notifyPrivateViewersLocked(p, target, fm.HTML, fm.Plain, cfg)
 }
 
 func (h *Hub) handleIgnoreLocked(p *Presence, nick, action string) {
@@ -916,6 +920,11 @@ func (h *Hub) setStatusLocked(p *Presence, index int) {
 	p.MyStatus = ""
 	p.Settings.StatusIndex = index
 	p.Settings.MyStatus = ""
+	if p.Invisible {
+		p.Invisible = false
+		p.Settings.Invisible = false
+		h.noticeLocked(p, "Невидимка снята после смены статуса.", "Невидимка снята после смены статуса.")
+	}
 	h.persistSettingsLocked(p)
 	h.broadcastUsersLocked(p.Room, cfg)
 	h.sendSelfUpdateLocked(p, cfg)
@@ -934,6 +943,11 @@ func (h *Hub) setMyStatusLocked(p *Presence, text string) {
 	}
 	p.MyStatus = text
 	p.Settings.MyStatus = text
+	if p.Invisible {
+		p.Invisible = false
+		p.Settings.Invisible = false
+		h.noticeLocked(p, "Невидимка снята после смены личного статуса.", "Невидимка снята после смены личного статуса.")
+	}
 	h.persistSettingsLocked(p)
 	h.broadcastUsersLocked(p.Room, cfg)
 	h.sendSelfUpdateLocked(p, cfg)

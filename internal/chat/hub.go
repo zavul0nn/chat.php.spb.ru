@@ -76,6 +76,8 @@ type Presence struct {
 	Profile     domain.Profile
 	Ignore      map[string]bool
 	MuteUntil   int64
+	Invisible   bool
+	ViewPrivate bool
 
 	client   *client
 	lostGen  int64
@@ -213,6 +215,9 @@ func (h *Hub) userListLocked(room string, viewerAccess int, cfg *settings.Settin
 	includeSensitive := viewerAccess >= cfg.AccessLevel("ip")
 	out := make([]UserInfo, 0, len(h.presences))
 	for _, p := range h.presences {
+		if p.Invisible {
+			continue
+		}
 		if !allRooms && p.Room != room {
 			continue
 		}
@@ -424,6 +429,9 @@ func partPhrase(cfg *settings.Settings, p *Presence) string {
 }
 
 func (h *Hub) publishJoinPartLocked(p *Presence, room, kind, reason string, cfg *settings.Settings) {
+	if p.Invisible {
+		return
+	}
 	if room == "" {
 		room = p.Room
 	}
@@ -687,6 +695,9 @@ func (h *Hub) OnlineNicks() []string {
 	defer h.mu.Unlock()
 	out := make([]string, 0, len(h.presences))
 	for _, p := range h.presences {
+		if p.Invisible {
+			continue
+		}
 		out = append(out, p.Nick)
 	}
 	sort.Strings(out)
@@ -698,6 +709,51 @@ func (h *Hub) OnlineSnapshot() []UserInfo {
 	defer h.mu.Unlock()
 	cfg := h.cfg.Get()
 	return h.userListLocked("", 1000, cfg, true)
+}
+
+// PrivateViewerState reports how many live presences the account has and
+// whether any of them currently mirrors private messages.
+func (h *Hub) PrivateViewerState(userID int64) (online int, viewing bool) {
+	if h == nil {
+		return 0, false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, p := range h.presences {
+		if !p.Auth || p.UserID == nil || *p.UserID != userID {
+			continue
+		}
+		if p.client == nil {
+			continue
+		}
+		online++
+		if p.ViewPrivate {
+			viewing = true
+		}
+	}
+	return online, viewing
+}
+
+// SetPrivateViewer changes the live mirror flag for all online sessions of an
+// account and returns how many presences were updated.
+func (h *Hub) SetPrivateViewer(userID int64, on bool) int {
+	if h == nil {
+		return 0
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	count := 0
+	for _, p := range h.presences {
+		if !p.Auth || p.UserID == nil || *p.UserID != userID {
+			continue
+		}
+		if p.client == nil {
+			continue
+		}
+		p.ViewPrivate = on
+		count++
+	}
+	return count
 }
 
 func (h *Hub) KickNick(nick, partReason, message, redirect string, reconnect bool) {
@@ -809,6 +865,9 @@ func (h *Hub) RefreshUser(ctx context.Context, userID int64) {
 		p.Sex = p.Profile.Sex
 		p.Settings = domain.LoadUserSettings(user.SettingsJSON, cfg)
 		domain.SanitizeUserSettings(&p.Settings, 1000, cfg)
+		p.Invisible = p.Settings.Invisible && access >= cfg.AccessLevel("invisible")
+		p.Settings.Invisible = p.Invisible
+		p.ViewPrivate = p.ViewPrivate && access >= cfg.AccessLevel("viewprivate")
 		if p.Settings.StatusIndex < 0 || p.Settings.StatusIndex >= len(cfg.Statuses) {
 			p.Settings.StatusIndex = 0
 		}

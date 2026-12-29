@@ -142,6 +142,8 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /admin/rules", s.handleAdminRulesPost)
 	mux.HandleFunc("GET /admin/zags", s.handleAdminZagsGet)
 	mux.HandleFunc("POST /admin/zags/delete", s.handleAdminZagsDelete)
+	mux.HandleFunc("GET /admin/private", s.handleAdminPrivateGet)
+	mux.HandleFunc("POST /admin/private/toggle", s.handleAdminPrivateToggle)
 	mux.HandleFunc("GET /my-smiles", s.handleMySmilesGet)
 	mux.HandleFunc("POST /my-smiles", s.handleMySmilesPost)
 	mux.HandleFunc("GET /api/public/online", s.handlePublicOnline)

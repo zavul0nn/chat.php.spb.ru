@@ -26,6 +26,7 @@ var contentPages = []string{
 	"admin_news",
 	"admin_rules",
 	"admin_zags",
+	"admin_private",
 }
 
 func loadTemplates() (map[string]*template.Template, error) {

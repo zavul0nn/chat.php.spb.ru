@@ -1,0 +1,30 @@
+{{define "content"}}
+{{template "admin_nav" .}}
+<section class="card">
+  <h1>Просмотр личных сообщений</h1>
+  <p class="muted">Функция переносит в ваш чат копии новых личных сообщений, отправленных другими пользователями. Сообщения не сохраняются в отдельный журнал; копии видны только пока включён режим и открыт чат.</p>
+  <p class="muted">Право <code>viewprivate</code> по умолчанию есть только у владельца. Включение и выключение записываются в админ-лог.</p>
+  <p><strong>Ваш чат:</strong> {{if .Online}}открыт{{else}}не открыт{{end}} · <strong>Просмотр:</strong> {{if .Viewing}}включён{{else}}выключен{{end}}</p>
+  {{if .Online}}
+  <div class="actions">
+    {{if .Viewing}}
+    <form method="post" action="/admin/private/toggle" class="inline-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="state" value="off">
+      <button class="btn btn-danger" type="submit">Выключить просмотр</button>
+    </form>
+    {{else}}
+    <form method="post" action="/admin/private/toggle" class="inline-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="state" value="on">
+      <button class="btn btn-primary" type="submit">Включить просмотр</button>
+    </form>
+    {{end}}
+    <a class="btn" href="/chat">Открыть чат</a>
+  </div>
+  {{else}}
+  <p class="muted">Откройте чат в этом браузере, обновите эту страницу и включите просмотр.</p>
+  {{end}}
+  <p class="muted small">Из чата также работают команды <code>/vprivon</code> и <code>/vprivoff</code>.</p>
+</section>
+{{end}}

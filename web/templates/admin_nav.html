@@ -13,6 +13,7 @@
   {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/news"{{if eq .AdminTab "news"}} class="active" aria-current="page"{{end}}>Новости</a>{{end}}
   {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/rules"{{if eq .AdminTab "rules"}} class="active" aria-current="page"{{end}}>Правила</a>{{end}}
   {{if or .IsOwner (ge .Access (index .Rights "admin_chat"))}}<a href="/admin/zags"{{if eq .AdminTab "zags"}} class="active" aria-current="page"{{end}}>ЗАГС</a>{{end}}
+  {{if or .IsOwner (ge .Access (index .Rights "viewprivate"))}}<a href="/admin/private"{{if eq .AdminTab "private"}} class="active" aria-current="page"{{end}}>Приваты</a>{{end}}
   <span class="nav-bracket">]</span>
 </nav>
 {{end}}

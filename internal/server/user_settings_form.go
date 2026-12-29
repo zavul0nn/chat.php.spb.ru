@@ -24,6 +24,7 @@ func applyUserSettingsForm(r *http.Request, us *domain.UserSettings, cfg *settin
 	us.IgnoreNicks = r.PostFormValue("ignore_nicks") != ""
 	us.IgnoreTexts = r.PostFormValue("ignore_texts") != ""
 	us.IgnoreFonts = r.PostFormValue("ignore_fonts") != ""
+	us.Invisible = r.PostFormValue("invisible") != ""
 	us.EventsEnabled = r.PostFormValue("events_enabled") != ""
 	if n, err := parseIntForm(r.PostFormValue("transliterate_mode")); err == nil && n >= 0 && n <= 2 {
 		us.TransliterateMode = n

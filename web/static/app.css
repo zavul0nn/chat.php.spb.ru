@@ -1670,6 +1670,13 @@ h2.win-title {
   font-size: 8pt;
 }
 
+.private-viewer-message {
+  display: inline;
+  padding: 1px 3px;
+  background: #fff3d0;
+  border: 1px solid #d0b060;
+}
+
 .smile-source {
   margin-right: auto;
   font: 8pt Verdana;

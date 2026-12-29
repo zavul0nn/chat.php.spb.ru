@@ -19,6 +19,7 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cfg := s.set.Get()
+	access := s.userAccess(user)
 	profile := domain.LoadProfile(user.ProfileJSON)
 	us := domain.LoadUserSettings(user.SettingsJSON, cfg)
 	domain.SanitizeUserSettings(&us, 1000, cfg)
@@ -69,6 +70,7 @@ func (s *Server) handleProfileGet(w http.ResponseWriter, r *http.Request) {
 		"ProfileViewsUnique": uniqueViewers,
 		"Marriage":           marriage,
 		"MarriagePartner":    marriagePartner,
+		"CanInvisible":       access >= cfg.AccessLevel("invisible"),
 	})
 }
 

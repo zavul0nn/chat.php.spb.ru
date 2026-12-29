@@ -208,6 +208,12 @@ func TestPublicPagesTemplatesParseAndRender(t *testing.T) {
 			},
 			contain: []string{"Публичный банлист", "Нарушитель", "спам", "5 мин"},
 		},
+		"admin_private": {
+			data: map[string]any{
+				"Title": "Приваты", "AdminTab": "private", "Online": 1, "Viewing": false,
+			},
+			contain: []string{"Просмотр личных сообщений", "Включить просмотр", "viewprivate"},
+		},
 	}
 	for name, tc := range cases {
 		tmpl, ok := templates[name]

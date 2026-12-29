@@ -36,6 +36,9 @@ func TestMediaDefaultsAreModern(t *testing.T) {
 	if s.Rights["mute"] != 600 || s.Rights["mute_skip"] != 100 {
 		t.Fatalf("unexpected mute rights: %#v", s.Rights)
 	}
+	if s.Rights["invisible"] != 1000 || s.Rights["viewprivate"] != 1000 {
+		t.Fatalf("unexpected privacy rights: %#v", s.Rights)
+	}
 }
 
 func TestManagerRoundTrip(t *testing.T) {

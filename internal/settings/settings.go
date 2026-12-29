@@ -389,6 +389,7 @@ func defaultRights() map[string]int {
 		"/topic": 200, "ip": 200, "viewaddban": 200, "viewkick": 200,
 		"viewuserban": 200, "viewadminban": 200, "banlist": 200,
 		"mute": 600, "mute_skip": 100,
+		"viewprivate": 1000, "invisible": 1000,
 		"addban": 300, "delban": 300, "unignore": 300, "userbase": 300,
 		"usergood": 300, "/op": 310,
 		"limitadm": 500, "antiban": 500, "ignore": 500,

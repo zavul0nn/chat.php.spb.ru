@@ -332,6 +332,7 @@ func (h *Hub) ServeConn(reqCtx context.Context, conn *websocket.Conn, sess *stor
 	p.Sex = profile.Sex
 	p.GraphicNick = ""
 	p.MuteUntil = 0
+	p.ViewPrivate = false
 	if until, err := h.st.GetMuteUntil(reqCtx, muteKeyForPresence(p)); err == nil {
 		p.MuteUntil = until
 	} else {
@@ -345,6 +346,8 @@ func (h *Hub) ServeConn(reqCtx context.Context, conn *websocket.Conn, sess *stor
 		}
 	}
 	p.Settings = us
+	p.Invisible = us.Invisible && access >= cfg.AccessLevel("invisible")
+	p.Settings.Invisible = p.Invisible
 	p.Profile = profile
 	p.Ignore = ignores
 	p.StatusIndex = us.StatusIndex

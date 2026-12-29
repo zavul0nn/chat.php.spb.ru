@@ -172,6 +172,13 @@
         <label class="check"><input type="checkbox" name="ignore_fonts" {{if .Settings.IgnoreFonts}}checked{{end}}><span>Не показывать чужие шрифты</span></label>
         <label class="check"><input type="checkbox" name="events_enabled" {{if .Settings.EventsEnabled}}checked{{end}}><span>Уведомления и звуковые события</span></label>
       </div>
+      {{if .CanInvisible}}
+      <label class="check">
+        <input type="checkbox" name="invisible" {{if .Settings.Invisible}}checked{{end}}>
+        <span>Невидимка: не показывать меня в списке онлайн и в сообщениях входа/выхода</span>
+      </label>
+      <p class="muted small">Смена статуса в чате снимает режим невидимки. Сообщения, которые вы отправляете, по-прежнему видны с вашим ником.</p>
+      {{end}}
       <div class="form-grid">
         <label class="field"><span>Транслит</span>
           <select name="transliterate_mode">
