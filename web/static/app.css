@@ -2154,7 +2154,7 @@ html[data-theme="orange"] {
   --frame-title: #a94400;
   --frame-bg: #ffe5b0;
   --window-bg: #f2c46b;
-  --white: #fff9ec;
+  --white: #ffe9b8;
   --input-bg: #fff3d6;
   --input-priv-bg: #f7e3bd;
   --row-light: #fffaf0;
@@ -2364,6 +2364,22 @@ html[data-theme="orange"] .retro-button.music-btn:disabled {
 html[data-theme="orange"] .private-viewer-message {
   background: #fff0c2;
   border-color: #d09a4a;
+}
+html[data-theme="orange"] .messages,
+html[data-theme="orange"] .userlist-wrap,
+html[data-theme="orange"] .modal-body {
+  scrollbar-color: #d18a2a #ffe3a4;
+}
+html[data-theme="orange"] .messages::-webkit-scrollbar-track,
+html[data-theme="orange"] .userlist-wrap::-webkit-scrollbar-track,
+html[data-theme="orange"] .modal-body::-webkit-scrollbar-track {
+  background: #ffe3a4;
+}
+html[data-theme="orange"] .messages::-webkit-scrollbar-thumb,
+html[data-theme="orange"] .userlist-wrap::-webkit-scrollbar-thumb,
+html[data-theme="orange"] .modal-body::-webkit-scrollbar-thumb {
+  background: #d18a2a;
+  border-color: #ffe4ae #a94e00 #a94e00 #ffe4ae;
 }
 @media (max-width: 860px) {
   html[data-theme="orange"] .sidebar { border-left-color: #a94400; }
